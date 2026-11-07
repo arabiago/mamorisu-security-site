@@ -2,6 +2,17 @@
    ページを追加したら、下の TOC に1行足すだけで、もくじと前後リンクに反映されます。
    href: null のページは「準備中」として表示されます。 lab: true は、計算機などの動くコーナーがあるページ(いまは表示には使っていません)。 */
 
+// Google タグ(Google アナリティクス)
+(function () {
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KKW3Q5HZ';
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+})();
+
 /* LMS(CAREERSHIPなど)に載せるときなど、左のもくじを出したくない場合は false に */
 var SHOW_SIDEBAR = true;
 
