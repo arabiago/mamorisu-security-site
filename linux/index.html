@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>はじめてのLinuxコマンド</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">番外編</span>
+  <h1>はじめてのLinuxコマンド</h1>
+  <p class="sub">黒い画面で、サーバーの中を探検しよう</p>
+  <div class="meta"><span class="chip">全8レッスン</span><span class="chip">1つ約10分</span><span class="chip">パソコンが苦手でもOK</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s0">
+  <div class="scene-head"><span class="scene-no">プロローグ</span><h2 id="s0">その黒い画面はなに？</h2></div>
+  <p>カギマル・セキュリティのオフィス。リー先輩のパソコンの画面には、黒い背景に白い文字がびっしり並んでいます。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>先輩、その黒い画面はなんですか？ 映画に出てくるハッカーみたいです！</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>これは<strong>ターミナル</strong>。サーバーに、文字で命令を出すための画面だよ。ハッカー専用の道具じゃなくて、サーバーを管理する人なら毎日使っているんだ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>マウスは使わないんですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>使わない。サーバーには、そもそも画面もマウスもつながっていないことが多いからね。ネットワークごしに、文字だけでやりとりするんだ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>なんだか難しそう……。英語の呪文を、たくさん覚えないといけないんですよね？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>最初はみんなそう言う。でも、コンピュータに<strong>話しかけるだけ</strong>だよ。たとえば、「わたしはだれ？」って聞いてみると……ほら、ちゃんと答えてくれた。</p></div>
+  <div class="pt-term pt-term-static" aria-label="ターミナルの例">
+    <div class="term-out"><div class="t-cmd">lee@kagimaru:~$ whoami</div><div>lee</div></div>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>本当だ、「lee」って返ってきた！ ぼくも話しかけてみたいです！</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">このコースについて</h2></div>
+  <p>会社のWebサイトやメール、ファイルを動かしているサーバーの多くは、<strong>Linux(リナックス)</strong>という基本ソフトで動いています。Linuxのサーバーは、マウスではなく、<strong>文字で命令を打つ「黒い画面」</strong>で操作するのがふつうです。</p>
+  <p>このコースでは、ブラウザの中の「練習用サーバー」を使って、黒い画面での操作を一から身につけます。</p>
+  <div class="todo">
+    <h3>このコースで学べること</h3>
+    <ul>
+      <li>黒い画面(ターミナル)の見方と、コマンドの打ち方</li>
+      <li>サーバーの中を歩き回り、ファイルを読んだり探したりする方法</li>
+      <li>たくさんの記録(ログ)の中から、あやしい1行を見つける方法</li>
+    </ul>
+  </div>
+  <div class="key k1"><span class="tag">コマンド</span><span class="term">コンピュータへの「命令の言葉」</span><span class="def">たとえば <code>ls</code> は「ここにあるものを見せて」という意味。コマンドを打ちこむ黒い画面を<strong>ターミナル</strong>と呼びます。</span></div>
+  <p class="note">演習はすべて、このページの中の「模擬環境」で行います。本物のサーバーには一切接続しません。</p>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ストーリー</h2></div>
+  <p>カギマル・セキュリティに入社したばかりのマモル君。最初の研修は「サーバーの中を、自分で調べられるようになること」です。教えてくれるのは、カギマル・セキュリティでサーバーの管理をしているリー先輩です。</p>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>セキュリティの仕事では、最後は黒い画面で調べることが多いんだ。でも大丈夫。覚えるコマンドは、最初は10個くらいで十分だよ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>よろしくお願いします！ ……ところで、リー先輩って、リナックスの「リー」ですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>はは、よく言われる。でも Linux の名前は、作った人の <strong>Linus(リーナス)</strong>さんと、元になったOS <strong>Unix(ユニックス)</strong>を合わせたものなんだ。マスコットは、Tux(タックス)っていうペンギンだよ。</p></div>
+  <h3 class="pt-cast-title">登場人物</h3>
+  <div class="chars">
+    <div class="char"><span class="avatar av-mamoru"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><b>マモル君</b><span>あなたが演じる主人公。カギマル・セキュリティの新人。やる気はいっぱいだけど、黒い画面はまだちょっとこわい。</span></div>
+    <div class="char"><span class="avatar av-lee"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><b>李 明(リー・ミン)先輩</b><span>サーバー管理のベテラン。中国出身で、大学時代からLinuxを使い続けている。ジャケットのペンギンのピンがお気に入り。口ぐせは「迷ったら、まず <code>pwd</code>」。</span></div>
+    <div class="char"><span class="avatar av-minami"><svg aria-hidden="true"><use href="#av-minami"/></svg></span><b>ミナミ先輩</b><span>セキュリティ担当の先輩。ときどき顔を出して、セキュリティの目線でアドバイスをくれる。</span></div>
+  </div>
+  <p class="note">※カギマル・セキュリティ、登場人物、サイト内のサーバーはすべて架空のものです。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">黒い画面はこわくない</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">やりたいこと</th><th scope="col">ふだんのパソコン</th><th scope="col">黒い画面(ターミナル)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">フォルダを開く</th><td>ダブルクリック</td><td><code>cd フォルダ名</code></td></tr>
+        <tr><th scope="row">中身を見る</th><td>ウィンドウで見る</td><td><code>ls</code></td></tr>
+        <tr><th scope="row">ファイルを読む</th><td>アプリで開く</td><td><code>cat ファイル名</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>やっていることは、ふだんのパソコンと同じです。マウスの代わりに、言葉で命令するだけ。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>まずは1つ打ってみよう</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">下の黒い画面に <code>whoami</code> と入力して、Enterキーを押そう。「わたしはだれ？」という意味のコマンドです。</p>
+    <div id="term"></div>
+    <p class="res" id="termRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">はじめる前の約束</h2></div>
+  <div class="pledge">
+    <p class="pledge-lead">このサイトのターミナルは、練習用のまねです。</p>
+    <p>何を打っても、本物のコンピュータは壊れません。安心して、どんどんまちがえてください。</p>
+    <p>ただし本物のサーバーには、<code>rm</code>(ファイルを消す)のように<strong>取り消せないコマンド</strong>があります。会社のサーバーで試すのは、このコースを終えて、許可をもらってからにしましょう。</p>
+    <p>また、インターネットで見つけたコマンドを、<strong>意味がわからないまま本物のパソコンやサーバーにはりつけて実行しない</strong>でください。攻撃者は、「このコマンドを貼りつけて実行すれば直ります」とだまして、人に危ないコマンドを打たせることがあります。</p>
+    <label class="agree"><input type="checkbox" id="agree"><span>上の内容を理解しました(チェックすると開始できます)</span></label>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">進め方</h2></div>
+  <ul class="pt-rules">
+    <li>全部で8つのレッスンがあり、1つあたり約10分です</li>
+    <li>各レッスンの最後に「セキュリティの仕事ではこう使う」のまとめがあります</li>
+    <li>行き詰まったら、いつでもヒントを見られます。3回まちがえると、答えのコマンドが出ます</li>
+    <li>覚えたコマンドは、「コマンドの早見表」にたまっていきます</li>
+    <li>進み具合はこのブラウザに保存されます。全部クリアすると、修了証がもらえます</li>
+  </ul>
+  <div class="tablewrap">
+    <table class="vs pt-missions">
+      <thead><tr><th scope="col">レッスン</th><th scope="col">内容</th><th scope="col">覚えるコマンド</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>いまどこ？(場所の確認と移動)</td><td><code>pwd</code> <code>ls</code> <code>cd</code></td></tr>
+        <tr><th scope="row">2</th><td>ファイルを読む</td><td><code>cat</code> <code>less</code> <code>head</code> <code>tail</code></td></tr>
+        <tr><th scope="row">3</th><td>作る・動かす・消す</td><td><code>mkdir</code> <code>touch</code> <code>cp</code> <code>mv</code> <code>rm</code></td></tr>
+        <tr><th scope="row">4</th><td>探す</td><td><code>find</code> <code>grep</code></td></tr>
+        <tr><th scope="row">5</th><td>つなげる(パイプ)</td><td><code>|</code> <code>wc</code> <code>sort</code> <code>uniq</code></td></tr>
+        <tr><th scope="row">6</th><td>だれが使える？(権限)</td><td><code>ls -l</code> <code>chmod</code> <code>sudo</code></td></tr>
+        <tr><th scope="row">7</th><td>いま何が動いている？</td><td><code>ps</code> <code>top</code> <code>ss</code></td></tr>
+        <tr><th scope="row">8</th><td>総仕上げ:あやしいログインを探せ</td><td>これまでのコマンドの組み合わせ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <a class="start" id="go" role="link" aria-disabled="true">レッスン1をはじめる</a>
+  <p class="note" id="goNote">上の「はじめる前の約束」を読んで、チェックを入れると開始できます。</p>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- first taste of the terminal + consent gate ---------- */
+(function(){
+  var KEY = "linux-agree-v1";
+  var res = document.getElementById("termRes");
+  function result(kind, head, text){
+    res.hidden = false; res.className = "res " + kind; res.textContent = "";
+    var b = document.createElement("b"); b.textContent = head; res.appendChild(b);
+    res.appendChild(document.createTextNode(text));
+  }
+
+  MockTerm("term", {
+    prompt: "mamoru@kagimaru:~$",
+    welcome: ["練習用サーバーへようこそ。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"],
+    help: ["このページで使えるコマンド:", "  whoami         わたしはだれ？", "  pwd            いまいる場所は？", "  ls             ここにあるものは？", "  cat memo.txt   メモを読む", "  clear          画面を消す"],
+    hint: "「わたしはだれ？」を英語にすると who am I。",
+    answer: "whoami",
+    run: function(cmd){
+      if (cmd === "whoami") return {lines: [["mamoru", null]], done: function(){
+        result("ok", "できた！ ", "コンピュータが「あなたは mamoru さんです」と答えてくれました。ほかにも pwd、ls、cat memo.txt を打ってみよう。");
+        if (window.Site) Site.markDone();
+      }};
+      if (cmd === "pwd") return {lines: [["/home/mamoru", null]], done: function(){ result("info", "pwd:", "「いまいる場所」を表示するコマンド。/home/mamoru は、マモル君の部屋のような場所です。レッスン1でくわしく学びます。"); }};
+      if (cmd === "ls") return {lines: [["memo.txt  practice", null]]};
+      if (cmd === "cat memo.txt") return {lines: [["マモル君へ", null], ["ようこそ、黒い画面の世界へ！", null], ["まちがえても大丈夫。どんどん打ってみよう。  ― リー", null]]};
+      if (cmd.toLowerCase() === "whoami" || cmd.toLowerCase() === "pwd" || cmd.toLowerCase() === "ls"){
+        return {miss: true, lines: [["command not found: " + cmd, "t-err"], ["Linuxは、大文字と小文字を区別します。小文字で打ってみよう。", "t-note"]]};
+      }
+      if (/^cat\b/.test(cmd)) return {miss: true, lines: [["cat: " + (cmd.slice(4) || "(ファイル名がありません)") + ": No such file or directory", "t-err"], ["このページで読めるファイルは memo.txt です。", "t-note"]]};
+      return null;
+    }
+  });
+
+  /* consent gate: lesson 1's link comes from the TOC, so it switches on once that page exists */
+  var box = document.getElementById("agree"), go = document.getElementById("go"), note = document.getElementById("goNote");
+  var first = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) first = c.pages[1]; });
+  function update(){
+    var ok = box.checked;
+    try { localStorage.setItem(KEY, ok ? "1" : "0"); } catch(e){}
+    if (ok && first && first.href){
+      go.href = "../" + first.href; go.removeAttribute("aria-disabled");
+      note.textContent = "準備ができました。リー先輩が待っています。";
+    } else {
+      go.removeAttribute("href"); go.setAttribute("aria-disabled", "true");
+      note.textContent = !ok ? "上の「はじめる前の約束」を読んで、チェックを入れると開始できます。" : "レッスン1は準備中です。公開までもう少しお待ちください。";
+    }
+  }
+  try { box.checked = localStorage.getItem(KEY) === "1"; } catch(e){}
+  box.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,9 @@
 /* LMS(CAREERSHIPなど)に載せるときなど、左のもくじを出したくない場合は false に */
 var SHOW_SIDEBAR = true;
 
+/* 社内サイト(SharePointなど)に置くときは、外の人が開けないURLを広めないよう false に(修了証のSNSシェアを隠す) */
+var SHOW_SHARE = true;
+
 var SITE_NAME = "まもリスとカギまるのセキュリティ教室";
 
 var TOC = [
@@ -75,6 +78,28 @@ var TOC = [
     { title: "ログ:防犯カメラの役割", href: null },
     { title: "「やらかした」ときにすぐ報告", href: null },
     { title: "CSIRTってなに？", href: null }
+  ]},
+  { ch: "番外編 はじめてのペネトレーションテスト", pages: [
+    { title: "コースの紹介と約束", href: "pentest/index.html" },
+    { title: "ミッション1 依頼を受ける(契約と許可)", href: "pentest/mission1.html", lab: true },
+    { title: "ミッション2 相手を調べる(情報収集)", href: "pentest/mission2.html", lab: true },
+    { title: "ミッション3 入口を探す(スキャン)", href: "pentest/mission3.html", lab: true },
+    { title: "ミッション4 中に入る(侵入)", href: "pentest/mission4.html", lab: true },
+    { title: "ミッション5 奥へ進む(権限昇格・横展開)", href: "pentest/mission5.html", lab: true },
+    { title: "ミッション6 報告する(報告書の作成)", href: "pentest/mission6.html", lab: true },
+    { title: "修了証", href: "pentest/certificate.html" }
+  ]},
+  { ch: "番外編 はじめてのLinuxコマンド", pages: [
+    { title: "コースの紹介と約束", href: "linux/index.html", lab: true },
+    { title: "レッスン1 いまどこ？(pwd・ls・cd)", href: "linux/lesson1.html", lab: true },
+    { title: "レッスン2 ファイルを読む", href: null, lab: true },
+    { title: "レッスン3 作る・動かす・消す", href: null, lab: true },
+    { title: "レッスン4 探す", href: null, lab: true },
+    { title: "レッスン5 つなげる(パイプ)", href: null, lab: true },
+    { title: "レッスン6 だれが使える？(権限)", href: null, lab: true },
+    { title: "レッスン7 いま何が動いている？", href: null, lab: true },
+    { title: "レッスン8 総仕上げ:あやしいログインを探せ", href: null, lab: true },
+    { title: "修了証", href: null }
   ]}
 ];
 
@@ -95,6 +120,14 @@ var TOC = [
    + '<symbol id="av-mamo" viewBox="0 0 100 100"><path d="M24 38 L18 8 Q32 14 40 30 Z" fill="#E8A465"/><path d="M76 38 L84 8 Q70 14 62 30 Z" fill="#E8A465"/><circle cx="50" cy="56" r="38" fill="#E8A465"/><ellipse cx="50" cy="70" rx="24" ry="18" fill="#F8DEC0"/><ellipse cx="36" cy="52" rx="5.5" ry="6.5" fill="#3A2A20"/><ellipse cx="64" cy="52" rx="5.5" ry="6.5" fill="#3A2A20"/><circle cx="37.5" cy="49.5" r="2" fill="#fff"/><circle cx="65.5" cy="49.5" r="2" fill="#fff"/><ellipse cx="24" cy="66" rx="7" ry="4" fill="#F29A8E" opacity=".7"/><ellipse cx="76" cy="66" rx="7" ry="4" fill="#F29A8E" opacity=".7"/><ellipse cx="50" cy="63" rx="4" ry="3" fill="#5A3A28"/><path d="M44 70 Q47 74 50 70 Q53 74 56 70" fill="none" stroke="#5A3A28" stroke-width="2" stroke-linecap="round"/></symbol>'
    + '<symbol id="av-kagi" viewBox="0 0 100 100"><path d="M30 46 V30 A20 20 0 0 1 70 30 V46" fill="none" stroke="#8E9AA8" stroke-width="10" stroke-linecap="round"/><rect x="14" y="40" width="72" height="54" rx="20" fill="#F2C14E"/><path d="M28 56 L40 59" stroke="#3A2E14" stroke-width="3" stroke-linecap="round"/><path d="M72 56 L60 59" stroke="#3A2E14" stroke-width="3" stroke-linecap="round"/><ellipse cx="35" cy="66" rx="4.5" ry="5.5" fill="#2A2416"/><ellipse cx="65" cy="66" rx="4.5" ry="5.5" fill="#2A2416"/><circle cx="36.5" cy="64" r="1.6" fill="#fff"/><circle cx="66.5" cy="64" r="1.6" fill="#fff"/><ellipse cx="24" cy="76" rx="6" ry="3.5" fill="#F08A7E" opacity=".6"/><ellipse cx="76" cy="76" rx="6" ry="3.5" fill="#F08A7E" opacity=".6"/><path d="M44 76 Q50 80 56 76" fill="none" stroke="#3A2E14" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="86" r="4" fill="#7A5A14"/></symbol>'
    + '<symbol id="av-fishy" viewBox="0 0 100 100"><path d="M78 52 L98 34 Q100 52 98 72 Z" fill="#5E50B8"/><ellipse cx="50" cy="54" rx="38" ry="30" fill="#7E70D8"/><ellipse cx="44" cy="66" rx="24" ry="13" fill="#B9B0F0"/><ellipse cx="34" cy="46" rx="9" ry="9" fill="#fff"/><circle cx="31" cy="47" r="4.5" fill="#241E3A"/><path d="M24 36 L44 40" stroke="#241E3A" stroke-width="3" stroke-linecap="round"/><path d="M18 62 Q28 72 42 64" fill="none" stroke="#241E3A" stroke-width="2.5" stroke-linecap="round"/></symbol>'
+   /* 番外編: ミナミ先輩 (bob hair, hair clip, green blouse) */
+   + '<symbol id="av-minami" viewBox="0 0 100 100"><path d="M16 54 C16 24 34 12 50 12 C66 12 84 24 84 54 V78 Q84 86 76 86 H24 Q16 86 16 78 Z" fill="#4A3228"/><path d="M26 100 Q30 82 50 82 Q70 82 74 100 Z" fill="#7FBF9A"/><path d="M44 82 L50 90 L56 82 Z" fill="#fff"/><ellipse cx="50" cy="56" rx="26" ry="28" fill="#FBE0C8"/><path d="M24 52 C23 29 37 20 50 20 C63 20 77 29 76 52 C71 41 63 35 55 34 C50 42 40 48 24 52 Z" fill="#4A3228"/><rect x="61" y="28" width="13" height="5" rx="2.5" fill="#F2C14E" transform="rotate(-24 67 30)"/><ellipse cx="39" cy="59" rx="4.5" ry="5.5" fill="#2A2020"/><ellipse cx="61" cy="59" rx="4.5" ry="5.5" fill="#2A2020"/><circle cx="40.5" cy="57" r="1.8" fill="#fff"/><circle cx="62.5" cy="57" r="1.8" fill="#fff"/><path d="M33 53 L36 55 M67 53 L64 55" stroke="#2A2020" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="31" cy="68" rx="5.5" ry="3.2" fill="#F29A8E" opacity=".6"/><ellipse cx="69" cy="68" rx="5.5" ry="3.2" fill="#F29A8E" opacity=".6"/><path d="M45 71 Q50 76 55 71" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+   /* 番外編: マモリス建設の課長 (salaryman まもリス: suit, tie, glasses, a busy sweat drop) */
+   + '<symbol id="av-kacho" viewBox="0 0 100 100"><path d="M8 100 Q10 76 50 74 Q90 76 92 100 Z" fill="#3E4A5C"/><path d="M38 75 L50 92 L62 75 Z" fill="#fff"/><path d="M47 78 H53 L55 92 L50 98 L45 92 Z" fill="#B33A2E"/><circle cx="20" cy="52" r="6" fill="#F2C9A8"/><circle cx="80" cy="52" r="6" fill="#F2C9A8"/><ellipse cx="50" cy="50" rx="30" ry="28" fill="#F7D6B8"/><path d="M38 74 Q50 80 62 74" fill="none" stroke="#E2B898" stroke-width="2" stroke-linecap="round"/><path d="M21 46 Q20 32 27 27 Q26 38 28 46 Z" fill="#6B625C"/><path d="M79 46 Q80 32 73 27 Q74 38 72 46 Z" fill="#6B625C"/><path d="M40 24 Q50 20 60 24 M44 22 Q50 26 56 22" fill="none" stroke="#6B625C" stroke-width="2" stroke-linecap="round"/><path d="M34 42 Q39 39 44 42 M56 42 Q61 39 66 42" fill="none" stroke="#4A403A" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="39" cy="50" rx="3" ry="3.4" fill="#2A2020"/><ellipse cx="61" cy="50" rx="3" ry="3.4" fill="#2A2020"/><circle cx="40" cy="49" r="1" fill="#fff"/><circle cx="62" cy="49" r="1" fill="#fff"/><ellipse cx="50" cy="58" rx="4" ry="3" fill="#E9B596"/><ellipse cx="30" cy="62" rx="6" ry="3.5" fill="#F29A8E" opacity=".55"/><ellipse cx="70" cy="62" rx="6" ry="3.5" fill="#F29A8E" opacity=".55"/><path d="M42 66 Q50 72 58 66" fill="none" stroke="#8A4A3A" stroke-width="2.4" stroke-linecap="round"/><path d="M86 22 Q91 31 86 35 Q81 31 86 22 Z" fill="#8DB8F0"/></symbol>'
+   /* 番外編: マモル君 (the player, a new pentester: short hair, round glasses, blue hoodie) */
+   + '<symbol id="av-mamoru" viewBox="0 0 100 100"><path d="M20 100 Q24 78 50 78 Q76 78 80 100 Z" fill="#5C8FD6"/><path d="M40 79 Q50 88 60 79" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="56" r="5" fill="#F5D2B4"/><circle cx="75" cy="56" r="5" fill="#F5D2B4"/><ellipse cx="50" cy="54" rx="25" ry="26" fill="#FBE0C8"/><path d="M24 52 C21 27 35 17 50 17 C66 17 80 26 76 52 C73 42 67 37 61 36 L57 42 L52 35 C44 40 34 42 24 52 Z" fill="#2E2A28"/><circle cx="40" cy="57" r="3.2" fill="#2A2020"/><circle cx="60" cy="57" r="3.2" fill="#2A2020"/><circle cx="41.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="61.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="40" cy="57" r="8.5" fill="#fff" fill-opacity=".18" stroke="#2E3A4A" stroke-width="2.6"/><circle cx="60" cy="57" r="8.5" fill="#fff" fill-opacity=".18" stroke="#2E3A4A" stroke-width="2.6"/><path d="M48.5 56 Q50 54.5 51.5 56" fill="none" stroke="#2E3A4A" stroke-width="2.4"/><path d="M31.5 56 L26 54 M68.5 56 L74 54" stroke="#2E3A4A" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="33" cy="68" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".55"/><ellipse cx="67" cy="68" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".55"/><path d="M45 70 Q50 74 55 70" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+   /* 番外編: 李 明(リー)先輩 (Linux course mentor: short side-parted hair, teal jacket, a tiny Tux pin) */
+   + '<symbol id="av-lee" viewBox="0 0 100 100"><path d="M18 100 Q22 78 50 78 Q78 78 82 100 Z" fill="#3E7C7A"/><path d="M42 79 L50 90 L58 79 Z" fill="#F3F7FA"/><path d="M50 90 V100" stroke="#2F6260" stroke-width="2"/><ellipse cx="66" cy="90" rx="4" ry="5" fill="#1E2733"/><ellipse cx="66" cy="91.5" rx="2.4" ry="3.2" fill="#fff"/><path d="M65 87.5 L67 87.5 L66 89 Z" fill="#F2C14E"/><circle cx="25" cy="56" r="5" fill="#F2CDAE"/><circle cx="75" cy="56" r="5" fill="#F2CDAE"/><ellipse cx="50" cy="54" rx="24" ry="26" fill="#F8DCC2"/><path d="M25 50 C23 27 36 18 50 18 C66 18 79 27 75 50 C74 42 70 37 64 34 C54 38 42 36 34 32 C30 36 27 42 25 50 Z" fill="#1F1B1A"/><path d="M34 32 C42 30 50 26 56 22" fill="none" stroke="#3A3330" stroke-width="1.6" stroke-linecap="round"/><path d="M35 49 L44 48 M56 48 L65 49" stroke="#1F1B1A" stroke-width="2.4" stroke-linecap="round"/><path d="M36 57 Q40 54 44 57 M56 57 Q60 54 64 57" fill="none" stroke="#2A2020" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="33" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><ellipse cx="67" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><path d="M44 69 Q50 74 56 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
    + '</defs></svg>';
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
 

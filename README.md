@@ -12,6 +12,9 @@ assets/quiz.js        確認クイズの共通処理
 ch0/                  第0章 はじめに
 ch1/                  第1章 本人確認(認証)
 ch2/                  第2章 暗号
+pentest/              番外編 はじめてのペネトレーションテスト
+linux/                番外編 はじめてのLinuxコマンド
+assets/term.js        模擬ターミナルの共通処理(番外編で使う)
 ```
 
 ## ページを追加するとき
@@ -44,6 +47,8 @@ window.QUIZ = {
 ## LMS に載せるとき
 
 LMS 側にもくじがある場合は、`assets/site.js` の先頭の `SHOW_SIDEBAR` を `false` にすると左のもくじを消せます。
+
+社内サイト(SharePoint など)に置くときは、`SHOW_SHARE` を `false` にすると、修了証のSNSシェア欄を隠せます(社外の人が開けないURLを広めないため)。
 
 ## 公開(GitHub Pages)
 

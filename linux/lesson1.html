@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン1 いまどこ？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">番外編 はじめてのLinuxコマンド</span>
+  <h1>レッスン1 いまどこ？</h1>
+  <p class="sub">サーバーの中で、いまの場所を確かめて、行きたい場所へ移動する</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>pwd</code> <code>ls</code> <code>cd</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">練習用サーバーにログイン</h2></div>
+  <p>リー先輩が、マモル君に練習用サーバーのアカウントを用意してくれました。</p>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>黒い画面で迷子にならないコツは、1つだけ。「いまどこにいるか」を、いつも確かめること。迷ったら、まず <code>pwd</code> だよ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>パソコンなら、ウィンドウを見れば場所がわかるのに……。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>黒い画面には、ウィンドウがないからね。そのかわり、ちゃんと聞けば教えてくれる。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">サーバーの中は「大きな木」</h2></div>
+  <p>Linuxのファイルやフォルダは、1本の木のようにつながっています。いちばん上の根っこを <strong><code>/</code>(ルート)</strong>と呼び、そこから枝分かれしています。フォルダのことを、Linuxでは<span class="tip" tabindex="0">ディレクトリ<span class="tip-body" role="tooltip">ファイルを入れておく入れ物。Windowsやスマホでいう「フォルダ」と同じもの。</span></span>と呼びます。</p>
+  <pre class="pt-code pt-tree">/                  <span class="c">← ルート(いちばん上)</span>
+├── home/          <span class="c">← みんなの部屋がある場所</span>
+│   └── mamoru/    <span class="c">← マモル君の部屋(ホームディレクトリ)</span>
+│       ├── memo.txt
+│       └── practice/
+├── etc/           <span class="c">← 設定ファイルの置き場</span>
+├── var/
+│   └── log/       <span class="c">← 記録(ログ)の置き場</span>
+└── tmp/           <span class="c">← 一時的なファイルの置き場</span></pre>
+  <p><b>ターミナルの「いまの場所」の見方</b></p>
+  <div class="pt-term pt-term-static" aria-label="プロンプトの例"><div class="term-out"><div class="t-cmd">mamoru@kagimaru:~$</div></div></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">部分</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>mamoru</code></th><td>だれとして使っているか(ユーザー名)</td></tr>
+        <tr><th scope="row"><code>kagimaru</code></th><td>どのコンピュータか(ホスト名)</td></tr>
+        <tr><th scope="row"><code>~</code></th><td>いまいる場所。<code>~</code> は「自分の部屋(ホームディレクトリ)」の短い書き方</td></tr>
+        <tr><th scope="row"><code>$</code></th><td>ここからコマンドを打てる、という合図</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">パス</span><span class="term">ファイルやディレクトリの「住所」</span><span class="def"><code>/home/mamoru/memo.txt</code> のように、<code>/</code> で区切って書く。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1・2:いまどこ？ 何がある？</h2></div>
+  <p><code>pwd</code> は「いまいる場所を表示して」(print working directory の略)、<code>ls</code> は「ここにあるものを見せて」(list の略)という意味です。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">下の黒い画面で、課題のコマンドを1つずつ打って、Enterキーを押そう。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:<code>..</code> は何？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro"><code>ls -a</code> で出てきた <code>..</code> は、何を表しているでしょう？</p>
+    <div class="opts" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習3:移動しよう</h2></div>
+  <p><code>cd</code> は「場所を移動して」(change directory の略)。移動すると、プロンプトの <code>~</code> の部分が変わることに注目しよう。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>cd practice</code></th><td>いまの場所から、practice へ入る</td></tr>
+        <tr><th scope="row"><code>cd ..</code></th><td>1つ上へもどる</td></tr>
+        <tr><th scope="row"><code>cd ~</code> または <code>cd</code> だけ</th><td>自分の部屋へ一気に帰る</td></tr>
+        <tr><th scope="row"><code>cd /var/log</code></th><td>ルートから住所をたどって、そこへ移動する</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="todo">
+    <h3>よくあるまちがい</h3>
+    <ul>
+      <li><code>cd Practice</code>:大文字・小文字がちがうと「No such file or directory(そんなファイルやディレクトリはない)」</li>
+      <li><code>cdpractice</code>:<code>cd</code> と行き先の間には、空白が必要</li>
+      <li>迷子になったら、<code>pwd</code> でいまの場所を確かめて、<code>cd</code> だけ打てば自分の部屋に帰れる</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習4:リー先輩の宝さがし</h2></div>
+  <p>演習1で見つけたかくしファイル <code>.secret_note</code> には、リー先輩からの書き置きが入っていました。</p>
+  <div class="pt-doc">
+    <b class="pt-doc-title">.secret_note</b>
+    <p style="margin:0">マモル君へ。<code>practice</code> の中のどこかに <code>goal.txt</code> がある。<code>ls</code> と <code>cd</code> だけで見つけてごらん。 ― リー</p>
+  </div>
+  <p><code>ls</code> で中を見て、<code>cd</code> で進む。行き止まりに入ったら <code>cd ..</code> でもどる。<code>goal.txt</code> のある場所で <code>ls</code> を打つと、クリアです。</p>
+  <div class="key k2"><span class="tag">Tabキーの自動補完</span><span class="term">プロが毎日使う便利な機能</span><span class="def">名前を途中まで打って <b>Tabキー</b>を押すと、続きを自動で入れてくれます。たとえば <code>cd pr</code> まで打って Tab で <code>cd practice/</code> に。打ちまちがいも減らせます。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>宝さがし</h3><span>本物のサーバーには接続しません</span></div>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習5:絶対パスでワープ</h2></div>
+  <p>住所の書き方は2つあります。</p>
+  <ul class="pt-rules">
+    <li><b>絶対パス</b>:<code>/</code> から始まる、ルートからの住所(例:<code>/var/log</code>)。どこにいても同じ場所を指す</li>
+    <li><b>相対パス</b>:いまいる場所から見た住所(例:<code>practice</code>、<code>../tmp</code>)。いる場所によって指す場所が変わる</li>
+  </ul>
+  <div class="lab">
+    <div class="lab-head"><h3>記録の置き場へワープ</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">宝さがしのゴールの、ずっと奥にいます。サーバーの記録(ログ)の置き場 <code>/var/log</code> へ、絶対パスで一気に移動しよう。</p>
+    <div id="t4"></div>
+    <ul class="pt-tasks" id="t4Tasks"></ul>
+    <p class="res" id="t4Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:どこへ移動する？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">いま <code>/var/log</code> にいます。<code>cd ../tmp</code> を打つと、どこへ移動するでしょう？</p>
+    <div class="opts mono" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの習慣</h3>
+    <ul>
+      <li><b>作業の前に「どこで、だれとして」を確かめる</b>:本番のサーバーと練習用のサーバーを取りちがえて、大事なファイルを消してしまう事故は、実際によく起きています。プロは作業の前に <code>whoami</code>、<code>hostname</code>、<code>pwd</code> で確かめるクセをつけています</li>
+      <li><b>ログは <code>/var/log</code> にある</b>:だれが、いつログインしたかといった記録は、Linuxではここに保存されています。レッスン8でくわしく調べます</li>
+      <li><b><code>ls -a</code> でかくしファイルを見る</b>:攻撃者は、<code>.</code> で始まる名前のファイルに道具を隠すことがあります。調査のときは、<code>ls</code> ではなく <code>ls -a</code> で見るのが基本です</li>
+      <li><b><code>/tmp</code> は要注意の場所</b>:だれでも書きこめるので、攻撃者が道具を置く場所としてよく使われます</li>
+    </ul>
+  </div>
+  <div class="msg pt-minami"><span class="avatar"><svg aria-hidden="true"><use href="#av-minami"/></svg></span><p class="bubble"><span class="name">ミナミ先輩</span>(ひょっこり登場)サーバーの調査を頼まれたとき、わたしも最初に打つのは <code>whoami</code> と <code>pwd</code> なんだ。どこで、だれとして作業しているかを確かめないと、こわくて何もさわれないからね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s8">
+  <div class="scene-head"><span class="scene-no">⑧</span><h2 id="s8">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>pwd</code></th><td>いまいる場所を表示する</td></tr>
+        <tr><th scope="row"><code>ls</code></th><td>ここにあるものを表示する</td></tr>
+        <tr><th scope="row"><code>ls -a</code></th><td>かくしファイルもふくめて表示する</td></tr>
+        <tr><th scope="row"><code>cd ディレクトリ名</code></th><td>そのディレクトリへ移動する</td></tr>
+        <tr><th scope="row"><code>cd ..</code></th><td>1つ上へもどる</td></tr>
+        <tr><th scope="row"><code>cd</code> / <code>cd ~</code></th><td>自分の部屋(ホームディレクトリ)へ帰る</td></tr>
+        <tr><th scope="row">Tabキー</th><td>名前の続きを自動で入れる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン1 クリア！</b>
+    <span class="note">これで、サーバーの中で迷子にならないね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>次は、見つけたファイルの中身を読む方法を覚えよう。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン2:ファイルを読む へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 1: pwd / ls / cd in a pretend server → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 1, HOME = "/home/mamoru";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  /* lesson pages in TOC order: [intro, lesson1..8, certificate] */
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[2] && pages[2].href){ next.href = "../" + pages[2].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン2:ファイルを読む(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {t1:false, q1:false, t2:false, t3:false, t4:false, q2:false};
+  var STEPS = {t1:"演習1・2:pwd、ls、ls -a を打つ", q1:"クイズ:.. の意味を答える", t2:"演習3:cd で入って、もどる",
+               t3:"演習4:宝さがしで goal.txt を見つける", t4:"演習5:絶対パスで /var/log へワープ", q2:"クイズ:cd ../tmp の行き先を答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  /* ---- a small checklist under each terminal ---- */
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- the pretend server (each exercise gets a fresh copy) ---- */
+  var D = MockShell.dir, F = MockShell.file;
+  function server(){
+    return D({
+      home: D({
+        mamoru: D({
+          "memo.txt": F("マモル君へ\nようこそ、練習用サーバーへ。\n迷ったら、まず pwd。  ― リー"),
+          ".secret_note": F("マモル君へ。practice の中のどこかに goal.txt がある。\nls と cd だけで見つけてごらん。  ― リー"),
+          practice: D({
+            "readme.txt": F("宝さがしのスタート地点。step1 から進もう。"),
+            step1: D({
+              dead_end: D({ "oops.txt": F("ざんねん、ここは行き止まり！ cd .. で1つもどろう。") }),
+              step2: D({ step3: D({ "goal.txt": F("ゴール！ よく見つけたね。\npwd で、いまの住所を確かめてごらん。  ― リー") }) })
+            })
+          })
+        }),
+        lee: D({ "todo.txt": F("") }, {deny: true})
+      }),
+      etc: D({ hostname: F("kagimaru"), hosts: F("127.0.0.1  localhost") }),
+      var: D({
+        log: D({ "auth.log": F("(ログの読み方は、レッスン8で学びます)"), syslog: F("(ログの読み方は、レッスン8で学びます)"), nginx: D({ "access.log": F("(ログの読み方は、レッスン8で学びます)") }) }),
+        tmp: D({})
+      }),
+      tmp: D({})
+    });
+  }
+  var BASE = {user: "mamoru", host: "kagimaru", home: HOME, catNote: "(cat は、次のレッスン2で学ぶコマンドです。先取りしたね！)"};
+  function shell(id, extra){ var c = {}; for (var k in BASE) c[k] = BASE[k]; for (var j in extra) c[j] = extra[j]; c.fs = server(); return MockShell(id, c); }
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+
+  /* --- exercise 1 & 2 --- */
+  var t1 = tasks("t1Tasks", [["pwd", "pwd で、いまいる場所を確かめる"], ["ls", "ls で、ここにあるものを見る"], ["lsa", "ls -a で、かくしファイルも見る"]], function(){ finish("t1"); });
+  shell("t1", {welcome: WELCOME, hint: "かくしファイルまで見るには、ls に -a を付ける。", answer: "ls -a",
+    after: function(i){
+      if (i.name === "pwd" && i.cwd === HOME && t1("pwd")) result($("t1Res"), "ok", "pwd:", "/home/mamoru は、ルート / の下の home の下の mamoru。つまり、マモル君の部屋にいます。");
+      if (i.name === "ls" && !i.operands.length && i.cwd === HOME){
+        if (i.flags.join("").indexOf("a") !== -1){ if (t1("lsa")) result($("t1Res"), "ok", "かくしファイルを発見！ ", "名前が . で始まる .secret_note が出てきました。ふつうの ls では見えません。"); }
+        else if (t1("ls")) result($("t1Res"), "info", "ls:", "memo.txt と practice が見えました。でも、実はこれで全部ではありません。ls -a も打ってみよう。");
+      }
+    }});
+
+  /* single choice: a wrong pick is crossed out with its own reason */
+  function single(key, options, answer, explain, wrong){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+  single("q1", ["A. 1つ上のディレクトリ", "B. かくしファイルの中身", "C. エラーの印"], 0,
+    ". は「いまいる場所」、.. は「1つ上の場所」を表す記号です。次の cd でよく使います。",
+    {1:"中身は表示されていません。.. は名前の一覧の1つです。", 2:"エラーなら、赤い文字で表示されます。"});
+
+  /* --- exercise 3 --- */
+  var seenPractice = false;
+  var t2 = tasks("t2Tasks", [["in", "cd practice で、practice に入る"], ["pwd", "pwd で、いまの場所を確かめる"], ["up", "cd .. で、1つ上(自分の部屋)へもどる"]], function(){ finish("t2"); });
+  shell("t2", {welcome: WELCOME, hint: "practice に入るには、cd のあとに行き先を書く。", answer: "cd practice",
+    after: function(i){
+      var P = HOME + "/practice";
+      if (i.name === "cd" && i.cwd === P){ seenPractice = true; if (t2("in")) result($("t2Res"), "ok", "入れた！ ", "プロンプトが ~/practice に変わったのに気づいたかな？ pwd で確かめてみよう。"); }
+      if (i.name === "pwd" && i.cwd === P && t2("pwd")) result($("t2Res"), "ok", "pwd:", "/home/mamoru/practice。マモル君の部屋の中の practice にいます。cd .. でもどろう。");
+      if (i.name === "cd" && i.cwd === HOME && seenPractice && t2("up")) result($("t2Res"), "ok", "もどれた！ ", "プロンプトが ~ にもどりました。cd .. は「1つ上へ」です。");
+    }});
+
+  /* --- exercise 4: treasure hunt --- */
+  var GOAL = HOME + "/practice/step1/step2/step3";
+  var t3 = tasks("t3Tasks", [["goal", "goal.txt のある場所で ls を打つ"]], function(){ finish("t3"); });
+  shell("t3", {welcome: WELCOME, hint: "practice → step1 → … と、ls で中を見ながら進もう。Tabキーも使えるよ。", answer: "cd practice/step1/step2/step3",
+    after: function(i){
+      if (i.name === "ls" && !i.operands.length && /\/dead_end$/.test(i.cwd)) result($("t3Res"), "info", "行き止まり！ ", "ここには oops.txt しかありません。cd .. で1つもどろう。");
+      if (i.name === "ls" && !i.operands.length && i.cwd === GOAL && t3("goal")) result($("t3Res"), "ok", "見つけた！ ", "goal.txt がありました。リー先輩「おめでとう！ いま、どこにいるかわかる？ pwd で確かめてごらん」");
+    }});
+
+  /* --- exercise 5: absolute path warp --- */
+  var t4 = tasks("t4Tasks", [["warp", "cd /var/log で、絶対パスでワープする"], ["ls", "ls で、記録の置き場の中を見る"]], function(){ finish("t4"); });
+  shell("t4", {cwd: GOAL, welcome: WELCOME, hint: "/ から始まる住所なら、どこにいても一発で移動できる。", answer: "cd /var/log",
+    after: function(i){
+      if (i.name === "cd" && i.cwd === "/var/log" && t4("warp")) result($("t4Res"), "ok", "ワープ成功！ ", (i.operands[0] || "")[0] === "/" ? "/ から始まる絶対パスなら、どんなに奥にいても一発です。ls で中を見てみよう。" : "移動できました。ls で中を見てみよう。");
+      if (i.name === "ls" && !i.operands.length && i.cwd === "/var/log" && t4("ls")) result($("t4Res"), "ok", "記録の置き場:", "auth.log(ログインの記録)や syslog(システム全体の記録)があります。レッスン8で、この中からあやしいログインを探します。");
+    }});
+
+  single("q2", ["A. /var/tmp", "B. /tmp", "C. /var/log/tmp"], 0,
+    ".. で1つ上の /var にもどり、そこから tmp に入るので /var/tmp です。/tmp に行きたいときは、/ から始まる絶対パスで cd /tmp と書きます。",
+    {1:"/tmp は、ルートの真下の tmp。../tmp は「いまいる場所の1つ上」から見た tmp です。", 2:".. は「1つ上へもどる」なので、log の中には入りません。"});
+})();
+</script>
+</body>
+</html>
