@@ -92,7 +92,7 @@ var TOC = [
   { ch: "番外編 はじめてのLinuxコマンド", pages: [
     { title: "コースの紹介と約束", href: "linux/index.html", lab: true },
     { title: "レッスン1 いまどこ？(pwd・ls・cd)", href: "linux/lesson1.html", lab: true },
-    { title: "レッスン2 ファイルを読む", href: null, lab: true },
+    { title: "レッスン2 ファイルを読む(cat・head・tail・less)", href: "linux/lesson2.html", lab: true },
     { title: "レッスン3 作る・動かす・消す", href: null, lab: true },
     { title: "レッスン4 探す", href: null, lab: true },
     { title: "レッスン5 つなげる(パイプ)", href: null, lab: true },

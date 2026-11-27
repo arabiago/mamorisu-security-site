@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン2 ファイルを読む</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">番外編 はじめてのLinuxコマンド</span>
+  <h1>レッスン2 ファイルを読む</h1>
+  <p class="sub">ファイルの中身を、長さや目的に合わせた方法で読む</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>cat</code> <code>head</code> <code>tail</code> <code>less</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">昨日の夜、何があった？</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>マモル君、ちょうどいい練習があるよ。昨日の夜、Webサイトが少し重くなったらしいんだ。アクセスの記録を見て、何があったか調べてみよう。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>記録って、ファイルなんですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そう。Linuxでは、記録も設定も、ほとんどが「文字が書かれたファイル」なんだ。だから、ファイルを読めれば、たいていのことは調べられるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">読み方は4つ</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>cat</code></th><td>ファイルの中身を全部表示する</td><td>手紙を一気に広げる</td></tr>
+        <tr><th scope="row"><code>head</code></th><td>最初の数行だけ表示する</td><td>本の最初のページだけ読む</td></tr>
+        <tr><th scope="row"><code>tail</code></th><td>最後の数行だけ表示する</td><td>日記の最後のページだけ読む</td></tr>
+        <tr><th scope="row"><code>less</code></th><td>1画面ずつ、めくりながら読む</td><td>本をページをめくって読む</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">ログ</span><span class="term">コンピュータが自動で書き残す「日記」</span><span class="def">だれが、いつ、何をしたかが、1行ずつ時刻つきで記録される。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:短いファイルを読む</h2></div>
+  <p><code>cat</code> は、短いファイルを読むのにぴったりです(concatenate=つなげる、の略。複数のファイルをつなげて表示することもできます)。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">リー先輩のメモ <code>memo.txt</code> を <code>cat</code> で読もう。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:長いファイルを <code>cat</code> すると……</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">メモに書いてあったアクセスの記録を、<code>cat</code> で開いてみよう。長い住所は、途中まで打って Tabキーを押すと楽ちんです。</p>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>うわっ、流れていっちゃった！ 何が書いてあったか、全然わかりません。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>長いファイルを <code>cat</code> すると、こうなる。だから、ほかの読み方を使い分けるんだ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:どれを使う？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">2,000行のログの「書き方(どんな形式で書かれているか)」だけを、さっと確かめたい。どれを使う？</p>
+    <div class="opts mono" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:最初と最後だけ読む</h2></div>
+  <p><code>head</code> と <code>tail</code> は、何も付けないと10行表示します。<code>-n 3</code> のように付けると、行数を選べます。まず、ログの1行の意味を確かめよう。</p>
+  <div class="tablewrap">
+    <table class="vs pt-logline">
+      <thead><tr><th scope="col">12/03 00:00:01</th><th scope="col">203.0.113.50</th><th scope="col">GET</th><th scope="col">/index.html</th><th scope="col">200</th></tr></thead>
+      <tbody><tr><td>いつ</td><td>どこから(IPアドレス)</td><td>何をした(GET=ページを見に来た、POST=何かを送ってきた)</td><td>どのページ</td><td>結果(200=成功、404=見つからない、401=ログイン失敗)</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">※このコースのログは、読みやすくするために、本物より簡単な形にしてあります。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は /var/log/nginx から始まります</span></div>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:最後のアクセスは？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro"><code>tail -n 1</code> の結果から、このログのいちばん最後のアクセスの時刻を答えよう。</p>
+    <div class="opts mono" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習4:めくりながら読む</h2></div>
+  <p><code>less</code> を使うと、1画面ずつ読めます。開いている間は、次のキーで操作します(スマホでは、画面の下のボタンを使ってね)。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">キー</th><th scope="col">動き</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">スペース</th><td>次の画面へ</td></tr>
+        <tr><th scope="row"><code>b</code></th><td>前の画面へ</td></tr>
+        <tr><th scope="row"><code>/文字</code> + Enter</th><td>その文字を探す(例:<code>/admin</code>)。もう一度探すときは <code>n</code></td></tr>
+        <tr><th scope="row"><code>q</code></th><td>終わる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は /var/log/nginx から始まります</span></div>
+    <p class="lab-intro"><code>less access.log</code> で開いて、<code>/admin</code> と打ってEnterキー。管理画面へのアクセスを探そう。見つけたら <code>q</code> で終わります。</p>
+    <div id="t4"></div>
+    <ul class="pt-tasks" id="t4Tasks"></ul>
+    <p class="res" id="t4Res" aria-live="polite" hidden></p>
+  </div>
+  <div id="t4Talk" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>夜中の2時ごろ、同じIPアドレスから、1秒に何回も、いろいろな名前のページを開こうとしていますね。</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>よく気づいたね。人間は、こんな速さでページを開けない。だれかが道具を使って、管理画面の入口を探していたんだ。サイトが重くなったのは、たぶんこのせいだ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">演習5:記録が増えていくのを見張る</h2></div>
+  <p><code>tail</code> に <code>-f</code>(follow=追いかける)を付けると、ファイルに新しい行が書きこまれるたびに、画面に表示され続けます。止めるときは <b>Ctrl + C</b>(コントロールキーを押しながら C)です。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>次の日の朝、見張ってみよう</h3><span>この演習は /var/log/nginx から始まります</span></div>
+    <p class="lab-intro"><code>tail -f access.log</code> を打つと、新しいアクセスが数秒おきに流れてきます。あやしい動きが始まったら、Ctrl + C(または画面の下のボタン)で止めよう。</p>
+    <div id="t5"></div>
+    <ul class="pt-tasks" id="t5Tasks"></ul>
+    <p class="res" id="t5Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:あやしいのはだれ？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">ログインの失敗(401)を、すごい速さでくり返していたIPアドレスはどれ？</p>
+    <div class="opts mono" id="q3"></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>SOCの人や、サーバーの管理者は、事件が起きているときにこうやって記録を見張るんだ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q4"></div>
+    <div class="btns"><button class="btn" type="button" id="q4Check">答え合わせ</button></div>
+    <p class="res" id="q4Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s8">
+  <div class="scene-head"><span class="scene-no">⑧</span><h2 id="s8">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの読み方</h3>
+    <ul>
+      <li><b>まず <code>head</code> で形式、<code>tail</code> で最新</b>:知らないログを調べるときは、<code>head</code> で1行の書き方を確かめ、<code>tail</code> で最近のできごとを見るのが基本の流れです</li>
+      <li><b>大きなファイルは <code>less</code> で</b>:<code>less</code> はファイルを全部読みこまずに表示できるので、何GBもあるログでも開けます。<code>cat</code> すると画面が流れるだけでなく、時間もかかります</li>
+      <li><b>ログを「書きかえられる道具」で開かない</b>:メモ帳のような編集ソフトで開くと、うっかり書きかえてしまうことがあります。事件のときのログは大事な<b>証拠</b>です。<code>less</code> や <code>cat</code> のような「読むだけ」の道具で見るのが安全です</li>
+      <li><b><code>tail -f</code> で見張る</b>:サーバーの設定を変えたあとなどに、エラーが出ていないかをその場で確かめるのにも使います</li>
+    </ul>
+  </div>
+  <div class="msg pt-minami"><span class="avatar"><svg aria-hidden="true"><use href="#av-minami"/></svg></span><p class="bubble"><span class="name">ミナミ先輩</span>事件の連絡が来たとき、わたしもまず <code>tail -f</code> で記録を見張りながら、何が起きているかを確かめるんだよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s9">
+  <div class="scene-head"><span class="scene-no">⑨</span><h2 id="s9">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>cat ファイル</code></th><td>中身を全部表示する(短いファイル向き)</td></tr>
+        <tr><th scope="row"><code>head ファイル</code></th><td>最初の10行を表示する</td></tr>
+        <tr><th scope="row"><code>head -n 数 ファイル</code></th><td>最初の、指定した行数を表示する</td></tr>
+        <tr><th scope="row"><code>tail ファイル</code></th><td>最後の10行を表示する</td></tr>
+        <tr><th scope="row"><code>tail -n 数 ファイル</code></th><td>最後の、指定した行数を表示する</td></tr>
+        <tr><th scope="row"><code>tail -f ファイル</code></th><td>増えていく行を表示し続ける(Ctrl + C で止める)</td></tr>
+        <tr><th scope="row"><code>less ファイル</code></th><td>1画面ずつ読む(スペースで次、<code>/</code> で検索、<code>q</code> で終わる)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン2 クリア！</b>
+    <span class="note">読み方はばっちりだね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>次は、ファイルやディレクトリを作ったり、動かしたり、消したりしてみよう。消すときは、ちょっとこわいコマンドも出てくるよ。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン3:作る・動かす・消す へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 2: cat / head / tail / less on a web access log → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 2, HOME = "/home/mamoru", LOGDIR = "/var/log/nginx";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  /* lesson pages in TOC order: [intro, lesson1..8, certificate] */
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[3] && pages[3].href){ next.href = "../" + pages[3].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン3:作る・動かす・消す(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {t1:false, t2:false, q1:false, t3:false, q2:false, t4:false, t5:false, q3:false, q4:false};
+  var STEPS = {t1:"演習1:cat で memo.txt を読む", t2:"演習2:長いログを cat してみる", q1:"クイズ:形式を確かめるコマンドを答える",
+               t3:"演習3:head と tail で最初と最後を読む", q2:"クイズ:最後のアクセスの時刻を答える", t4:"演習4:less で /admin を探して q で終わる",
+               t5:"演習5:tail -f で見張って、Ctrl + C で止める", q3:"クイズ:あやしいIPアドレスを答える", q4:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  /* ---- a small checklist under each terminal ---- */
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- the web access log: 2,000 lines, the same every time (a fixed seed), with a burst of /admin probes at 2 a.m. ---- */
+  function accessLog(){
+    var seed = 20261203;
+    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    function pick(list){ return list[Math.floor(rnd() * list.length)]; }
+    function hms(t){ function p(n){ return (n < 10 ? "0" : "") + n; } return p(Math.floor(t / 3600)) + ":" + p(Math.floor(t / 60) % 60) + ":" + p(t % 60); }
+    var IPS = ["203.0.113.50", "192.0.2.81", "203.0.113.12", "192.0.2.44", "203.0.113.91", "192.0.2.17", "203.0.113.33", "192.0.2.120", "203.0.113.77", "192.0.2.9"];
+    var PAGES = ["/index.html", "/index.html", "/index.html", "/news.html", "/recruit.html", "/company.html", "/contact.html", "/works/house01.html", "/works/office02.html", "/images/logo.png"];
+    var PROBES = ["/admin", "/administrator", "/admin.php", "/admin/login", "/wp-admin", "/login.php", "/manage", "/cms", "/backend", "/phpmyadmin"];
+    var lines = [], N = 1960, BURST = 2 * 3600 + 13 * 60 + 5, burstDone = false;
+    for (var i = 0; i < N; i++){
+      var t = Math.min(86390, Math.round((i + 1) * 86390 / (N + 1)) + Math.floor(rnd() * 15));
+      if (!burstDone && t >= BURST){
+        for (var b = 0; b < 40; b++) lines.push("12/03 " + hms(BURST + Math.floor(b / 2)) + " 198.51.100.23 GET " + PROBES[b % PROBES.length] + " 404");
+        burstDone = true;
+      }
+      var page = pick(PAGES), code = rnd() < 0.02 ? "404" : "200";
+      if (code === "404") page = "/old/" + page.slice(1);
+      lines.push("12/03 " + hms(t) + " " + pick(IPS) + " GET " + page + " " + code);
+    }
+    lines[0] = "12/03 00:00:01 203.0.113.50 GET /index.html 200";
+    lines[1] = "12/03 00:00:04 192.0.2.81 GET /news.html 200";
+    lines[2] = "12/03 00:00:09 203.0.113.12 GET /recruit.html 200";
+    lines[lines.length - 1] = "12/03 23:59:58 203.0.113.77 GET /index.html 200";
+    return lines.join("\n");
+  }
+  var LOG = accessLog();
+  /* what tail -f will see the next morning: a few normal visits, then a run of failed logins */
+  var MORNING = [
+    "12/04 09:00:12 203.0.113.50 GET /index.html 200",
+    "12/04 09:00:15 192.0.2.81 GET /news.html 200",
+    "12/04 09:00:21 203.0.113.12 GET /contact.html 200",
+    "12/04 09:00:23 198.51.100.77 POST /login 401",
+    "12/04 09:00:23 198.51.100.77 POST /login 401",
+    "12/04 09:00:24 198.51.100.77 POST /login 401",
+    "12/04 09:00:24 198.51.100.77 POST /login 401",
+    "12/04 09:00:25 203.0.113.91 GET /index.html 200",
+    "12/04 09:00:25 198.51.100.77 POST /login 401",
+    "12/04 09:00:26 198.51.100.77 POST /login 401",
+    "12/04 09:00:26 198.51.100.77 POST /login 401",
+    "12/04 09:00:27 198.51.100.77 POST /login 401"
+  ];
+  var FIRST_BAD = 4; /* the 4th new line is the first failed login */
+
+  var D = MockShell.dir, F = MockShell.file;
+  function server(){
+    return D({
+      home: D({ mamoru: D({ "memo.txt": F("マモル君へ\nアクセスの記録は /var/log/nginx/access.log にあるよ。\nとても長いファイルだから、読み方を工夫してね。  ― リー") }) }),
+      etc: D({ hostname: F("kagimaru") }),
+      var: D({ log: D({ nginx: D({ "access.log": F(LOG, {grow: MORNING}) }), syslog: F("(このレッスンでは使いません)") }) }),
+      tmp: D({})
+    });
+  }
+  var HELP = ["使えるコマンド:", "  cat ファイル            中身を全部表示", "  head ファイル / head -n 数 ファイル   最初の行を表示", "  tail ファイル / tail -n 数 ファイル   最後の行を表示", "  tail -f ファイル        増えていく行を表示し続ける(Ctrl + C で止める)", "  less ファイル           1画面ずつ読む(スペース:次  b:前  /文字:検索  q:終わる)", "  pwd / ls / cd           場所の確認と移動(レッスン1)", "  clear                   画面を消す", "Tabキー:ファイル名やディレクトリ名の続きを、自動で入れてくれる"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, help: HELP, welcome: WELCOME, fs: server()};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+  function isLog(i){ return (i.operands || []).some(function(o){ return /access\.log$/.test(o); }); }
+
+  /* single choice: a wrong pick is crossed out with its own reason */
+  function single(key, options, answer, explain, wrong){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1 --- */
+  var t1 = tasks("t1Tasks", [["cat", "cat memo.txt で、メモを読む"]], function(){ finish("t1"); });
+  shell("t1", {hint: "cat のあとに、読みたいファイルの名前を書く。", answer: "cat memo.txt",
+    after: function(i){ if (i.name === "cat" && i.operands.some(function(o){ return /memo\.txt$/.test(o); }) && t1("cat")) result($("t1Res"), "ok", "読めた！ ", "メモには、アクセスの記録の住所が書いてありました。/var/log/nginx/access.log です。"); }});
+
+  /* --- exercise 2 --- */
+  var t2 = tasks("t2Tasks", [["flood", "cat で access.log を開く"]], function(){ finish("t2"); });
+  shell("t2", {hint: "メモに書いてあった住所を、cat のあとに書く。", answer: "cat /var/log/nginx/access.log",
+    after: function(i){ if (i.name === "cat" && isLog(i) && t2("flood")) result($("t2Res"), "info", "2,000行が一気に流れた！ ", "画面の上のほうは、もう見えません。黒い画面をスクロールしても、全部を目で追うのは大変です。"); }});
+  single("q1", ["A. head", "B. cat", "C. 1行ずつ手で数える"], 0,
+    "head なら最初の数行だけ表示されるので、1行の書き方をさっと確かめられます。",
+    {1:"いま体験したとおり、2,000行が流れて読めません。", 2:"2,000行を手で数えるのは大変すぎます。"});
+
+  /* --- exercise 3 --- */
+  var t3 = tasks("t3Tasks", [["head", "head access.log で、最初の10行を読む"], ["head3", "head -n 3 access.log で、最初の3行だけ読む"], ["tail1", "tail -n 1 access.log で、いちばん最後の1行を読む"]], function(){ finish("t3"); });
+  shell("t3", {cwd: LOGDIR, hint: "最後の1行だけなら、tail に -n 1 を付ける。", answer: "tail -n 1 access.log",
+    after: function(i){
+      if (!isLog(i)) return;
+      if (i.name === "head" && i.n === 10 && t3("head")) result($("t3Res"), "ok", "head:", "最初の10行だけが表示されました。これなら読めますね。");
+      if (i.name === "head" && i.n === 3 && t3("head3")) result($("t3Res"), "ok", "head -n 3:", "-n で、表示する行数を選べます。");
+      if (i.name === "tail" && !i.follow && i.n === 1 && t3("tail1")) result($("t3Res"), "ok", "tail -n 1:", "いちばん最後の行が出ました。時刻を見て、下のクイズに答えよう。");
+    }});
+  single("q2", ["A. 23:59:58", "B. 00:00:01", "C. 02:13:05"], 0,
+    "tail -n 1 で出た最後の行は「12/03 23:59:58 …」。ログは古い順に書き足されるので、いちばん下がいちばん新しいできごとです。",
+    {1:"それは、いちばん最初(head で見た行)の時刻です。", 2:"最後の行の、いちばん左の時刻を見てみよう。"});
+
+  /* --- exercise 4 --- */
+  var t4 = tasks("t4Tasks", [["open", "less access.log で開く"], ["find", "/admin で、管理画面へのアクセスを探す"], ["quit", "q で終わる"]], function(){ finish("t4"); $("t4Talk").hidden = false; });
+  shell("t4", {cwd: LOGDIR, hint: "開いたら、/admin と打って Enter。終わるときは q。", answer: "less access.log",
+    after: function(i){
+      if (i.name !== "less" || !isLog(i)) return;
+      t4("open");
+      if (i.searches.some(function(s){ return s.indexOf("admin") !== -1; })) t4("find");
+      t4("quit");
+      if (done.t4) result($("t4Res"), "ok", "見つけた！ ", "夜中の2時13分ごろ、198.51.100.23 から /admin や /administrator への「見つからない(404)」が、ずらりと並んでいました。");
+      else result($("t4Res"), "info", "もう一度:", "less を開いたら、/admin と打って Enter で探してから、q で終わろう。");
+    }});
+
+  /* --- exercise 5 --- */
+  var t5 = tasks("t5Tasks", [["follow", "tail -f access.log で見張る"], ["stop", "あやしい動きが出てから、Ctrl + C で止める"]], function(){ finish("t5"); });
+  shell("t5", {cwd: LOGDIR, hint: "tail に -f を付けると、見張り続ける。", answer: "tail -f access.log",
+    after: function(i){
+      if (i.name !== "tail" || !i.follow || !isLog(i)) return;
+      t5("follow");
+      if (i.shownNew >= FIRST_BAD){ if (t5("stop")) result($("t5Res"), "ok", "止められた！ ", "同じIPアドレスから、POST /login の 401(ログイン失敗)が、1秒に何回も続いていました。下のクイズで、そのIPアドレスを答えよう。"); }
+      else result($("t5Res"), "info", "まだ早いかも:", "あやしい動きが出る前に止めました。もう一度 tail -f で見張って、ログインの失敗(401)が続いたら止めよう。");
+    }});
+  single("q3", ["A. 198.51.100.77", "B. 203.0.113.50", "C. 192.0.2.81"], 0,
+    "198.51.100.77 が、数秒のうちに何度もログインに失敗していました。パスワードを次々に試す攻撃(総当たり)かもしれません。",
+    {1:"203.0.113.50 は、ふつうにトップページを見ていただけです。", 2:"192.0.2.81 は、ふつうにお知らせのページを見ていただけです。"});
+
+  /* --- quiz 4: match each situation to a command --- */
+  var CMDS = ["cat", "less", "tail", "tail -f"];
+  var SCENES = [
+    {t:"設定ファイル(20行くらい)の中身を確かめたい", a:0},
+    {t:"1万行のログを、探しながらじっくり読みたい", a:1},
+    {t:"ログの、最新のできごとだけ知りたい", a:2},
+    {t:"いま起きていることを、その場で見張りたい", a:3}
+  ];
+  var q4 = $("q4"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q4.appendChild(row);
+  });
+  $("q4Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q4Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q4.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q4Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "短いものは cat、長いものは less、最新だけなら tail、見張るなら tail -f。この4つを使い分けられれば、ログ調査の第一歩はばっちりです。");
+    finish("q4");
+  });
+})();
+</script>
+</body>
+</html>
