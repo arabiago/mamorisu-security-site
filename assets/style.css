@@ -1049,3 +1049,5 @@ details.chapter[open] summary{margin-bottom:6px}
 .pk-data{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
 .pk-data b{margin-right:4px;color:var(--ink)}
 .pk-data code{margin-right:6px}
+.lab-step{display:flex;align-items:center;gap:8px;margin-top:4px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--kagi)}
+.lab-step b{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--kagi);color:var(--surface);font-size:14px}

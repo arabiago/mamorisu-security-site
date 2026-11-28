@@ -29,9 +29,10 @@
 
 <section class="scene" aria-labelledby="s1">
   <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
-  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>ドングリを埋めた場所を、友だちにメッセージで送りたいんだ。でも、だれかに途中で見られたらどうしよう…。</p></div>
-  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ククク、ネットの通り道で待ちぶせして、のぞいてやる！</p></div>
-  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ネットのやりとりは、たくさんの機械を通って相手に届く。はがきのように、途中で見られる可能性があると考えておこう。だからこそ、<strong>見られても読めないようにする</strong>んだ。それが<strong>暗号化</strong>だよ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>リスみちゃんにメールでドングリの隠し場所を教えてあげたんだけど、なぜかフィッシーに知られてて、先に取られちゃったんだ……。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ククク、ネットの通り道で待ちぶせして、のぞいてやったのさ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ネットのやりとりは、たくさんの機械を通って相手に届く。そのままの文章で送ると、はがきのように、途中で見られてしまうことがあるんだ。だからこそ、見られても読めないようにする必要がある。それが<strong>暗号化</strong>だよ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、暗号化ってどうやるの？</p></div>
 </section>
 
 <section class="scene" aria-labelledby="s2">
@@ -53,10 +54,12 @@
   <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>まずは大昔からある、かんたんな暗号を作ってみよう。ひらがなを、決めた数だけ後ろにずらすんだ。「あ」を2つずらすと「い」(あいだに小さい「ぃ」があるからね)。<strong>ずらす数が鍵</strong>だよ。</p></div>
   <div class="lab">
     <div class="lab-head"><h3>ずらし暗号を作って、破ってみよう</h3><span>入力した文字は、このページの外に送られません</span></div>
+    <p class="lab-step"><b>1</b>ひみつの文に、なにか文章を入れてみよう(ひらがなだけ)</p>
     <div>
       <label for="plain">ひみつの文(ひらがなだけが暗号になります)</label>
       <input class="pw" id="plain" type="text" value="どんぐりはおおきなくりのきのしたにうめたよ" autocomplete="off" spellcheck="false">
     </div>
+    <p class="lab-step"><b>2</b>鍵を動かして、ずらし暗号を作ってみよう</p>
     <div class="bio-th">
       <label for="shift">鍵(ずらす数)</label>
       <span class="bio-th-val"><b id="shiftVal">3</b> 文字</span>
@@ -67,12 +70,15 @@
       <label for="cipher">フィッシーに見える暗号文</label>
       <output class="cx-out" id="cipher" for="plain shift"></output>
     </div>
+    <p class="lab-step"><b>3</b>フィッシーになったつもりで、暗号を破ってみよう</p>
     <div class="btns"><button class="btn deny" type="button" id="crack">フィッシーが全部の鍵をためす</button></div>
     <ol class="cx-tries" id="tries" hidden></ol>
     <p class="res" id="crackRes" aria-live="polite" hidden></p>
   </div>
   <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>鍵なんて知らなくても、82通り全部ためせば、読める文が1つだけ出てくる。楽勝だね！</p></div>
-  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そう、ずらし暗号の弱点は<strong>鍵の種類が少なすぎる</strong>こと。全部の鍵をためす「総当たり」で、すぐに破られてしまうんだ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そう、ずらし暗号の弱点は<strong>鍵の種類が少なすぎる</strong>こと。ひらがなは小さい字や濁音もふくめて83文字。83ずらすと元にもどるから、鍵は82通りしかないんだ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>英語のアルファベットなら26文字だから、たったの25通りだね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そのとおり。全部の鍵をためす「総当たり」で、すぐに破られてしまうんだ。</p></div>
 </section>
 
 <section class="scene" aria-labelledby="s4">
@@ -132,7 +138,7 @@
     <div class="card c2"><span class="en">強さ</span><h3>鍵の数がものをいう</h3><p>少ないと総当たりで破られる</p><p class="ex">本物の暗号は、ためしきれない数</p></div>
     <div class="card c3"><span class="en">気をつけること</span><h3>守るのは通り道</h3><p>送り先がにせものなら読まれる</p><p class="ex">鍵マークは「本物」の印ではない</p></div>
   </div>
-  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>でも先生、友だちにはどうやって鍵を渡せばいいの？ 鍵をメッセージで送ったら、それを見られちゃうよ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>でも先生、リスみちゃんにはどうやって鍵を渡せばいいの？ 鍵をメッセージで送ったら、それを見られちゃうよ。</p></div>
   <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>するどい！ それこそが暗号の大問題なんだ。次のページ「共通鍵と公開鍵」で、そのうまい解決法を見ていこう。</p></div>
   <p class="stage">(画面の端から…)</p>
   <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>10の77乗通り…？ 全部ためすまで、ぼく、何回生まれ変わればいいんだ…。</p></div>
@@ -189,7 +195,7 @@
     res.hidden = false; res.className = "res ng"; res.textContent = "";
     var head = document.createElement("b"); head.textContent = "鍵 " + key + " で読めた！ ";
     res.appendChild(head);
-    res.appendChild(document.createTextNode((N - 1) + "通りを全部ためすのにかかった時間は、約 " + Math.max(ms, 0.1).toFixed(1) + " ミリ秒。読める文が出てきたところが正解です。"));
+    res.appendChild(document.createTextNode((N - 1) + "通りを全部ためすのに、" + (ms < 1 ? "1000分の1秒もかかりませんでした(まばたき1回より、ずっと短い時間です)" : "約 " + Math.round(ms) + " ミリ秒しかかかりませんでした") + "。読める文が出てきたところが正解です。"));
   });
   plain.addEventListener("input", update);
   shift.addEventListener("input", update);
