@@ -64,9 +64,9 @@ var TOC = [
     { title: "ゼロトラスト", href: "ch5/zero-trust.html", lab: true }
   ]},
   { ch: "第6章 Webへの攻撃", pages: [
-    { title: "総当たりとパスワードリスト攻撃", href: null, lab: true },
-    { title: "SQLインジェクション", href: null, lab: true },
-    { title: "クロスサイトスクリプティング", href: null }
+    { title: "総当たりとパスワードリスト攻撃", href: "ch6/brute-force.html", lab: true },
+    { title: "SQLインジェクション", href: "ch6/sqli.html", lab: true },
+    { title: "クロスサイトスクリプティング", href: "ch6/xss.html", lab: true }
   ]},
   { ch: "第7章 情報の扱い方", pages: [
     { title: "SNSの写真から分かること", href: null, lab: true },

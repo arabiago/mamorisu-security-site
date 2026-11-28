@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>総当たりとパスワードリスト攻撃</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第6章 Webへの攻撃</span>
+  <h1>総当たりとパスワードリスト攻撃</h1>
+  <p class="sub">ログイン画面をねらう攻撃と、サイトの守り方</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、どんぐり商店の会員サイトの記録を見たら、夜中に「ログイン失敗」が何万回も並んでいたんだ。だれかがパスワードをまちがえ続けたの？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>人間には、そんなに速く打てないね。プログラムを使って、パスワードを次々に試す攻撃だよ。第1章では「強いパスワード」を学んだけど、今回は<strong>サイトを守る側</strong>から考えてみよう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…数を打てば、いつかは当たるのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">フィッシーの4つの攻撃</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">攻撃</th><th scope="col">やり方</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">総当たり攻撃</th><td>1つのアカウントに、すべての組み合わせを順番に試す</td><td>0000から9999まで、全部の番号を回す</td></tr>
+        <tr><th scope="row">辞書攻撃</th><td>「123456」「password」など、よく使われるパスワードから試す</td><td>よくある番号から先に回す</td></tr>
+        <tr><th scope="row">パスワードリスト攻撃</th><td>ほかのサイトから漏れたIDとパスワードの組を、そのまま試す</td><td>拾った合鍵で、ほかの家のドアを開けてみる</td></tr>
+        <tr><th scope="row">パスワードスプレー攻撃</th><td>よくあるパスワード1つを、たくさんのアカウントに少しずつ試す</td><td>同じ番号で、たくさんの家の鍵を1回ずつ試す</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">パスワードリスト攻撃</span><span class="term">漏れたIDとパスワードの「使い回し」をねらう攻撃</span><span class="def">1つのアカウントに1回しか試さないので、ふつうのログイン失敗とまぎれやすい。パスワードを使い回している人が、まとめてねらわれる。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:サイトの守りを選ぼう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐり商店の会員サイト</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">会員は5人。守りをオン/オフしてから「攻撃をはじめる」を押すと、フィッシーの4つの攻撃がやってきます。</p>
+    <div class="bf-members" id="members"></div>
+    <div class="accts" id="defs"></div>
+    <div class="btns"><button class="btn deny" type="button" id="attack">攻撃をはじめる</button></div>
+    <div class="bf-results" id="results" aria-live="polite"></div>
+    <p class="res" id="bfRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>ロックだけだと、1回ずつしか試さない攻撃はすりぬけちゃうんだね。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そう。攻撃ごとに効く守りがちがうから、いくつも組み合わせるんだ。そして、どの攻撃にも強いのが<strong>多要素認証</strong>。パスワードが当たっても、それだけでは入れないからね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">サイトと利用者、それぞれの守り</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">サイトの守り</span><h3>何重にも守る</h3><p>ロック、速さの制限、よくあるパスワードの禁止、多要素認証</p><p class="ex">「人間かどうか」の確認(CAPTCHA)も</p></div>
+    <div class="card c2"><span class="en">利用者の守り</span><h3>長く、使い回さない</h3><p>長いパスフレーズを、サイトごとに別々に</p><p class="ex">第1章のふりかえり</p></div>
+    <div class="card c3"><span class="en">どちらにも</span><h3>多要素認証</h3><p>サイトは用意し、利用者はオンにする</p><p class="ex">パスキーなら、さらに強い</p></div>
+  </div>
+  <div class="todo">
+    <h3>サイトを作る人・管理する人が気をつけること</h3>
+    <ul>
+      <li>失敗が続いたら、ロックや待ち時間で試す速さを落とす(ロックしすぎると、本物の利用者まで困るので加減する)</li>
+      <li>漏れたことがわかっているパスワードや、よくあるパスワードは、登録できないようにする</li>
+      <li>多要素認証やパスキーを用意して、使ってもらえるようにすすめる</li>
+      <li>ログイン失敗の記録を見張り、いつもとちがう増え方に気づけるようにする</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">攻撃</span><h3>4つのやり方</h3><p>総当たり、辞書、リスト、スプレー</p><p class="ex">リストとスプレーは、1回ずつで気づかれにくい</p></div>
+    <div class="card c2"><span class="en">守り</span><h3>組み合わせる</h3><p>攻撃ごとに効く守りがちがう</p><p class="ex">ロックだけでは足りない</p></div>
+    <div class="card c3"><span class="en">いちばん効く</span><h3>多要素認証</h3><p>パスワードが当たっても入れない</p><p class="ex">サイトも利用者もオンに</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>店長に話して、会員サイトに多要素認証をつけてもらうことにしたよ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いい提案だね。次は、ログイン画面の入力欄そのものの弱点をつく「SQLインジェクション」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>パスワードが当たったのに、スマホの確認で止められた……。数を打っても、ダメなものはダメなのか……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- pick the site's defenses, then run four kinds of password attacks against five members ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  /* weak: guessable short password; common: on every "popular passwords" list; leaked: the same pair leaked from another site */
+  var MEMBERS = [
+    {id: "mamorisu", pw: "長いパスフレーズ(使い回しなし)"},
+    {id: "risu-02", pw: "123456", weak: true, common: true},
+    {id: "kurumi-03", pw: "ほかのサイトと同じパスワード", leaked: true},
+    {id: "donguri-04", pw: "password", common: true},
+    {id: "matsu-05", pw: "長くてばらばらな文字(使い回しなし)"}
+  ];
+  var DEFS = [
+    {id: "lock", t: "ロック", d: "1つのアカウントで5回まちがえたら、しばらくログインできなくする"},
+    {id: "rate", t: "速さの制限", d: "同じ場所から、短い時間にたくさん試すのを止める"},
+    {id: "ban", t: "よくある・漏れたパスワードの禁止", d: "そういうパスワードは、登録も使用もできなくする"},
+    {id: "mfa", t: "多要素認証", d: "パスワードのほかに、スマホでの確認も必要にする"}
+  ];
+  /* tries: how many tries per account; spread: comes from many places at once (slips past the speed limit); hits: which members it can crack */
+  var ATTACKS = [
+    {t: "総当たり攻撃", tries: "1人に何万回", many: true, spread: false, hits: function(m){ return m.weak; }},
+    {t: "辞書攻撃", tries: "1人に数百回", many: true, spread: false, hits: function(m){ return m.common; }},
+    {t: "パスワードリスト攻撃", tries: "1人に1回", many: false, spread: true, hits: function(m){ return m.leaked; }},
+    {t: "パスワードスプレー攻撃", tries: "1人に1〜2回", many: false, spread: true, hits: function(m){ return m.common; }}
+  ];
+  var on = {}, mBox = document.getElementById("members"), dBox = document.getElementById("defs");
+  MEMBERS.forEach(function(m){ var c = el("div", "bf-mem"); c.appendChild(el("b", null, m.id)); c.appendChild(el("span", null, m.pw)); mBox.appendChild(c); });
+  DEFS.forEach(function(d){
+    on[d.id] = false;
+    var row = el("div", "acct"), nm = el("span", "nm", d.t); nm.appendChild(el("small", null, d.d)); row.appendChild(nm);
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", d.t);
+    [["オフ", false], ["オン", true]].forEach(function(o){
+      var b = el("button", null, o[0]); b.type = "button"; b.setAttribute("aria-pressed", o[1] ? "false" : "true");
+      b.addEventListener("click", function(){ on[d.id] = o[1]; Array.prototype.forEach.call(seg.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); dBox.appendChild(row);
+  });
+
+  /* why an attack failed against a member it could otherwise crack (the first defense that stops it) */
+  function stoppedBy(a){
+    if (on.ban) return "よくある・漏れたパスワードは使えなくなっていた";
+    if (a.many && on.lock) return "何度もまちがえたので、ロックされた";
+    if (a.many && !a.spread && on.rate) return "同じ場所から速すぎるので、止められた";
+    if (on.mfa) return "パスワードは当たったが、多要素認証で止まった";
+    return null;
+  }
+  var results = document.getElementById("results"), res = document.getElementById("bfRes"), btn = document.getElementById("attack");
+  btn.addEventListener("click", function(){
+    results.textContent = ""; var broken = {};
+    ATTACKS.forEach(function(a){
+      var targets = MEMBERS.filter(a.hits), row = el("div", "bf-row"), stop = stoppedBy(a);
+      var head = el("div", "bf-head"); head.appendChild(el("b", null, a.t)); head.appendChild(el("span", null, a.tries + (a.spread ? "・たくさんの場所から" : "")));
+      row.appendChild(head);
+      if (stop){ row.classList.add("ok"); row.appendChild(el("p", "bf-out", "🛡 防いだ:" + stop)); }
+      else {
+        row.classList.add("ng");
+        targets.forEach(function(m){ broken[m.id] = true; });
+        /* tell why a defense that was on didn't help */
+        var why = [];
+        if (!a.many && on.lock) why.push("1人に1〜2回しか試さないので、ロックにかからない");
+        if (a.spread && on.rate) why.push("たくさんの場所から少しずつ来るので、速さの制限をすりぬけた");
+        why = why.length ? "(" + why.join("。") + ")" : "";
+        row.appendChild(el("p", "bf-out", "⚠ 破られた:" + targets.map(function(m){ return m.id; }).join("、") + " " + why));
+      }
+      results.appendChild(row);
+    });
+    var n = Object.keys(broken).length;
+    Array.prototype.forEach.call(mBox.children, function(c, i){ c.classList.toggle("broken", !!broken[MEMBERS[i].id]); });
+    res.hidden = false; res.className = "res " + (n ? "ng" : "ok"); res.textContent = "";
+    res.appendChild(el("b", null, n ? "5人中 " + n + "人のアカウントが乗っ取られた！ " : "全員のアカウントを守りきった！ "));
+    res.appendChild(document.createTextNode(n ? "守りを変えて、もう一度ためしてみよう。どの攻撃が、どの守りですりぬけたかに注目してね。" : "長いパスフレーズの mamorisu と matsu-05 は、守りがなくても最初から無事でした。サイトの守りと、利用者の強いパスワードの両方が大事です。"));
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ほかのサイトから漏れたIDとパスワードの組を、そのまま試す攻撃は？", opts:["総当たり攻撃","パスワードリスト攻撃","辞書攻撃"], a:1,
+     why:"パスワードを使い回している人がねらわれます。1人に1回しか試さないので、気づかれにくい攻撃です。"},
+    {q:"「5回まちがえたらロック」だけでは止めにくい攻撃は？", opts:["1人に何万回も試す総当たり攻撃","1人に1回ずつ試すパスワードリスト攻撃やスプレー攻撃","どの攻撃でも止められる"], a:1,
+     why:"1人に1〜2回しか試さない攻撃は、ロックにかかりません。ほかの守りと組み合わせます。"},
+    {q:"どの攻撃にも強い守りは？", opts:["多要素認証","パスワードを短くする","ログイン画面の色を変える"], a:0,
+     why:"パスワードが当たっても、スマホでの確認などがなければ入れません。"}
+  ],
+  perfect: "サイトの守り方、ばっちりです！",
+  again: "上の「サイトの守りを選ぼう」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

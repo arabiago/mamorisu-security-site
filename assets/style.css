@@ -514,6 +514,7 @@ a.toc-item:focus-visible{outline:3px solid var(--kagi);outline-offset:-2px}
 /* mission 4: code listing, mock browser (login / admin / search), phishing funnel */
 .pt-code{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .pt-code .c{color:var(--muted)}
+.pt-code .sq-dead{text-decoration:line-through;opacity:.7}
 .pt-code mark{background:var(--warn-soft);color:var(--warn);font-weight:700;padding:0 2px;border-radius:3px}
 .pt-browser{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line)}
 .pt-browser .addr{background:var(--surface)}
@@ -821,6 +822,36 @@ a.pt-sns{display:inline-flex;align-items:center;text-decoration:none}
 .zt-checks li.ok b::before{content:"✓ ";color:var(--ok)}
 .zt-checks li.ng{border-color:var(--ng);background:var(--ng-soft)}
 .zt-checks li.ng b::before{content:"✕ ";color:var(--ng)}
+
+/* chapter 6 brute force: members, attack results */
+.bf-members{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media (max-width:600px){.bf-members{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bf-mem{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);min-width:0}
+.bf-mem b{font-family:var(--mono);font-size:13px}
+.bf-mem span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.bf-mem.broken{border-color:var(--ng);background:var(--ng-soft)}
+.bf-mem.broken b::after{content:" ⚠";color:var(--ng)}
+.bf-results{display:flex;flex-direction:column;gap:6px}
+.bf-row{padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+.bf-row.ok{border-color:var(--ok);background:var(--ok-soft)} .bf-row.ng{border-color:var(--ng);background:var(--ng-soft)}
+.bf-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.bf-head b{font-family:var(--display);font-size:15px}
+.bf-head span{font-size:12px;color:var(--muted)}
+.bf-out{margin:2px 0 0;font-size:14px}
+
+/* XSS: message board (the unsafe view is simulated; posts are never parsed as HTML) */
+.xs-form{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.xs-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.xs-cols{grid-template-columns:1fr}}
+.xs-cols > div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xs-board{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);min-height:120px}
+.xs-post{font-size:14px;padding:6px 10px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere}
+.xs-post b{font-family:var(--display);margin-right:6px}
+.xs-post.mine{background:var(--kagi-soft)}
+.xs-post.hit{background:var(--ng-soft)}
+.xs-ghost{color:var(--muted);font-size:12px}
+.xs-alarm{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#2A0E0E;color:#FFD9D4;font-size:13px}
+.xs-alarm b{color:#FF8A80;font-family:var(--display)}
 
 /* ---------- quiz ---------- */
 .quiz{display:flex;flex-direction:column;gap:14px}

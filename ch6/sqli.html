@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQLインジェクション</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第6章 Webへの攻撃</span>
+  <h1>SQLインジェクション</h1>
+  <p class="sub">入力欄から、データベースへの命令をすりかえる</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、プログラミングの授業で「どんぐり図書館」の会員ログイン画面を作ったんだ。そしたら、フィッシーがIDの欄に <code>admin' --</code> って変な記号を入れて、パスワードなしでログインしちゃった！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それは「SQLインジェクション」だね。入力した文字が、データベースへの<strong>命令の一部</strong>になってしまう弱点をつかれたんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…記号を少し入れるだけで、命令を書きかえられるのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">データベースとSQL</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>会員の情報は、<strong>データベース</strong>という大きな棚にしまわれている。Webサイトは、図書館の司書さんに注文書を出すように、<strong>SQL</strong>という言葉で「この会員を探して」と命令するんだ。</p></div>
+  <div class="key k1"><span class="tag">SQL</span><span class="term">データベースへの命令に使う言葉</span><span class="def">たとえば <code>SELECT * FROM members WHERE id = 'mamorisu'</code> は「会員の棚から、IDが mamorisu の人を探して」という意味。入力した文字は、<code>' '</code> の間に入る。</span></div>
+  <div class="key k2"><span class="tag">SQLインジェクション</span><span class="term">入力欄から、命令を注入(インジェクション)する攻撃</span><span class="def"><code>'</code> などの記号を使って、入力した文字を「ただの文字」ではなく「命令の一部」にしてしまう。ログインをすりぬけたり、会員の情報をまるごと盗んだりできてしまう。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:注文書をすりかえる</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐり図書館 会員ログイン</h3><span>このページの中だけのまねです</span></div>
+    <form class="pt-login" id="loginForm">
+      <label for="uid">会員ID</label>
+      <input class="code-in pt-login-in" id="uid" type="text" value="mamorisu" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
+      <label for="upw">パスワード</label>
+      <input class="code-in pt-login-in" id="upw" type="text" value="" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
+      <button class="btn" type="submit">ログイン</button>
+    </form>
+    <div class="samples"><span>IDの欄にためす:</span>
+      <button class="sample" type="button" data-v="mamorisu">mamorisu</button>
+      <button class="sample" type="button" data-v="'">'</button>
+      <button class="sample" type="button" data-v="admin' --">admin' --</button>
+    </div>
+    <label class="agree pt-safe"><input type="checkbox" id="safe"><span>安全な書き方(プレースホルダ)に切りかえる</span></label>
+    <div><span class="note">裏側で、司書さんに出される注文書(SQL)</span><pre class="pt-code" id="sql"></pre></div>
+    <p class="res" id="loginRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span><code>--</code> から後ろが、灰色になって消えちゃった！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>SQLでは、<code>--</code> から後ろは「メモ書き」として読みとばされるんだ。だから「パスワードも確かめて」という部分が消えて、「IDが admin の人を探して」だけの注文になってしまった。プレースホルダなら、入力は必ず「ただの文字」として扱われるから、命令は書きかえられないよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">作る人と、使う人の守り</h2></div>
+  <div class="todo">
+    <h3>Webサイトを作る人が気をつけること</h3>
+    <ul>
+      <li><b>プレースホルダ(安全な書き方)を使う</b>:入力を命令から切りはなす、いちばん大事な対策</li>
+      <li><b>データベースの権限を最小限に</b>:検索だけのページなら、書きかえや削除ができない権限で動かす</li>
+      <li><b>エラーの中身をそのまま見せない</b>:データベースのエラーは、攻撃者のヒントになる</li>
+      <li><b>見張りの道具も使う</b>:あやしい入力を見つけて止める道具(WAF)もある</li>
+    </ul>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>使う人の立場では、サイトの弱点は直せない。でも、もし「情報が漏れました」というお知らせが来たら、すぐにパスワードを変えよう。使い回していなければ、被害はそのサイトだけですむよ(第1章のふりかえり)。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>入力が命令になる</h3><p><code>'</code> や <code>--</code> で、注文書を書きかえる</p><p class="ex">ログインのすりぬけ、情報の盗み出し</p></div>
+    <div class="card c2"><span class="en">作る人</span><h3>プレースホルダ</h3><p>入力は、必ずただの文字として扱う</p><p class="ex">権限を最小限に、エラーを見せない</p></div>
+    <div class="card c3"><span class="en">使う人</span><h3>漏れたら、すぐ変える</h3><p>お知らせが来たら、パスワードを変更</p><p class="ex">使い回さなければ被害は広がらない</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>ログイン画面をプレースホルダで書き直したら、<code>admin' --</code> を入れても、ちゃんとログイン失敗になったよ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>立派なプログラマーの第一歩だね。次は、入力した文字が「ほかの人のブラウザ」で動いてしまう攻撃、「クロスサイトスクリプティング」だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>記号を入れても「そういう名前の人はいません」だって……。ただの文字あつかいなんて、ひどいよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- a pretend login: string-built SQL vs. placeholders (nothing is sent anywhere) ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var USERS = {admin: "Kgm#2026-lib", mamorisu: "kuri-yuki-tsuki-hashiru-kame"};
+  var uid = document.getElementById("uid"), upw = document.getElementById("upw"), safe = document.getElementById("safe");
+  var sql = document.getElementById("sql"), res = document.getElementById("loginRes");
+
+  /* draw the query: user input highlighted; in unsafe mode, anything after "--" is shown as a dimmed comment */
+  function draw(){
+    sql.textContent = "";
+    if (safe.checked){
+      sql.appendChild(document.createTextNode("SELECT * FROM members WHERE id = ? AND pass = ?;\n"));
+      sql.appendChild(el("span", "c", "-- 1つ目の ? には、ただの文字として:"));
+      sql.appendChild(document.createTextNode(" ")); sql.appendChild(el("mark", null, uid.value));
+      sql.appendChild(document.createTextNode("\n")); sql.appendChild(el("span", "c", "-- 2つ目の ? には、ただの文字として:"));
+      sql.appendChild(document.createTextNode(" ")); sql.appendChild(el("mark", null, upw.value));
+      return;
+    }
+    var full = "SELECT * FROM members WHERE id = '" + uid.value + "' AND pass = '" + upw.value + "';";
+    var cut = full.indexOf("--");
+    var head = cut === -1 ? full : full.slice(0, cut), tail = cut === -1 ? "" : full.slice(cut);
+    /* highlight the id input inside the live part */
+    var pre = "SELECT * FROM members WHERE id = '";
+    if (head.indexOf(pre) === 0){
+      var rest = head.slice(pre.length), idEnd = Math.min(rest.length, uid.value.length);
+      sql.appendChild(document.createTextNode(pre));
+      sql.appendChild(el("mark", null, rest.slice(0, idEnd)));
+      sql.appendChild(document.createTextNode(rest.slice(idEnd)));
+    } else sql.appendChild(document.createTextNode(head));
+    if (tail) sql.appendChild(el("span", "c sq-dead", tail));
+  }
+  function result(kind, head, text){
+    res.hidden = false; res.className = "res " + kind; res.textContent = "";
+    res.appendChild(el("b", null, head)); res.appendChild(document.createTextNode(text));
+  }
+  function login(){
+    draw();
+    var id = uid.value, pw = upw.value;
+    if (safe.checked){
+      if (USERS.hasOwnProperty(id) && USERS[id] === pw) result("ok", "ログイン成功。 ", id + " さん、ようこそ。");
+      else result(/['-]/.test(id + pw) ? "ok" : "info", /['-]/.test(id + pw) ? "防げた！ " : "ログイン失敗。 ", /['-]/.test(id + pw) ? "記号もふくめて「そういうIDとパスワードの人」を探しただけなので、だれも見つかりません。命令は書きかえられませんでした。" : "IDかパスワードがちがいます。");
+      return;
+    }
+    var m = id.match(/^([^']*)'\s*--/);
+    if (m){
+      if (USERS.hasOwnProperty(m[1])) result("ng", "パスワードなしで「" + m[1] + "」としてログインできてしまった！ ", "-- から後ろが読みとばされて、パスワードを確かめる部分が消えました。" + (m[1] === "admin" ? "管理者になりすまされたので、会員全員の情報を見られてしまいます。" : ""));
+      else result("info", "ログイン失敗。 ", "命令は書きかわりましたが、「" + m[1] + "」という会員はいませんでした。admin' -- を試してみよう。");
+      return;
+    }
+    if (((id + pw).match(/'/g) || []).length % 2 === 1){
+      result("info", "SQL Error: syntax error near \"'\" ", "記号1つで、注文書がこわれました。「入力が命令に混ざっている」証拠です。攻撃者は、ここで弱点に気づきます。");
+      return;
+    }
+    if (USERS.hasOwnProperty(id) && USERS[id] === pw) result("ok", "ログイン成功。 ", id + " さん、ようこそ。");
+    else result("info", "ログイン失敗。 ", "IDかパスワードがちがいます。(パスワードはわからなくて大丈夫。IDの欄に admin' -- を試してみよう)");
+  }
+  document.getElementById("loginForm").addEventListener("submit", function(ev){ ev.preventDefault(); login(); });
+  [uid, upw].forEach(function(i){ i.addEventListener("input", draw); });
+  safe.addEventListener("change", function(){ draw(); res.hidden = true; });
+  Array.prototype.forEach.call(document.querySelectorAll(".sample"), function(b){
+    b.addEventListener("click", function(){ uid.value = b.getAttribute("data-v"); upw.value = ""; login(); });
+  });
+  draw();
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"SQLインジェクションとは？", opts:["入力した文字が、データベースへの命令の一部になってしまう弱点をつく攻撃","パスワードを次々に試す攻撃","ウイルス付きのメールを送る攻撃"], a:0,
+     why:"記号を使って、入力をただの文字ではなく命令にしてしまう攻撃です。"},
+    {q:"SQLで、-- から後ろはどう扱われる？", opts:["とくに大事な命令として、先に実行される","メモ書きとして読みとばされる","エラーになる"], a:1,
+     why:"そのため「パスワードも確かめて」の部分を消されてしまうことがあります。"},
+    {q:"SQLインジェクションを防ぐ、いちばん大事な方法は？", opts:["入力欄を小さくする","プレースホルダで、入力をただの文字として扱う","ログイン画面を目立たなくする"], a:1,
+     why:"プレースホルダなら、入力が命令の一部になることはありません。"}
+  ],
+  perfect: "SQLインジェクションのしくみ、ばっちりです！",
+  again: "上の模擬ログイン画面で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
