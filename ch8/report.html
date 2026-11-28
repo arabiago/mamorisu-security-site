@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>「やらかした」ときにすぐ報告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第8章 もしものときと組織の守り</span>
+  <h1>「やらかした」ときにすぐ報告</h1>
+  <p class="sub">ミスはだれにでも起きる。大事なのは、そのあとの5分</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生……どうしよう。どんぐり商店のお知らせメールに、まちがえて会員名簿のファイルをつけて、お客さんに送っちゃった。店長におこられるのがこわくて、まだだれにも言ってないんだ……。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>話してくれてありがとう。こわい気持ちはよくわかる。でも、こういうときこそ、<strong>すぐに報告する</strong>のがいちばん大事なんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…みんながだまっていてくれるほど、ぼくは動きやすいのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">「やらかし」は、だれにでも起きる</h2></div>
+  <div class="ways">
+    <div class="way"><b>まちがえて送った</b><span>メールのあて先や添付ファイルをまちがえた</span></div>
+    <div class="way"><b>なくした</b><span>パソコン、スマホ、USBメモリ、書類をなくした</span></div>
+    <div class="way"><b>押してしまった</b><span>あやしいリンクを開いた、にせサイトにパスワードを入れた</span></div>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>こういうことは、どんなに気をつけていても起きる。問題は、かくしてしまうこと。時間がたつほど、取り消しがきかなくなって、被害が広がっていくんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:どうする？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>名簿をまちがえて送ってしまった</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">会員約500人分の名前と住所が入った名簿を、お客さんのひとりに送ってしまいました。まもリス君は、どうする？</p>
+    <div class="pt-mails" id="act"></div>
+    <div class="rp-meter" id="meter" hidden><span class="rp-meter-label">被害の大きさ</span><span class="rp-track"><i id="meterBar"></i></span><b id="meterTxt"></b></div>
+    <p class="res" id="actRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:報告メッセージを組み立てよう</h2></div>
+  <p>あわてていると、うまく伝えられないもの。<b>いつ・何を・どうなった・いまの状況</b>の4つを、事実のまま伝えるのがコツです。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>店長への報告</h3><span>このページの中だけのまねです</span></div>
+    <div class="accts" id="slots"></div>
+    <div><span class="note">できあがった報告</span><div class="rp-msg" id="preview"></div></div>
+    <div class="btns"><button class="btn" type="button" id="send">この内容で報告する</button></div>
+    <p class="res" id="sendRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">報告を受ける側も、大事</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>報告した人をしかったら、次からはだれも報告しなくなる。そうなると、フィッシーの思うつぼだ。報告を受けたら、まず「教えてくれてありがとう」。責めるのではなく、どうすればくり返さないかを、いっしょに考えるんだ。</p></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>早く</b>:悪い知らせほど、すぐに。迷ったら、まず報告</li>
+      <li><b>正直に</b>:「たぶん大丈夫」で小さく言わない。わかっていることを、そのまま</li>
+      <li><b>事実と予想を分ける</b>:「送ったのは事実」「相手が開いたかは、まだわからない」</li>
+      <li><b>自分だけで解決しようとしない</b>:こっそり取り消そうとして、かえって証拠を消してしまうこともある</li>
+      <li><b>報告先を知っておく</b>:学校なら先生、会社なら上司や情報システムの担当、CSIRT(次のページ)</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">気持ち</span><h3>ミスはだれにでも</h3><p>かくすほど、被害は広がる</p><p class="ex">報告は、えらいこと</p></div>
+    <div class="card c2"><span class="en">伝え方</span><h3>いつ・何を・どうなった・いま</h3><p>事実と予想を分けて</p><p class="ex">早く、正直に</p></div>
+    <div class="card c3"><span class="en">受ける側</span><h3>まず「ありがとう」</h3><p>責めずに、いっしょに対策</p><p class="ex">報告しやすい場が、いちばん強い</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>店長に報告したら、「すぐ言ってくれて助かった」って。お客さんに連絡して、ファイルを消してもらえたよ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>勇気を出したね。会社には、こういう報告を受けて、すばやく動く専門のチームがある。最後のページは「CSIRTってなに？」だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>名簿を拾いに行ったら、もう消されてた……。報告って、速いんだな……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- what to do after a mis-sent file (with a damage meter), then build a clear report ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- what to do --- */
+  var ACTS = [
+    {t: "A. すぐに店長に報告する", ok: true, dmg: 15,
+     what: "店長「すぐ言ってくれて助かった！ お客さんに電話して、ファイルを消してもらおう。ほかの人に送っていないかも、いっしょに確かめよう」。その日のうちに、ファイルを消してもらえました。"},
+    {t: "B. お客さんに「消してください」とだけメールして、店長にはだまっておく", ok: false, dmg: 60,
+     what: "お客さんが本当に消したか、確かめられません。ほかの人にも送っていたことに気づけず、名簿の持ち主への連絡もできないままです。"},
+    {t: "C. 気づかなかったことにする", ok: false, dmg: 100,
+     what: "1か月後、名簿がインターネットに出回っているのが見つかりました。だれが、いつ送ったのかを調べるのに時間がかかり、お客さんからの信頼も大きく失いました。"}
+  ];
+  var act = document.getElementById("act"), meter = document.getElementById("meter"), bar = document.getElementById("meterBar"), txt = document.getElementById("meterTxt"), actRes = document.getElementById("actRes");
+  var actBtns = [];
+  ACTS.forEach(function(a){
+    var b = el("button", "opt pt-mail", a.t); b.type = "button";
+    b.addEventListener("click", function(){
+      meter.hidden = false; bar.style.width = a.dmg + "%"; bar.className = a.dmg > 50 ? "bad" : a.dmg > 20 ? "mid" : "good";
+      txt.textContent = a.dmg >= 100 ? "最大" : a.dmg > 50 ? "大" : a.dmg > 20 ? "中" : "小";
+      actRes.hidden = false; actRes.textContent = "";
+      if (a.ok){
+        actBtns.forEach(function(x){ x.disabled = true; }); b.classList.add("is-ok"); actRes.className = "res ok";
+        actRes.appendChild(el("b", null, "被害を小さくできた！ ")); actRes.appendChild(document.createTextNode(a.what));
+      } else {
+        b.disabled = true; b.classList.add("is-ng"); actRes.className = "res ng";
+        actRes.appendChild(el("b", null, "被害が広がってしまった…… ")); actRes.appendChild(document.createTextNode(a.what + " ほかの行動も選んでみよう。"));
+      }
+    });
+    actBtns.push(b); act.appendChild(b);
+  });
+
+  /* --- build the report: for each slot, a clear (good) and a vague option --- */
+  var SLOTS = [
+    {k: "いつ", opts: [["今日の10時15分ごろ、", true], ["さっき、", false]]},
+    {k: "何を", opts: [["会員約500人分の名前と住所が入った名簿ファイルを添付したメールを、", true], ["ちょっとまずいファイルを、", false]]},
+    {k: "どうなった", opts: [["お客さまのA様おひとりに、まちがえて送ってしまいました。", true], ["送っちゃったかもしれません。たぶん大丈夫だと思うんですが……。", false]]},
+    {k: "いまの状況", opts: [["まだ相手の方には連絡していません。どう対応すればよいか、指示をください。", true], ["なんとかなると思います。", false]]}
+  ];
+  var pick = [], slotBox = document.getElementById("slots"), preview = document.getElementById("preview");
+  function render(){
+    preview.textContent = "店長、報告です。";
+    SLOTS.forEach(function(s, i){ preview.appendChild(document.createTextNode(pick[i] == null ? "(" + s.k + ")" : s.opts[pick[i]][0])); });
+  }
+  SLOTS.forEach(function(s, i){
+    var row = el("div", "acct rp-row"); row.appendChild(el("span", "nm", s.k));
+    var seg = el("div", "seg ctl rp-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.k);
+    s.opts.forEach(function(o, j){
+      var b = el("button", null, o[0]); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ pick[i] = j; Array.prototype.forEach.call(seg.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); render(); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); slotBox.appendChild(row);
+  });
+  render();
+  document.getElementById("send").addEventListener("click", function(){
+    var r = document.getElementById("sendRes"); r.hidden = false; r.textContent = "";
+    if (pick.filter(function(p){ return p != null; }).length < SLOTS.length){ r.className = "res info"; r.textContent = "4つとも選んでから、報告しよう。"; return; }
+    var vague = SLOTS.filter(function(s, i){ return !s.opts[pick[i]][1]; }).map(function(s){ return s.k; });
+    if (!vague.length){
+      r.className = "res ok"; r.appendChild(el("b", null, "伝わる報告！ "));
+      r.appendChild(document.createTextNode("いつ、何を、だれに、いまどうなっているかが、はっきりわかります。店長はすぐに動けます。"));
+    } else {
+      r.className = "res ng"; r.appendChild(el("b", null, "あいまいなところがある。 "));
+      r.appendChild(document.createTextNode("「" + vague.join("」「") + "」がぼんやりしていて、店長が何をすればいいかわかりません。こわくても、事実をそのまま伝えよう。"));
+    }
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"メールをまちがえて送ってしまった。まずすることは？", opts:["だまっておく","すぐに上司や先生に報告する","送ったメールを自分のパソコンから消す"], a:1,
+     why:"早く報告すれば、相手に連絡して消してもらうなど、被害を小さくする手が打てます。"},
+    {q:"報告のしかたとして、よいのは？", opts:["「たぶん大丈夫です」と小さく伝える","いつ・何を・どうなった・いまの状況を、事実のまま伝える","くわしいことは、聞かれるまで言わない"], a:1,
+     why:"事実をそのまま伝えると、受けた人がすぐに正しく動けます。"},
+    {q:"部下から「やらかしました」と報告を受けた。最初に言うことは？", opts:["「なんでそんなことをしたんだ！」","「教えてくれてありがとう。いっしょに対応しよう」","「次から報告しなくていい」"], a:1,
+     why:"報告した人を責めると、次からだれも報告しなくなります。報告しやすい場が、組織を強くします。"}
+  ],
+  perfect: "報告の大切さ、ばっちりです！",
+  again: "上の「どうする？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

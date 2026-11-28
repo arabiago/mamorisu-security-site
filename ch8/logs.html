@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ログ:防犯カメラの役割</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第8章 もしものときと組織の守り</span>
+  <h1>ログ:防犯カメラの役割</h1>
+  <p class="sub">「何が起きたか」を、あとから教えてくれる記録</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、どんぐり商店の店長から連絡があったんだ。「夜中に、わたしのアカウントで名簿がダウンロードされたかもしれない」って。でも、だれも見ていないのに、どうやって調べるの？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>コンピュータには、ちゃんと見ている目があるんだ。<strong>ログ</strong>という記録を見れば、夜中に何があったかがわかるよ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ギクッ……。足あとは消したつもりだったんだけど……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ログは「防犯カメラの録画」</h2></div>
+  <div class="key k1"><span class="tag">ログ</span><span class="term">コンピュータが自動で残す「できごとの記録」</span><span class="def">「いつ・だれが・どこから・何をした」が、1行ずつ時刻つきで記録される。防犯カメラの録画のように、あとから見返して、何が起きたかを確かめられる。</span></div>
+  <div class="ways">
+    <div class="way"><b>見つける</b><span>いつもとちがう動きに気づける(防犯カメラで不審な人を見つける)</span></div>
+    <div class="way"><b>調べる</b><span>いつ、どこから入られ、何をされたかがわかる(録画を見返す)</span></div>
+    <div class="way"><b>おさえる</b><span>「見られている」と思えば、悪いことをしにくくなる(カメラがあるだけで防犯になる)</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:ログ探偵</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐり商店のログイン記録(2日分)</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">店は朝9時から夕方6時まで。店のパソコンの住所は <code>192.0.2.x</code>、店長の家は <code>203.0.113.40</code> です。あやしい行を<b>3つ</b>探してタップしよう。</p>
+    <div class="lg-list" id="log"></div>
+    <p class="note" id="lgCount">見つけたあやしい行:0 / 3</p>
+    <p class="res" id="lgRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>夜中に何回も失敗して、そのあと海外からログイン成功。そして名簿を全部ダウンロード……。店長のパスワードが当てられたんだ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>みごとな推理だ。ログがあったから、何が起きたかがはっきりした。これで、パスワードを変える、多要素認証をつける、名簿の持ち主に知らせる、といった次の手が打てるね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">ログを役立てるコツ</h2></div>
+  <div class="todo">
+    <h3>組織でログを守るために</h3>
+    <ul>
+      <li><b>時計を合わせる</b>:機械ごとに時刻がずれていると、記録をつなぎ合わせられない</li>
+      <li><b>別の場所にもコピーする</b>:フィッシーは、足あとを消そうとしてログを消すことがある。消されない場所にも送っておく</li>
+      <li><b>決めた期間、とっておく</b>:事件に気づくのは、何か月もあとのこともある</li>
+      <li><b>ためるだけでなく、見張る</b>:「夜中の大量の失敗」などを自動で知らせるしくみを使う</li>
+      <li><b>プライバシーにも気をつける</b>:ログには個人の行動も記録される。必要な人だけが見られるようにする</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>できごとの録画</h3><p>いつ・だれが・どこから・何をした</p><p class="ex">あとから見返せる</p></div>
+    <div class="card c2"><span class="en">見方</span><h3>いつもとちがう、を探す</h3><p>時間、場所、回数、量</p><p class="ex">失敗の連続のあとの成功は要注意</p></div>
+    <div class="card c3"><span class="en">守り方</span><h3>消されない場所へ</h3><p>時計を合わせ、コピーして、見張る</p><p class="ex">決めた期間とっておく</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>店長のパスワードを変えて、多要素認証もつけてもらったよ。ログって、本当に防犯カメラみたいだね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>店長がすぐに連絡してくれたのも大きかったね。次は、自分がミスをしてしまったときこそ大事な「『やらかした』ときにすぐ報告」の話だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>足あとを消したのに、別の場所にコピーされてたなんて……。防犯カメラの録画は、2台あったのか……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- log detective: tap the three suspicious lines ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var LINES = [
+    {t: "12/04 09:00:12", who: "risu", from: "192.0.2.10(店のパソコン)", what: "ログイン成功", why: "開店時間に、店のパソコンから。いつもどおりです。"},
+    {t: "12/04 09:05:40", who: "kurumi", from: "192.0.2.11(店のパソコン)", what: "ログイン成功", why: "開店時間に、店のパソコンから。いつもどおりです。"},
+    {t: "12/04 12:30:02", who: "risu", from: "192.0.2.10(店のパソコン)", what: "名簿を1件ひらく", why: "お客さんの対応で、1件だけ見るのはふつうの仕事です。"},
+    {t: "12/04 13:14:55", who: "kurumi", from: "192.0.2.11(店のパソコン)", what: "ログイン失敗(1回)", why: "1回だけの失敗は、打ちまちがいでよくあること。すぐあとに成功していれば問題ありません。"},
+    {t: "12/04 13:15:10", who: "kurumi", from: "192.0.2.11(店のパソコン)", what: "ログイン成功", why: "打ちまちがいのあと、ちゃんとログインできています。"},
+    {t: "12/04 18:02:15", who: "risu", from: "192.0.2.10(店のパソコン)", what: "ログアウト", why: "閉店時間に、ログアウト。いつもどおりです。"},
+    {t: "12/05 02:58:01〜03:00:40", who: "tencho", from: "198.51.100.77(海外)", what: "ログイン失敗(80回)", bad: true, why: "夜中に、海外から、2分半で80回もの失敗。パスワードを次々に試す攻撃です。"},
+    {t: "12/05 03:01:44", who: "tencho", from: "198.51.100.77(海外)", what: "ログイン成功", bad: true, why: "大量の失敗のすぐあとに、同じ海外の住所から成功。パスワードが当てられてしまったサインです。"},
+    {t: "12/05 03:05:10", who: "tencho", from: "198.51.100.77(海外)", what: "名簿を全件ダウンロード(5,000件)", bad: true, why: "ふだん1件ずつしか見ない名簿を、夜中に全部。情報を盗み出しています。"},
+    {t: "12/05 09:01:30", who: "risu", from: "192.0.2.10(店のパソコン)", what: "ログイン成功", why: "開店時間に、店のパソコンから。いつもどおりです。"},
+    {t: "12/05 09:20:05", who: "tencho", from: "203.0.113.40(店長の家)", what: "ログイン成功", why: "店長の家から、朝のふつうの時間に。いつもどおりのログインです。"},
+    {t: "12/05 09:22:41", who: "tencho", from: "203.0.113.40(店長の家)", what: "パスワードを変更", why: "店長が、異変に気づいてパスワードを変えました。正しい対応です。"}
+  ];
+  var box = document.getElementById("log"), count = document.getElementById("lgCount"), res = document.getElementById("lgRes"), found = 0, misses = 0;
+  LINES.forEach(function(l){
+    var row = el("button", "lg-line"); row.type = "button";
+    row.appendChild(el("span", "lg-t", l.t)); row.appendChild(el("span", "lg-who", l.who));
+    row.appendChild(el("span", "lg-from", l.from)); row.appendChild(el("span", "lg-what", l.what));
+    var note = el("span", "lg-why"); note.hidden = true; row.appendChild(note);
+    row.addEventListener("click", function(){
+      if (row.classList.contains("hit") || row.classList.contains("fine")) return;
+      note.hidden = false; note.textContent = l.why;
+      if (l.bad){
+        row.classList.add("hit"); found++;
+        count.textContent = "見つけたあやしい行:" + found + " / 3";
+        if (found === 3){
+          res.hidden = false; res.className = "res " + (misses ? "info" : "ok"); res.textContent = "";
+          res.appendChild(el("b", null, "事件の流れがわかった！ "));
+          res.appendChild(document.createTextNode("① 夜中に海外からパスワードを次々に試し、② 当たってログインし、③ 名簿を全部持ち出した。" + (misses ? "(いつもどおりの行を " + misses + " 回タップしたけれど、それも「ふつう」を知るための大事な確認です)" : "")));
+        }
+      } else { row.classList.add("fine"); misses++; }
+    });
+    box.appendChild(row);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ログを、たとえると何？", opts:["防犯カメラの録画","家の鍵","パソコンの電源"], a:0,
+     why:"いつ・だれが・どこから・何をしたかが記録され、あとから見返せます。"},
+    {q:"ログの中で、とくにあやしいのは？", opts:["朝、店のパソコンから1回ログイン成功","夜中に海外から大量のログイン失敗、そのあと成功","1回だけ打ちまちがえて、すぐ成功"], a:1,
+     why:"大量の失敗のあとの成功は、パスワードを当てられたサインです。"},
+    {q:"ログを別の場所にもコピーしておく理由は？", opts:["攻撃者が、足あとを消すためにログを消すことがあるから","パソコンを速くするため","とくに理由はない"], a:0,
+     why:"消されない場所にもあれば、何があったかを調べられます。"}
+  ],
+  perfect: "ログ探偵、合格です！",
+  again: "上の「ログ探偵」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

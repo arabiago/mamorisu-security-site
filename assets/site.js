@@ -69,17 +69,17 @@ var TOC = [
     { title: "クロスサイトスクリプティング", href: "ch6/xss.html", lab: true }
   ]},
   { ch: "第7章 情報の扱い方", pages: [
-    { title: "SNSの写真から分かること", href: null, lab: true },
-    { title: "クラウドの共有設定ミス", href: null },
-    { title: "生成AIに入力してはいけないもの", href: null }
+    { title: "SNSの写真から分かること", href: "ch7/sns-photo.html", lab: true },
+    { title: "クラウドの共有設定ミス", href: "ch7/cloud-share.html", lab: true },
+    { title: "生成AIに入力してはいけないもの", href: "ch7/genai.html", lab: true }
   ]},
   { ch: "第8章 もしものときと組織の守り", pages: [
-    { title: "バックアップの3-2-1ルール", href: null },
-    { title: "ログ:防犯カメラの役割", href: null },
-    { title: "「やらかした」ときにすぐ報告", href: null },
-    { title: "CSIRTってなに？", href: null }
+    { title: "バックアップの3-2-1ルール", href: "ch8/backup.html", lab: true },
+    { title: "ログ:防犯カメラの役割", href: "ch8/logs.html", lab: true },
+    { title: "「やらかした」ときにすぐ報告", href: "ch8/report.html", lab: true },
+    { title: "CSIRTってなに？", href: "ch8/csirt.html", lab: true }
   ]},
-  { ch: "番外編 はじめてのペネトレーションテスト", pages: [
+  { ch: "はじめてのペネトレーションテスト", part: "応用編", pages: [
     { title: "コースの紹介と約束", href: "pentest/index.html" },
     { title: "ミッション1 依頼を受ける(契約と許可)", href: "pentest/mission1.html", lab: true },
     { title: "ミッション2 相手を調べる(情報収集)", href: "pentest/mission2.html", lab: true },
@@ -89,7 +89,7 @@ var TOC = [
     { title: "ミッション6 報告する(報告書の作成)", href: "pentest/mission6.html", lab: true },
     { title: "修了証", href: "pentest/certificate.html" }
   ]},
-  { ch: "番外編 はじめてのLinuxコマンド", pages: [
+  { ch: "はじめてのLinuxコマンド", part: "応用編", pages: [
     { title: "コースの紹介と約束", href: "linux/index.html", lab: true },
     { title: "レッスン1 いまどこ？(pwd・ls・cd)", href: "linux/lesson1.html", lab: true },
     { title: "レッスン2 ファイルを読む(cat・head・tail・less)", href: "linux/lesson2.html", lab: true },
@@ -143,6 +143,78 @@ var TOC = [
 
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  /* ---- parts (基礎編 / 応用編) and per-chapter progress ---- */
+  function partOf(c){ return c.part || "基礎編"; }
+  function chapterOf(p){ var hit = null; TOC.forEach(function(c){ if (c.pages.indexOf(p) !== -1) hit = c; }); return hit; }
+  function progress(pages, done){
+    var av = pages.filter(function(p){ return p.href; });
+    return {n: av.filter(function(p){ return done.indexOf(p.href) !== -1; }).length, total: av.length};
+  }
+  function countBadge(pr){
+    var w = el("span", "toc-count" + (pr.total && pr.n === pr.total ? " all" : ""), pr.total ? (pr.n === pr.total ? "✓ " : "") + pr.n + "/" + pr.total : "準備中");
+    w.setAttribute("aria-label", pr.total ? pr.total + "ページ中" + pr.n + "ページ読了" : "準備中");
+    return w;
+  }
+  function pageItem(p, done){
+    var item;
+    if (p.href){
+      item = el("a", "toc-item"); item.href = abs(p.href);
+      if (p === current){ item.classList.add("current"); item.setAttribute("aria-current", "page"); }
+    } else item = el("span", "toc-item soon");
+    item.appendChild(el("span", "t", p.title));
+    if (!p.href) item.appendChild(el("span", "soon-mark", "準備中"));
+    else if (done.indexOf(p.href) !== -1){ var d = el("span", "done", "✓"); d.setAttribute("aria-label", "読了"); item.appendChild(d); }
+    return item;
+  }
+
+  /* which chapters are open in the side menu (this browser only); the current page's chapter is always open */
+  var OPEN_KEY = "mamorisu-toc-open-v1";
+  function readOpen(){ try { return JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); } catch(e){ return []; } }
+  function saveOpen(list){ try { localStorage.setItem(OPEN_KEY, JSON.stringify(list)); } catch(e){} }
+
+  /* ---- clear this site's learning records only (localStorage is shared with other sites on the same origin) ---- */
+  function clearRecords(){
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (/^(mamorisu-|pentest-|linux-)/.test(k)) keys.push(k); }
+      keys.forEach(function(k){ localStorage.removeItem(k); });
+    } catch(e){}
+    location.reload();
+  }
+  /* ask first in our own dialog ("キャンセル" / "消す"); Cancel has focus, and Esc or a click outside closes it */
+  var resetDlg = null;
+  function resetAll(){
+    if (typeof HTMLDialogElement !== "function"){
+      if (window.confirm("学習の記録(読了マーク、フラグ、スタンプ、修了証の名前など)を、すべて消します。元にはもどせません。よろしいですか？")) clearRecords();
+      return;
+    }
+    if (!resetDlg){
+      resetDlg = el("dialog", "reset-dlg"); resetDlg.setAttribute("aria-labelledby", "reset-dlg-title");
+      var box = el("div", "reset-box");
+      box.appendChild(el("span", "reset-icon", "⚠"));
+      var h = el("h2", null, "学習の記録を消しますか？"); h.id = "reset-dlg-title"; box.appendChild(h);
+      box.appendChild(el("p", null, "このブラウザに保存された、読了マーク、フラグ、スタンプ、修了証の名前などが、すべて消えます。"));
+      box.appendChild(el("p", "reset-warn", "消した記録は、元にはもどせません。"));
+      var row = el("div", "reset-btns");
+      var no = el("button", "btn ghost", "キャンセル"); no.type = "button";
+      var yes = el("button", "btn deny reset-yes", "消す"); yes.type = "button";
+      no.addEventListener("click", function(){ resetDlg.close(); });
+      yes.addEventListener("click", function(){ resetDlg.close(); clearRecords(); });
+      row.appendChild(no); row.appendChild(yes); box.appendChild(row);
+      resetDlg.appendChild(box);
+      resetDlg.addEventListener("click", function(ev){ if (ev.target === resetDlg) resetDlg.close(); });
+      document.body.appendChild(resetDlg);
+      resetDlg._no = no;
+    }
+    resetDlg.showModal();
+    resetDlg._no.focus();
+  }
+  function resetButton(cls){
+    var b = el("button", cls || "toc-reset", "学習の記録をリセット"); b.type = "button";
+    b.addEventListener("click", resetAll);
+    return b;
+  }
+
   /* ---- もくじ ---- */
   function renderToc(){
     var nav = document.getElementById("toc");
@@ -150,13 +222,11 @@ var TOC = [
     if (!SHOW_SIDEBAR){ document.documentElement.classList.add("no-toc"); return; }
     var wasOpen = nav.classList.contains("open");
     nav.textContent = "";
-    var done = readDone();
-    var available = flat.filter(function(p){ return p.href; });
-    var nDone = available.filter(function(p){ return done.indexOf(p.href) !== -1; }).length;
+    var done = readDone(), all = progress(flat, done);
 
     var toggle = el("button", "toc-toggle"); toggle.type = "button"; toggle.id = "toc-toggle";
     toggle.setAttribute("aria-expanded", wasOpen ? "true" : "false"); toggle.setAttribute("aria-controls", "toc-body");
-    toggle.appendChild(el("span", null, "もくじ(" + nDone + "/" + available.length + " 読了)"));
+    toggle.appendChild(el("span", null, "もくじ(" + all.n + "/" + all.total + " 読了)"));
     toggle.appendChild(el("span", "chev", "▾"));
     toggle.addEventListener("click", function(){
       var open = nav.classList.toggle("open");
@@ -170,40 +240,46 @@ var TOC = [
     home.appendChild(el("span", null, SITE_NAME));
     body.appendChild(home);
     var prog = el("p", "toc-progress"); prog.appendChild(document.createTextNode("読了 "));
-    prog.appendChild(el("b", null, nDone + " / " + available.length)); prog.appendChild(document.createTextNode(" ページ"));
+    prog.appendChild(el("b", null, all.n + " / " + all.total)); prog.appendChild(document.createTextNode(" ページ"));
     body.appendChild(prog);
 
-    TOC.forEach(function(c){
-      var sec = el("div", "toc-ch");
-      sec.appendChild(el("span", "toc-ch-title", c.ch));
-      var ul = el("ul");
-      c.pages.forEach(function(p){
-        var li = el("li");
-        var item;
-        if (p.href){
-          item = el("a", "toc-item"); item.href = abs(p.href);
-          if (p === current){ item.classList.add("current"); item.setAttribute("aria-current", "page"); }
-        } else {
-          item = el("span", "toc-item soon");
-        }
-        item.appendChild(el("span", "t", p.title));
-        if (!p.href) item.appendChild(el("span", "soon-mark", "準備中"));
-        else if (done.indexOf(p.href) !== -1){ var d = el("span", "done", "✓"); d.setAttribute("aria-label", "読了"); item.appendChild(d); }
-        li.appendChild(item); ul.appendChild(li);
+    var opened = readOpen(), lastPart = null, here = current && chapterOf(current);
+    TOC.forEach(function(c, ci){
+      if (partOf(c) !== lastPart){ lastPart = partOf(c); body.appendChild(el("p", "toc-part", lastPart)); }
+      var sec = el("div", "toc-ch"), id = "toc-ch-" + ci;
+      var isOpen = c === here || opened.indexOf(c.ch) !== -1;
+      var btn = el("button", "toc-ch-btn"); btn.type = "button";
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false"); btn.setAttribute("aria-controls", id);
+      btn.appendChild(el("span", "chev", "▸"));
+      btn.appendChild(el("span", "t", c.ch));
+      btn.appendChild(countBadge(progress(c.pages, done)));
+      var ul = el("ul"); ul.id = id; ul.hidden = !isOpen;
+      c.pages.forEach(function(p){ var li = el("li"); li.appendChild(pageItem(p, done)); ul.appendChild(li); });
+      btn.addEventListener("click", function(){
+        var open = ul.hidden; ul.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
+        var list = readOpen().filter(function(x){ return x !== c.ch; }); if (open) list.push(c.ch); saveOpen(list);
       });
-      sec.appendChild(ul); body.appendChild(sec);
+      sec.appendChild(btn); sec.appendChild(ul); body.appendChild(sec);
     });
+
+    var foot = el("div", "toc-foot");
+    var about = el("a", "toc-about", "このサイトについて"); about.href = abs("about.html");
+    foot.appendChild(about); foot.appendChild(resetButton());
+    body.appendChild(foot);
     nav.appendChild(body);
   }
 
-  /* ---- 前のページ/次のページ ---- */
+  /* ---- 前のページ/次のページ(基礎編と応用編はまたがない) ---- */
   function renderPager(){
     var box = document.getElementById("pager");
     if (!box || !current) return;
+    var part = partOf(chapterOf(current));
     var i = flat.indexOf(current);
     var prev = null;
     for (var j = i - 1; j >= 0; j--) if (flat[j].href){ prev = flat[j]; break; }
     var next = flat[i + 1] || null;
+    if (prev && partOf(chapterOf(prev)) !== part) prev = null;
+    if (next && partOf(chapterOf(next)) !== part) next = null;
     box.textContent = "";
     function card(p, label, fwd){
       var c = p.href ? el("a", "next" + (fwd ? " fwd" : "")) : el("div", "next soon" + (fwd ? " fwd" : ""));
@@ -212,34 +288,51 @@ var TOC = [
       c.appendChild(el("b", null, p.title));
       return c;
     }
-    if (prev) box.appendChild(card(prev, "前のページ", false));
-    else { var h = el("a", "next"); h.href = abs("index.html"); h.appendChild(el("span", null, "もどる")); h.appendChild(el("b", null, "トップページ")); box.appendChild(h); }
+    function homeCard(fwd){ var h = el("a", "next" + (fwd ? " fwd" : "")); h.href = abs("index.html"); h.appendChild(el("span", null, "もどる")); h.appendChild(el("b", null, "トップページ")); return h; }
+    box.appendChild(prev ? card(prev, "前のページ", false) : homeCard(false));
     if (next) box.appendChild(card(next, "次のページ", true));
+    else if (prev) box.appendChild(homeCard(true));
   }
 
-  /* ---- トップページの章一覧 ---- */
+  /* ---- トップページの章一覧(開閉式)と、全体の進み具合 ---- */
   function renderChapters(){
     var box = document.getElementById("chapters");
     if (!box) return;
-    var done = readDone();
+    var done = readDone(), all = progress(flat, done);
     box.textContent = "";
+    var top = el("div", "home-progress");
+    var head = el("div", "home-progress-head");
+    head.appendChild(el("b", null, "全体の進み具合"));
+    head.appendChild(el("span", null, all.n + " / " + all.total + " ページ読了"));
+    top.appendChild(head);
+    var bar = el("div", "home-bar"), fill = el("i");
+    fill.style.width = (all.total ? Math.round(all.n / all.total * 100) : 0) + "%"; bar.appendChild(fill);
+    bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", "全体の進み具合");
+    bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(all.total)); bar.setAttribute("aria-valuenow", String(all.n));
+    top.appendChild(bar);
+    top.appendChild(resetButton("toc-reset home-reset"));
+    box.appendChild(top);
+    var lastPart = null;
     TOC.forEach(function(c){
-      var d = el("div", "chapter");
-      d.appendChild(el("h3", null, c.ch));
+      if (partOf(c) !== lastPart){ lastPart = partOf(c); box.appendChild(el("h3", "part-title", lastPart)); }
+      var d = el("details", "chapter"), sum = el("summary");
+      sum.appendChild(el("span", "t", c.ch)); sum.appendChild(countBadge(progress(c.pages, done)));
+      d.appendChild(sum);
       var ul = el("ul");
-      c.pages.forEach(function(p){
-        var li = el("li");
-        var item = p.href ? el("a", "toc-item") : el("span", "toc-item soon");
-        if (p.href) item.href = abs(p.href);
-        item.appendChild(el("span", "t", p.title));
-        if (!p.href) item.appendChild(el("span", "soon-mark", "準備中"));
-        else if (done.indexOf(p.href) !== -1){ var k = el("span", "done", "✓"); k.setAttribute("aria-label", "読了"); item.appendChild(k); }
-        li.appendChild(item); ul.appendChild(li);
-      });
+      c.pages.forEach(function(p){ var li = el("li"); li.appendChild(pageItem(p, done)); ul.appendChild(li); });
       d.appendChild(ul); box.appendChild(d);
     });
     var first = document.getElementById("start");
     if (first){ var f = flat.filter(function(p){ return p.href; })[0]; if (f) first.href = abs(f.href); }
+  }
+
+  /* ---- every page's footer links to the about page ---- */
+  function renderFooter(){
+    var f = document.querySelector("footer");
+    if (!f || f.querySelector(".foot-links")) return;
+    var links = el("span", "foot-links");
+    var a = el("a", null, "このサイトについて(注意事項・プライバシー)"); a.href = abs("about.html");
+    links.appendChild(a); f.appendChild(links);
   }
 
   window.Site = {
@@ -248,8 +341,9 @@ var TOC = [
       var list = readDone();
       if (list.indexOf(current.href) === -1){ list.push(current.href); writeDone(list); }
       renderToc();
-    }
+    },
+    reset: resetAll
   };
 
-  renderToc(); renderPager(); renderChapters();
+  renderToc(); renderPager(); renderChapters(); renderFooter();
 })();

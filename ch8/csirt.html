@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSIRTってなに？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第8章 もしものときと組織の守り</span>
+  <h1>CSIRTってなに？</h1>
+  <p class="sub">セキュリティの事故にかけつける、組織の消防署</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span><span class="chip">基礎編の最終ページ</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、名簿のことを報告したら、店長が「CSIRT(シーサート)に相談しよう」って言ってたよ。シーサートって、沖縄の守り神のこと？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ふふ、守り神っていうのは、半分当たりかもね。CSIRTは、セキュリティの事故が起きたときに、かけつけて対応する<strong>専門のチーム</strong>のことなんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)げっ、チームで来られたら、ぼくひとりじゃ勝ち目がないよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">CSIRTは「組織の消防署」</h2></div>
+  <div class="key k1"><span class="tag">CSIRT(シーサート)</span><span class="term">Computer Security Incident Response Team の略</span><span class="def">セキュリティの事故(インシデント)が起きたときに、受け付けて、調べて、被害を止めて、元にもどすチーム。会社や学校、国などにある。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">いつ</th><th scope="col">CSIRTの仕事</th><th scope="col">消防署にたとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ふだん</th><td>新しい攻撃の情報を集める、訓練をする、相談にのる</td><td>火の用心の呼びかけ、消防訓練</td></tr>
+        <tr><th scope="row">事故のとき</th><td>報告を受け付け、指示を出し、調べて、被害を止める</td><td>119番を受けて、かけつけて、火を消す</td></tr>
+        <tr><th scope="row">事故のあと</th><td>原因をふり返り、同じことが起きないようにする</td><td>出火の原因を調べて、防火の対策を考える</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>CSIRTどうしは、会社や国をこえてつながっていて、「こんな攻撃が来ているよ」と知らせ合っているんだ。日本にも、そのまとめ役になる組織があるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:インシデント対応の順番</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>事故が起きたら、どの順番で動く？</h3><span>3回まちがえると答えが出ます</span></div>
+    <p class="lab-intro">「社員のパソコンがランサムウェアに感染した」という報告が来ました。CSIRTが動く順番に、▲▼で並べかえよう。</p>
+    <ol class="pt-order" id="order"></ol>
+    <div class="btns"><button class="btn" type="button" id="ordCheck">答え合わせ</button></div>
+    <p class="res" id="ordRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">わたしたちとCSIRT</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>CSIRTがいるなら、ぼくたちは何もしなくていいの？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>消防署があっても、119番がなければ火事に気づけないよね。CSIRTも同じで、<strong>いちばん最初に気づくのは、みんな</strong>なんだ。</p></div>
+  <div class="todo">
+    <h3>今日からできること</h3>
+    <ul>
+      <li><b>報告先を知っておく</b>:学校や会社の「困ったときの連絡先」を、すぐ見られる場所にメモしておく</li>
+      <li><b>迷ったら、まず知らせる</b>:「こんなことで？」と思うことでも大丈夫。それが大事件の最初の手がかりのことも</li>
+      <li><b>訓練に参加する</b>:メール訓練や、事故が起きたときの練習に、まじめに取り組む</li>
+      <li><b>指示にしたがう</b>:事故のときは、CSIRTの指示どおりに動く。自己判断で消したり、直したりしない</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">基礎編のまとめ</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>これで、基礎編はすべておしまい。ここまで学んだことを、ふりかえってみよう。</p></div>
+  <div class="cs-recap">
+    <div><b>第0章 はじめに</b><span>セキュリティは、だれにとっても自分ごと</span></div>
+    <div><b>第1章 本人確認</b><span>長いパスワードと多要素認証、そしてパスキー</span></div>
+    <div><b>第2章 暗号</b><span>鍵マークの意味と、証明書のしくみ</span></div>
+    <div><b>第3章 だましの手口</b><span>リンクから開かず、別の方法で確かめる</span></div>
+    <div><b>第4章 マルウェア</b><span>アップデートと、切りはなしたバックアップ</span></div>
+    <div><b>第5章 ネットワーク</b><span>門番と暗号のトンネル、そして毎回確かめる</span></div>
+    <div><b>第6章 Webへの攻撃</b><span>入力は「ただの文字」として扱う</span></div>
+    <div><b>第7章 情報の扱い方</b><span>のせる前、共有する前、入力する前に考える</span></div>
+    <div><b>第8章 もしものとき</b><span>備えて、記録して、すぐに知らせる</span></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>最初は心配ばっかりだったけど、何をすればいいかわかったら、こわくなくなったよ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それがいちばん大事なことだね。完ぺきな守りはないけれど、知っていれば、だまされにくく、被害を小さくできる。そして、困ったときはひとりでかかえこまず、まわりに知らせること。これからも、まわりの人を守る「守り神」になってね。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>エサもワナも、ぜんぶ見破られた……。こうなったら、釣りはやめて、ふつうの魚として静かにくらすよ……。また会おうね……。</p></div>
+  <div class="btns"><a class="start" href="../index.html">トップページにもどる</a></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- put the incident response steps in order with ▲▼ ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var STEPS = [
+    {id: 1, t: "見つけて、知らせる", d: "報告を受け付け、何が起きたかをつかむ"},
+    {id: 2, t: "広がりを止める", d: "感染したパソコンを、ネットワークから切りはなす"},
+    {id: 3, t: "原因を調べて、取りのぞく", d: "どこから入られたかを調べ、マルウェアを消す"},
+    {id: 4, t: "元にもどす", d: "バックアップからデータをもどし、仕事を再開する"},
+    {id: 5, t: "ふり返って、次に生かす", d: "同じことが起きないように、対策を見直す"}
+  ];
+  var order = [STEPS[2], STEPS[4], STEPS[0], STEPS[3], STEPS[1]], misses = 0, locked = false;
+  var list = document.getElementById("order"), res = document.getElementById("ordRes");
+  function render(focusId, dir){
+    list.textContent = "";
+    order.forEach(function(s, i){
+      var li = el("li", "pt-order-item" + (locked ? (s.id === i + 1 ? " is-ok" : " is-ng") : ""));
+      li.appendChild(el("span", "pt-order-no", String(i + 1)));
+      var t = el("span", "pt-order-text"); t.appendChild(el("b", null, s.t)); t.appendChild(el("small", "cs-d", s.d)); li.appendChild(t);
+      var up = el("button", "pt-mv", "▲"), dn = el("button", "pt-mv", "▼"); up.type = dn.type = "button";
+      up.setAttribute("aria-label", s.t + " を上へ"); dn.setAttribute("aria-label", s.t + " を下へ");
+      up.disabled = locked || i === 0; dn.disabled = locked || i === order.length - 1;
+      up.addEventListener("click", function(){ move(i, -1); }); dn.addEventListener("click", function(){ move(i, 1); });
+      li.appendChild(up); li.appendChild(dn); list.appendChild(li);
+      if (s.id === focusId){ var b = dir < 0 ? up : dn; (b.disabled ? (dir < 0 ? dn : up) : b).focus(); }
+    });
+  }
+  function move(i, d){ var j = i + d, s = order[i]; order[i] = order[j]; order[j] = s; res.hidden = true; render(s.id, d); }
+  function finish(kind, head){
+    if (kind === "ng") order = STEPS.slice();
+    locked = true; render(); document.getElementById("ordCheck").disabled = true;
+    res.hidden = false; res.className = "res " + kind; res.textContent = "";
+    res.appendChild(el("b", null, head));
+    res.appendChild(document.createTextNode("まず知って、広がりを止める。それから原因を取りのぞき、元にもどし、最後にふり返る。火事と同じで、「火を広げない」が先です。"));
+  }
+  document.getElementById("ordCheck").addEventListener("click", function(){
+    var right = order.filter(function(s, i){ return s.id === i + 1; }).length;
+    if (right === STEPS.length){ finish("ok", "正解！ "); return; }
+    misses++;
+    if (misses >= 3){ finish("ng", "答えを見てみよう。 "); return; }
+    res.hidden = false; res.className = "res ng"; res.textContent = "";
+    res.appendChild(el("b", null, "おしい！ "));
+    res.appendChild(document.createTextNode("5つのうち " + right + " つが正しい位置です。あと " + (3 - misses) + " 回まちがえると、答えが出ます。"));
+  });
+  render();
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"CSIRTとは？", opts:["セキュリティの事故に対応する専門のチーム","新しいパソコンを売るお店","沖縄の守り神の像"], a:0,
+     why:"事故の報告を受けて、調べて、被害を止め、元にもどすチームです。"},
+    {q:"ランサムウェアの感染がわかった。CSIRTがまずすることは？", opts:["犯人の名前を調べる","感染したパソコンを切りはなして、広がりを止める","様子を見る"], a:1,
+     why:"まずは被害を広げないこと。原因の調査は、そのあとです。"},
+    {q:"CSIRTのために、わたしたちができることは？", opts:["何もしなくてよい","報告先を知っておき、あやしいと思ったらすぐ知らせる","自分で直してから、こっそり報告する"], a:1,
+     why:"いちばん最初に気づくのは、みんな。早い報告が、CSIRTの力になります。"}
+  ],
+  perfect: "基礎編、すべてクリア！ おめでとう！",
+  again: "上の「インシデント対応の順番」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

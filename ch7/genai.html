@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生成AIに入力してはいけないもの</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第7章 情報の扱い方</span>
+  <h1>生成AIに入力してはいけないもの</h1>
+  <p class="sub">便利な相棒に、話していいことと、いけないこと</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、生成AIってすごいね！ クラス全員のテストの点数を貼りつけたら、順位表を作ってくれるかな？ 先生の仕事を手伝ってあげようと思って。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>その気持ちはうれしいけれど、ちょっと待って。それはクラスのみんなの大事な情報だよ。生成AIに入力していいものかどうか、考えてみよう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…みんな、AIには何でもしゃべっちゃうからね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">入力したものは、どこへ行く？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>生成AIに入力した文章は、インターネットの向こうのサーバーに送られる。サービスによっては、保存されたり、AIをかしこくするために使われたり、品質のチェックで人が読んだりすることもあるんだ。</p></div>
+  <div class="key k1"><span class="tag">生成AI</span><span class="term">文章や画像を作ってくれるAI</span><span class="def">質問に答えたり、文章を書いたり、要約したりしてくれる。とても便利だけど、入力した内容は、自分のパソコンの外に送られている。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">入力してはいけないもの</th><th scope="col">例</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">自分や他人の個人情報</th><td>名前と住所、電話番号、成績、顔写真</td></tr>
+        <tr><th scope="row">パスワードや暗証番号</th><td>本物のパスワード、確認コード、カード番号</td></tr>
+        <tr><th scope="row">学校や会社のひみつ</th><td>発表前の資料、お客さんの情報(学校や会社が使ってよいと決めたAIなら、そのルールにしたがう)</td></tr>
+        <tr><th scope="row">ほかの人とのやりとり</th><td>友だちからのメッセージ、ほかの人が書いた文章</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:これ、入力していい？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>6つのお願い</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">生成AIへのお願いを、「入れてOK」「消せばOK(名前などを消してから)」「入れない」に分けよう。</p>
+    <div class="se-scenes" id="asks"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">AIの答えとのつきあい方</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>入力だけでなく、出てきた答えにも注意が必要だよ。生成AIは、<strong>もっともらしい顔で、まちがったことを言う</strong>ことがあるんだ。</p></div>
+  <div class="todo">
+    <h3>答えを使う前に</h3>
+    <ul>
+      <li><b>大事なことは、自分で確かめる</b>:教科書や公式のサイトなど、信頼できる情報とくらべる</li>
+      <li><b>そのまま提出しない</b>:宿題やレポートは、自分の考えと言葉で。学校のルールも確かめる</li>
+      <li><b>ほかの人の作品に注意</b>:AIが作った文章や絵が、だれかの作品にそっくりなこともある</li>
+      <li><b>学校や会社のルールにしたがう</b>:使ってよいAIや、使ってよい場面が決められていることがある</li>
+      <li><b>設定も見ておく</b>:入力した内容を学習に使わない設定ができるサービスもある。それでも、ひみつは最初から入れないのが基本</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">入力</span><h3>外に送られている</h3><p>保存されたり、使われたりすることがある</p><p class="ex">個人情報、パスワード、ひみつは入れない</p></div>
+    <div class="card c2"><span class="en">工夫</span><h3>消してから使う</h3><p>名前や学校名を「○○」に変える</p><p class="ex">ほかの人の情報は入れない</p></div>
+    <div class="card c3"><span class="en">答え</span><h3>うのみにしない</h3><p>もっともらしいまちがいがある</p><p class="ex">自分で確かめ、ルールにしたがう</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>点数を貼るのはやめたよ。かわりに、「点数の表から順位を出す、表計算のやり方」を教えてもらった！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>かしこい使い方だね。データは入れずに、やり方だけ聞けばいいんだ。これで第7章はおしまい。最後の第8章では、もしものときの備えと、組織の守りを見ていこう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>みんなの点数が手に入ると思ったのに……。「やり方だけ」なんて、いちばん地味な使い方じゃないか……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- sort six requests: OK / OK after removing names / don't ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var CHOICES = ["入れてOK", "消せばOK", "入れない"];
+  var ASKS = [
+    {t: "「夏休みの自由研究のテーマを、5つ考えて」", a: 0, why: "だれの個人情報もひみつもふくまれていません。こういう使い方は、どんどんしてOK。"},
+    {t: "「クラス全員の名前とテストの点数を貼るので、順位表を作って」", a: 2, why: "クラスのみんなの名前と成績は、大事な個人情報。表計算のやり方だけを聞けば、データを入れずにすみます。"},
+    {t: "「わたしの作文の誤字を直して」(作文には、自分の名前と学校名が書いてある)", a: 1, why: "名前や学校名を「○○」に変えてからなら、誤字を直してもらうのに便利です。"},
+    {t: "「このパスワード Kuri#2026 を、もっと覚えやすい形にして」", a: 2, why: "本物のパスワードは、だれにも、どこにも入力しない。パスワードの作り方のコツを聞くだけにしよう。"},
+    {t: "「会社の、まだ発表していない新商品の資料を要約して」", a: 2, why: "会社のひみつです。会社が「使ってよい」と決めたAIとルールがあるなら、それにしたがいます。"},
+    {t: "「友だちから来たメッセージのスクショを見せるので、返事を考えて」", a: 1, why: "友だちの名前やアイコン、ひみつの話は、友だちの大事な情報。名前を消し、ひみつの話なら入れないようにしよう。"}
+  ];
+  var box = document.getElementById("asks"), labRes = document.getElementById("labRes"), answered = 0, firstTry = 0;
+  ASKS.forEach(function(q, i){
+    var card = el("div", "se-scene");
+    card.appendChild(el("span", "se-time", "お願い " + (i + 1)));
+    card.appendChild(el("p", "se-text ga-ask", q.t));
+    var opts = el("div", "opts"), res = el("p", "res"); res.hidden = true;
+    var buttons = [], missed = false;
+    CHOICES.forEach(function(c, j){
+      var b = el("button", "opt", c); b.type = "button";
+      b.addEventListener("click", function(){
+        res.hidden = false; res.textContent = "";
+        if (j === q.a){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok";
+          res.appendChild(el("b", null, missed ? "そのとおり。 " : "正解！ ")); res.appendChild(document.createTextNode(q.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === ASKS.length){
+            labRes.hidden = false; labRes.className = "res " + (firstTry === ASKS.length ? "ok" : "info"); labRes.textContent = "";
+            labRes.appendChild(el("b", null, "1回目で正しく分けられたのは " + ASKS.length + "つのうち " + firstTry + "つ。 "));
+            labRes.appendChild(document.createTextNode("迷ったら、「これがインターネットに出ても困らないか？」と考えよう。困るなら、消すか、入れないか、やり方だけを聞きます。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, "ちがうみたい。 ")); res.appendChild(document.createTextNode("だれの、どんな情報がふくまれているかを考えてみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(res);
+    box.appendChild(card);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"生成AIに入力した文章は、どうなることがある？", opts:["どこにも送られず、すぐ消える","サーバーに送られ、保存されたり、AIの改良に使われたりすることがある","友だちのスマホに届く"], a:1,
+     why:"サービスによっては、保存や学習、品質チェックに使われることがあります。"},
+    {q:"生成AIに入力してよいのは？", opts:["本物のパスワード","クラス全員の名前と成績","自由研究のテーマのアイデアを聞くお願い"], a:2,
+     why:"個人情報やパスワードは入れません。アイデアを聞くような使い方なら安心です。"},
+    {q:"生成AIの答えを使うときに大事なことは？", opts:["AIはまちがえないので、そのまま使う","大事なことは、信頼できる情報で自分で確かめる","答えを友だち全員に送る"], a:1,
+     why:"生成AIは、もっともらしいまちがいを言うことがあります。"}
+  ],
+  perfect: "生成AIとのつきあい方、ばっちりです！",
+  again: "上の「これ、入力していい？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

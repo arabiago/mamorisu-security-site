@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>バックアップの3-2-1ルール</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第8章 もしものときと組織の守り</span>
+  <h1>バックアップの3-2-1ルール</h1>
+  <p class="sub">大事なデータを、どんな災難からも守る予備の作り方</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、たいへん！ パソコンが急に動かなくなっちゃった。家族旅行の写真も、夏休みの宿題も、全部この中なのに……。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>まもリス君は、大事なドングリをいつも3か所に分けて埋めているよね。データも同じなんだ。予備のコピー、<strong>バックアップ</strong>はとってあるかな？</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…1か所にしかないデータほど、ねらいやすいものはないのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">3-2-1ルール</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">3</span><h3>コピーを3つ</h3><p>元のデータをふくめて、3つ持つ</p><p class="ex">1つこわれても、まだ2つある</p></div>
+    <div class="card c2"><span class="en">2</span><h3>2種類の保存先</h3><p>パソコンと外付けHDD、のように種類を分ける</p><p class="ex">同じ種類は、同じ理由でこわれやすい</p></div>
+    <div class="card c3"><span class="en">1</span><h3>1つは別の場所</h3><p>クラウドや、別の家に置く</p><p class="ex">火事や地震でも、全部はなくならない</p></div>
+  </div>
+  <div class="key k1"><span class="tag">バックアップ</span><span class="term">データの予備のコピー</span><span class="def">こわれたり、消えたり、ランサムウェアに暗号化されたりしたときに、元にもどすためのもの。さらに、<strong>ふだんは切りはなしておく</strong>コピーがあると、ランサムウェアにも強い(第4章で学んだね)。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:3-2-1チェッカー</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君のバックアップ計画</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">元のデータは、パソコンの中にあります。バックアップ先を選んで(いくつでもOK)、災難を起こしてみよう。</p>
+    <div class="pt-choices" id="places"></div>
+    <ul class="bk-rules" id="rules" aria-live="polite"></ul>
+    <div class="btns"><button class="btn deny" type="button" id="disaster">4つの災難を起こす</button></div>
+    <div class="bk-results" id="results" aria-live="polite"></div>
+    <p class="res" id="bkRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">バックアップを続けるコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>自動にする</b>:手作業だと、つい忘れる。パソコンやスマホの自動バックアップを使う</li>
+      <li><b>もどせるか試す</b>:いざというときに、こわれていて使えないこともある。ときどき、ファイルを1つもどしてみる</li>
+      <li><b>スマホも忘れずに</b>:写真や連絡先は、スマホのバックアップ機能やクラウドで</li>
+      <li><b>切りはなすコピーを1つ</b>:コピーしたら外す外付けHDDや、過去の版を残せるクラウドは、ランサムウェアにも強い</li>
+      <li><b>会社では、ルールに従う</b>:会社のデータを、勝手に個人のクラウドにコピーしない</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">ルール</span><h3>3つ・2種類・1つは別の場所</h3><p>どんな災難でも、どれかが生き残る</p><p class="ex">ドングリの埋め方と同じ</p></div>
+    <div class="card c2"><span class="en">ランサムウェア対策</span><h3>切りはなしたコピー</h3><p>つなぎっぱなしだと、いっしょにやられる</p><p class="ex">過去の版も役に立つ</p></div>
+    <div class="card c3"><span class="en">続け方</span><h3>自動にして、試す</h3><p>忘れないしくみと、もどす練習</p><p class="ex">スマホも忘れずに</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>クラウドに写真が残っていたよ！ これからは、外付けHDDとクラウドの両方にバックアップする。ドングリと同じで3か所だ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>さすがドングリ名人だね。次は、もしものときに「何が起きたか」を教えてくれる記録、「ログ」の話だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>1つこわしても、2つめ、3つめ……。リスのドングリ作戦には、かなわないよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- pick backup places, check 3-2-1, then see which copies survive four disasters ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  /* media: kind of storage; away: in another place; safeRansom: survives ransomware (disconnected or keeps old versions); onPC: lives on the same PC */
+  var PLACES = [
+    {t: "同じパソコンの別フォルダ", media: "pc", onPC: true},
+    {t: "外付けHDD(つなぎっぱなし)", media: "hdd"},
+    {t: "外付けHDD(コピーしたら外す)", media: "hdd", safeRansom: true},
+    {t: "USBメモリ(机の引き出し)", media: "usb", safeRansom: true},
+    {t: "クラウド(過去の版も残る)", media: "cloud", away: true, safeRansom: true},
+    {t: "おばあちゃんの家に置いたHDD", media: "hdd", away: true, safeRansom: true}
+  ];
+  var DISASTERS = [
+    {t: "パソコンがこわれた", ok: function(p){ return !p.onPC; }},
+    {t: "ランサムウェアにおそわれた", ok: function(p){ return p.safeRansom; }},
+    {t: "家が火事になった", ok: function(p){ return p.away; }},
+    {t: "家にどろぼうが入った", ok: function(p){ return p.away; }}
+  ];
+  var box = document.getElementById("places"), rules = document.getElementById("rules"), boxes = [];
+  PLACES.forEach(function(p){ var lab = el("label"), cb = el("input"); cb.type = "checkbox"; lab.appendChild(cb); lab.appendChild(el("span", null, p.t)); box.appendChild(lab); boxes.push(cb); cb.addEventListener("change", check); });
+  function chosen(){ return PLACES.filter(function(p, i){ return boxes[i].checked; }); }
+  function check(){
+    var c = chosen(), copies = c.length + 1, media = {pc: true};
+    c.forEach(function(p){ media[p.media] = true; });
+    var kinds = Object.keys(media).length, away = c.some(function(p){ return p.away; });
+    rules.textContent = "";
+    [[copies >= 3, "3つのコピー:いま " + copies + " つ(元のデータをふくむ)"], [kinds >= 2, "2種類の保存先:いま " + kinds + " 種類"], [away, "1つは別の場所:" + (away ? "あり" : "なし")]]
+      .forEach(function(r){ rules.appendChild(el("li", r[0] ? "done" : "", r[1])); });
+    return copies >= 3 && kinds >= 2 && away;
+  }
+  check();
+  var results = document.getElementById("results"), res = document.getElementById("bkRes");
+  document.getElementById("disaster").addEventListener("click", function(){
+    var c = chosen(), lost = 0, ok321 = check();
+    results.textContent = "";
+    DISASTERS.forEach(function(d){
+      var alive = c.filter(d.ok), row = el("div", "bf-row " + (alive.length ? "ok" : "ng"));
+      var head = el("div", "bf-head"); head.appendChild(el("b", null, d.t)); row.appendChild(head);
+      row.appendChild(el("p", "bf-out", alive.length ? "🛡 生き残ったコピー:" + alive.map(function(p){ return p.t; }).join("、") : "⚠ 元のデータも予備も、全部なくなった"));
+      if (!alive.length) lost++;
+      results.appendChild(row);
+    });
+    res.hidden = false; res.textContent = "";
+    res.className = "res " + (lost ? "ng" : "ok");
+    res.appendChild(el("b", null, lost ? "4つの災難のうち " + lost + "つで、データを失った！ " : "どの災難でも、データを取りもどせる！ "));
+    res.appendChild(document.createTextNode(lost ? (ok321 ? "3-2-1はそろっていますが、切りはなしたコピーがないとランサムウェアに負けることがあります。" : "3-2-1ルールがそろっているか、上のチェックを見てみよう。") : (ok321 ? "3-2-1ルールがそろっていて、切りはなしたコピーもある。理想的な計画です。" : "4つの災難はのりこえられました。")));
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"3-2-1ルールの「1」は、どういう意味？", opts:["1日1回バックアップする","コピーのうち1つは、別の場所に置く","1つのフォルダにまとめる"], a:1,
+     why:"火事や地震、どろぼうなどで家ごと失っても、別の場所のコピーが残ります。"},
+    {q:"同じパソコンの別フォルダにコピーしただけ。こわいのは？", opts:["パソコンがこわれたら、いっしょになくなる","ファイルが多すぎる","とくにない"], a:0,
+     why:"同じ機械の中のコピーは、機械がこわれるといっしょに失われます。"},
+    {q:"ランサムウェアに強いバックアップは？", opts:["ずっとつなぎっぱなしの外付けHDD","コピーしたら外しておくHDDや、過去の版が残るクラウド","パソコンの中の別フォルダ"], a:1,
+     why:"つながっているコピーは、いっしょに暗号化されてしまいます。"}
+  ],
+  perfect: "3-2-1ルール、ばっちりです！",
+  again: "上の「3-2-1チェッカー」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
