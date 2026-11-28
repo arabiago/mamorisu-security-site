@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ファイアウォール</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第5章 ネットワーク</span>
+  <h1>ファイアウォール</h1>
+  <p class="sub">通していい通信と、止める通信を見分ける門番</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、新しいアプリを入れたら「ファイアウォールで、このアプリの通信を許可しますか？」って出てきたよ。ファイアウォールって、火の壁？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>もとは、火事が広がらないようにする「防火壁」のことなんだ。コンピュータの世界では、通信を見張る<strong>門番</strong>のことだよ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…門番のいない家なら、どのドアからでも入りほうだいさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ファイアウォールは「門番」</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>インターネットにつながったコンピュータには、用途ごとに番号のついた<strong>ドア(ポート)</strong>がたくさんある。ファイアウォールは、「どのドアに」「どこから」来た通信かを見て、通すか止めるかを決めるんだ。</p></div>
+  <div class="key k1"><span class="tag">ファイアウォール</span><span class="term">決まりにしたがって、通信を通したり止めたりする門番</span><span class="def">入ってくる通信を見張る「入口の守り」と、中から出ていく通信を見張る「出口の守り」がある。パソコンの中、家のルーター、会社の入り口など、いろいろな場所にある。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">ドアの番号(ポート)</th><th scope="col">用途</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">443</th><td>Webサイト(HTTPS)</td></tr>
+        <tr><th scope="row">3389</th><td>Windowsを遠くから操作する(リモートデスクトップ)</td></tr>
+        <tr><th scope="row">445</th><td>Windowsのファイル共有</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:門番になろう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐり商店のファイアウォール</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">どんぐり商店は、お客さん向けのWebサイトを公開しています。5つのドアを「許可」か「遮断」に設定して、通信を流してみよう。</p>
+    <div class="accts" id="rules"></div>
+    <div class="btns"><button class="btn" type="button" id="run">通信を流す</button></div>
+    <ol class="steps" id="log" aria-live="polite"><li class="wait"><span>設定を決めて「通信を流す」を押すと、ここに結果が出ます。</span></li></ol>
+    <p class="res" id="fwRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>Webサイトのドアは開けておかないといけないから、そこを通ってくるフィッシーの攻撃は止められないんだね。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そう。ファイアウォールは「どのドアか」は見るけれど、開けたドアを通る中身までは、ふつうは調べない。だから、アップデートでWebサイトの弱点をふさぐことと、組み合わせて守るんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">門番を味方にするコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>ファイアウォールは、オンのままにする</b>:パソコンに最初から入っている。うまく動かないからといって、切らない</li>
+      <li><b>「許可しますか？」と聞かれたら、考える</b>:自分で入れた、知っているアプリだけ許可する</li>
+      <li><b>公衆Wi-Fiでは「パブリック」を選ぶ</b>:Windowsでネットワークの種類を聞かれたら、外では「パブリック」。まわりの人からパソコンが見えにくくなる</li>
+      <li><b>家のルーターも門番</b>:ルーターの設定を最初のままにせず、アップデートする</li>
+      <li><b>門番だけにたよらない</b>:開けたドアを通る攻撃には、アップデートやウイルス対策ソフトを組み合わせる</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>通信の門番</h3><p>どのドアに、どこから来たかで判断</p><p class="ex">入口と出口の両方を見張る</p></div>
+    <div class="card c2"><span class="en">設定のコツ</span><h3>必要なドアだけ開ける</h3><p>使わないドアは閉める</p><p class="ex">知らない出口への通信も止める</p></div>
+    <div class="card c3"><span class="en">限界</span><h3>開けたドアは通る</h3><p>中身までは調べない</p><p class="ex">アップデートと組み合わせる</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>さっきのアプリは、自分で入れたものだから許可したよ。知らないアプリが聞いてきたら、許可しない！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いいね。次は、外出先でインターネットを使うときの話、「VPNと公衆Wi-Fi」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>中から外へこっそり連絡しようとしたのに、出口の門番にまで止められたよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- be the gatekeeper: allow/block five doors, then run seven connections ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var RULES = [
+    {id: "web", t: "入ってくる:Webサイト(443番)", d: "お客さんがお店のサイトを見るドア"},
+    {id: "rdp", t: "入ってくる:リモートデスクトップ(3389番)", d: "店のパソコンを遠くから操作するドア"},
+    {id: "smb", t: "入ってくる:ファイル共有(445番)", d: "店の中だけで使うファイル置き場のドア"},
+    {id: "out", t: "出ていく:ふつうのWeb閲覧(443番)", d: "店のパソコンから、外のサイトを見る"},
+    {id: "odd", t: "出ていく:知らないサーバーの4444番", d: "ふだんは使わない、めずらしい出口"}
+  ];
+  /* each connection uses one door; good ones should get through, bad ones should be stopped */
+  var TRAFFIC = [
+    {who: "お客さん", what: "お店のWebサイトを見に来た", door: "web", good: true},
+    {who: "フィッシー", what: "リモートデスクトップに、パスワードを次々に試しに来た", door: "rdp", good: false},
+    {who: "ワーム", what: "ファイル共有のドアの弱点をねらって、入りこもうとした", door: "smb", good: false},
+    {who: "お客さん", what: "Webサイトで商品を注文した", door: "web", good: true},
+    {who: "店のパソコン", what: "仕入れ先のサイトを見た", door: "out", good: true},
+    {who: "フィッシー", what: "Webサイトのドアから、弱点をねらう攻撃を送ってきた", door: "web", good: false, through: true},
+    {who: "マルウェアに感染したパソコン", what: "フィッシーのサーバーの4444番へ、こっそり連絡しようとした", door: "odd", good: false}
+  ];
+  var allow = {}, rulesBox = document.getElementById("rules");
+  RULES.forEach(function(r){
+    allow[r.id] = true;
+    var row = el("div", "acct"), nm = el("span", "nm", r.t); nm.appendChild(el("small", null, r.d));
+    row.appendChild(nm);
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", r.t);
+    [["許可", true], ["遮断", false]].forEach(function(o){
+      var b = el("button", null, o[0]); b.type = "button"; b.setAttribute("aria-pressed", o[1] ? "true" : "false");
+      b.addEventListener("click", function(){ allow[r.id] = o[1]; Array.prototype.forEach.call(seg.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); rulesBox.appendChild(row);
+  });
+
+  var log = document.getElementById("log"), res = document.getElementById("fwRes"), run = document.getElementById("run");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  run.addEventListener("click", function(){
+    run.disabled = true; log.textContent = ""; res.hidden = true;
+    var goodBlocked = 0, badIn = 0, slipped = 0;
+    TRAFFIC.forEach(function(t, i){
+      setTimeout(function(){
+        var pass = allow[t.door], ok = t.good ? pass : !pass;
+        if (t.good && !pass) goodBlocked++;
+        if (!t.good && pass){ if (t.through) slipped++; else badIn++; }
+        var li = el("li", ok ? "ok" : "ng"), span = el("span");
+        span.appendChild(el("b", null, (pass ? "通過:" : "遮断:") + t.who));
+        var note = t.good ? (pass ? "(よし、通した)" : "(お客さんまで止めてしまった)")
+                          : (pass ? (t.through ? "(Webのドアは開けておくしかない…)" : "(攻撃が入りこんだ！)") : "(よし、止めた)");
+        span.appendChild(document.createTextNode(" " + t.what + " " + note));
+        li.appendChild(span); log.appendChild(li);
+        if (i === TRAFFIC.length - 1){
+          run.disabled = false; run.textContent = "設定を変えて、もう一度流す";
+          res.hidden = false; res.textContent = "";
+          var perfect = !goodBlocked && !badIn;
+          res.className = "res " + (perfect ? "ok" : "ng");
+          res.appendChild(el("b", null, perfect ? "門番として合格！ " : "もう少し！ "));
+          var msg = [];
+          if (goodBlocked) msg.push("お客さんや、ふだんの仕事の通信を " + goodBlocked + " 件止めてしまいました。必要なドアは開けておこう。");
+          if (badIn) msg.push("攻撃が " + badIn + " 件入りこみました。使わないドアと、めずらしい出口は閉めよう。");
+          if (perfect) msg.push("必要なドアだけを開けて、使わないドアと、知らない出口を閉められました。");
+          if (slipped) msg.push("ただし、開けておくしかないWebのドアを通る攻撃(1件)は、ファイアウォールだけでは止められません。");
+          res.appendChild(document.createTextNode(msg.join(" ")));
+        }
+      }, reduce ? 0 : i * 450);
+    });
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ファイアウォールの役目は？", opts:["決まりにしたがって、通信を通したり止めたりする","パソコンを冷やす","画面を明るくする"], a:0,
+     why:"通信の門番として、どのドアに、どこから来たかを見て判断します。"},
+    {q:"お店がWebサイトを公開しているとき、閉めておくべきドアは？", opts:["Webサイト(443番)","使っていない、リモートデスクトップやファイル共有のドア","全部開けておく"], a:1,
+     why:"必要なドアだけを開け、使わないドアは閉めるのが基本です。"},
+    {q:"ファイアウォールだけでは守りきれないのは？", opts:["使っていないドアへの攻撃","開けておくしかないドアを通ってくる攻撃","知らない出口への通信"], a:1,
+     why:"開けたドアを通る中身までは、ふつうは調べません。アップデートなどと組み合わせて守ります。"}
+  ],
+  perfect: "門番の考え方、ばっちりです！",
+  again: "上の「門番になろう」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

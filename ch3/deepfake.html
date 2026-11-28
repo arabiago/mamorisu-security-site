@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ディープフェイクと音声なりすまし</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第3章 だましの手口</span>
+  <h1>ディープフェイクと音声なりすまし</h1>
+  <p class="sub">その声、その顔、本当に本人？</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、お兄ちゃんから電話があったんだ。「事故を起こしちゃった。すぐにお金が必要なんだ。お母さんには内緒で」って。声も話し方も、お兄ちゃんそのものだったよ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>声がそっくりでも、本人とはかぎらない時代になったんだ。お金を用意する前に、本当にお兄さんか確かめよう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…AIのおかげで、ぼくはだれの声にでもなれるのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ディープフェイクってなに？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>AI(人工知能)を使うと、本物そっくりの顔の動画や、声を作れるようになった。映画づくりなどに役立つ技術だけど、フィッシーのように、人をだますのに使う人もいるんだ。</p></div>
+  <div class="key k1"><span class="tag">ディープフェイク</span><span class="term">AIで作った、本物そっくりのにせの動画や声</span><span class="def">本人が言っていないことを、本人の顔や声で話させることができる。声だけをまねるものを「音声なりすまし」と呼ぶこともある。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">フィッシーの3つの使い方</h2></div>
+  <div class="ways">
+    <div class="way"><b>家族の声で電話</b><span>「事故を起こした」「お金が必要」と、家族の声でお願いしてくる</span></div>
+    <div class="way"><b>ビデオ会議で上司に</b><span>画面に映る上司や同僚が、じつはにせもの。会社のお金を送金させる</span></div>
+    <div class="way"><b>有名人のにせ広告</b><span>有名人が「この投資でもうかる」と話す、にせの動画や広告</span></div>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>海外では、ビデオ会議に出てきた上司や同僚が全員ディープフェイクで、社員が約38億円を送金してしまった事件もあったんだ(2024年)。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:その声、本物？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君にかかってきた電話</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">声も顔もそっくりです。どうやって、本当に本人かを確かめる？</p>
+    <div id="story"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">見分けるより、確かめる</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>よく聞けば、にせものの声だってわかるかな？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>AIはどんどん上手になっていて、聞いたり見たりするだけで見分けるのは、とてもむずかしいんだ。だから「見分ける」より「確かめる」が大事だよ。</p></div>
+  <div class="todo">
+    <h3>確かめるための4つの方法</h3>
+    <ul>
+      <li><b>家族の合言葉を決めておく</b>:本人しか知らない言葉を、直接会って決めておく。AIは、合言葉までは知らない</li>
+      <li><b>いったん切って、かけ直す</b>:いつも使っている電話番号に、自分からかけて確かめる</li>
+      <li><b>お金の話は、1人で決めない</b>:「内緒で」「今すぐ」と言われたら、ほかの家族や先生、会社の人に相談する</li>
+      <li><b>声や顔の公開に気をつける</b>:短い録音からでも、声をまねできることがある。SNSに声や顔の動画をのせるときは、公開する範囲を考えよう</li>
+    </ul>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>家族の合言葉メーカー</h3><span>作った言葉は、このページの外に送られません</span></div>
+    <p class="lab-intro">ボタンを押すと、合言葉の案を作ります。気に入ったものを、家族と<b>直接会って</b>決めよう。</p>
+    <div class="df-pass" id="pass" aria-live="polite">(ボタンを押してね)</div>
+    <div class="btns"><button class="btn" type="button" id="passBtn">合言葉の案を作る</button></div>
+    <ul class="pt-rules">
+      <li>誕生日、ペットの名前、学校名は、SNSから知られやすいので使わない</li>
+      <li>メールやメッセージアプリには書かない(盗み見られるかもしれない)</li>
+      <li>電話で「合言葉は？」と聞かれる側になったら、相手に先に言ってもらう</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>AIで顔や声をまねる</h3><p>家族、上司、有名人になりすます</p><p class="ex">見分けるのはとてもむずかしい</p></div>
+    <div class="card c2"><span class="en">合言葉</span><h3>本人しか知らない言葉</h3><p>直接会って決めておく</p><p class="ex">AIは合言葉を知らない</p></div>
+    <div class="card c3"><span class="en">いちばん大事</span><h3>切って、かけ直す</h3><p>いつもの番号に、自分から</p><p class="ex">お金の話は1人で決めない</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>お兄ちゃんのいつもの番号にかけたら、「え？ 電話なんてしてないよ。いまアルバイト中だよ」だって。家族で合言葉を決めておくね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それがいちばんだね。次は、スマホに届くSMSや、街中のQRコードを使った「SMS・QRコード詐欺」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>声はそっくりにできても、合言葉だけはわからない……。家族の秘密には勝てないよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- "is that voice real?": two calls, pick how to verify ---------- */
+(function(){
+  var STEPS = [
+    {call: {kind: "📞 電話がかかってきた", who: "知らない番号から(名乗ったのは「お兄ちゃん」)",
+            lines: ["まもリス、ぼくだよ。事故を起こしちゃって、相手の人にお金をはらわなきゃいけないんだ。", "お母さんには内緒にして。いますぐ、コンビニでギフトカードを買って、番号を送ってくれない？"]},
+     q: "声も話し方も、お兄ちゃんそっくり。どうする？",
+     choices: [
+       {t: "A. 声がお兄ちゃんだから、言われたとおりギフトカードを買う", ok: false, how: "📞 電話", who: "フィッシー", say: "ありがとう！ 番号が届いたよ。ククク……。",
+        why: "ギフトカードの番号を送らせるのは、だましの定番です。番号を伝えた時点で、お金は使われてしまいます。"},
+       {t: "B. 「合言葉は？」と聞く", ok: true, how: "📞 電話", who: "「お兄ちゃん」を名乗る人", say: "え、合言葉……？ 今それどころじゃないんだって！ 早く！",
+        why: "本物のお兄ちゃんなら、すぐに答えられるはず。答えられずに急がせるのは、にせもののサインです。このあと電話を切って、いつもの番号にかけ直そう。"},
+       {t: "C. いったん電話を切って、お兄ちゃんのいつもの番号にかけ直す", ok: true, how: "📞 かけ直した電話", who: "本物のお兄ちゃん", say: "え？ 電話なんてしてないよ。いまアルバイト中だよ。",
+        why: "自分からかけた、いつもの番号なら、フィッシーは割りこめません。"}
+     ],
+     signs: ["知らない番号からかかってきた", "「内緒にして」と、相談させないようにしている", "「いますぐ」とあせらせ、ギフトカードという変わった払い方を求めている"]},
+    {call: {kind: "🎥 ビデオ会議", who: "画面に映る「社長」",
+            lines: ["新しい取引先との契約がまとまった。今日中に、この口座へ送金を頼む。", "まだ発表前の話だから、ほかの人には言わないように。"]},
+     q: "画面には、社長の顔が映っていて、声もそっくり。どうする？",
+     choices: [
+       {t: "A. 社長の顔が映っているから、すぐに送金する", ok: false, how: "🎥 ビデオ会議", who: "フィッシー", say: "よろしい。たしかに受け取った。ククク……。",
+        why: "顔が映っていても、本人とはかぎりません。海外では、これで約38億円が送金されてしまいました。"},
+       {t: "B. 「カメラの前で、手をふってください」と頼んで確かめる", ok: false, how: "🎥 ビデオ会議", who: "画面の「社長」", say: "(手をふる)これでいいかね？ さあ、急いでくれ。",
+        why: "最近のAIは、動きもそれらしくまねできます。画面の中だけで確かめるのは、むずかしいのです。"},
+       {t: "C. 会議を終えたあと、社長にいつもの方法で確かめ、ほかの人にも相談する", ok: true, how: "📞 いつもの番号への電話", who: "本物の社長", say: "そんな会議には出ていないぞ！ 送金する前に確かめてくれて助かった。",
+        why: "画面の外の、いつもの連絡方法で確かめれば、ディープフェイクは通用しません。"}
+     ],
+     signs: ["「今日中に」とあせらせている", "「ほかの人には言わないように」と、相談させないようにしている", "お金を送らせようとしている"]}
+  ];
+  var box = document.getElementById("story"), labRes = document.getElementById("labRes");
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function showStep(i){
+    var s = STEPS[i], wrap = el("div", "sc-step");
+    wrap.appendChild(el("p", "sc-no", "場面 " + (i + 1) + " / " + STEPS.length));
+    var call = el("div", "df-call");
+    call.appendChild(el("span", "df-kind", s.call.kind));
+    call.appendChild(el("b", "df-who", s.call.who));
+    s.call.lines.forEach(function(l){ call.appendChild(el("p", "df-line", "「" + l + "」")); });
+    wrap.appendChild(call);
+    wrap.appendChild(el("p", "q-text", s.q));
+    var opts = el("div", "pt-mails"), talk = el("div", "sc-talk"), res = el("p", "res"); res.hidden = true;
+    var buttons = [];
+    s.choices.forEach(function(c){
+      var b = el("button", "opt pt-mail", c.t); b.type = "button";
+      b.addEventListener("click", function(){
+        var r = el("div", "sc-reply " + (c.ok ? "real" : "fake"));
+        r.appendChild(el("span", "sc-how", c.how + "の相手:" + c.who));
+        r.appendChild(el("span", null, "「" + c.say + "」"));
+        talk.appendChild(r);
+        res.hidden = false; res.textContent = "";
+        if (c.ok){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok";
+          res.appendChild(el("b", null, "正解！ ")); res.appendChild(document.createTextNode(c.why));
+          var sg = el("div", "sc-signs"); sg.appendChild(el("b", null, "あやしいサイン"));
+          var ul = el("ul"); s.signs.forEach(function(t){ ul.appendChild(el("li", null, t)); }); sg.appendChild(ul);
+          wrap.appendChild(sg);
+          if (i + 1 < STEPS.length){
+            var nx = el("button", "btn", "次の場面へ"); nx.type = "button";
+            nx.addEventListener("click", function(){ nx.disabled = true; showStep(i + 1); });
+            var row = el("div", "btns"); row.appendChild(nx); wrap.appendChild(row);
+          } else {
+            labRes.hidden = false; labRes.className = "res ok"; labRes.textContent = "";
+            labRes.appendChild(el("b", null, "2つとも見破った！ "));
+            labRes.appendChild(document.createTextNode("声や顔がそっくりでも、合言葉や「いつもの連絡方法」で確かめれば、フィッシーは通用しません。"));
+          }
+        } else {
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, "フィッシーの思うつぼ！ ")); res.appendChild(document.createTextNode(c.why + " ほかの方法も選んでみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    wrap.appendChild(opts); wrap.appendChild(talk); wrap.appendChild(res);
+    box.appendChild(wrap);
+  }
+  showStep(0);
+
+  /* ---- passphrase ideas: three unrelated words, picked with the browser's secure random numbers ---- */
+  var W1 = ["ひまわり", "いちょう", "さくらんぼ", "どんぐり", "たけのこ", "かぼちゃ", "ぶどう", "れんこん", "まつぼっくり", "すいか", "とうもろこし", "ゆず"];
+  var W2 = ["たぬき", "ペンギン", "かめ", "ふくろう", "いるか", "きつね", "らくだ", "かもめ", "こあら", "ひつじ", "かえる", "くじら"];
+  var W3 = ["三日月", "ながれぼし", "にじ", "ゆきだるま", "かみなり", "あさやけ", "つむじかぜ", "おぼろ月", "しずく", "こがらし", "ひだまり", "わたぐも"];
+  function pick(list){ var a = new Uint32Array(1); crypto.getRandomValues(a); return list[a[0] % list.length]; }
+  document.getElementById("passBtn").addEventListener("click", function(){
+    document.getElementById("pass").textContent = pick(W1) + " ・ " + pick(W2) + " ・ " + pick(W3);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ディープフェイクとは？", opts:["AIで作った、本物そっくりのにせの動画や声","とても深い海の写真","新しいゲーム機"], a:0,
+     why:"本人が言っていないことを、本人の顔や声で話させることができます。"},
+    {q:"家族の声で「内緒でお金を送って」と電話。いちばんよい行動は？", opts:["声が同じなので、すぐに送る","いったん切って、いつもの番号にかけ直して確かめる","知らない人に相談する"], a:1,
+     why:"自分からかけた、いつもの番号なら、にせものは割りこめません。"},
+    {q:"家族の合言葉として、いちばんよいのは？", opts:["ペットの名前","誕生日","家族で直接会って決めた、関係のない言葉の組み合わせ"], a:2,
+     why:"ペットの名前や誕生日は、SNSから知られやすいので向いていません。"}
+  ],
+  perfect: "声や顔にだまされない力、ばっちりです！",
+  again: "上の「その声、本物？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

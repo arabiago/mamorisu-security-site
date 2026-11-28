@@ -644,6 +644,184 @@ a.pt-sns{display:inline-flex;align-items:center;text-decoration:none}
   .cert-page .cert-paper,.cert-page .cert-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* phishing: spot-the-phish mail viewer (clues look like plain text until found) */
+.ph-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ph-tab{font:inherit;font-family:var(--display);font-size:13px;min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ph-tab.on{background:var(--kagi);border-color:var(--kagi);color:var(--surface)}
+.ph-tab:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.ph-tabmark.ok{color:var(--ok)} .ph-tabmark.ng{color:var(--ng)}
+.ph-tab.on .ph-tabmark{color:var(--surface)}
+.ph-mail{border-radius:16px;background:var(--surface);border:1.5px solid var(--line);overflow:hidden}
+.ph-head{display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.ph-subject{font-family:var(--display);font-size:16px}
+.ph-from{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:14px}
+.ph-name{font-weight:700}
+.ph-addr{font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ph-date{font-size:12px;color:var(--muted)}
+.ph-body{padding:14px 16px;font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph-spot{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;border-radius:4px}
+.ph-spot:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.ph-spot.found{background:var(--warn-soft);color:var(--warn);font-weight:700;box-shadow:0 0 0 2px var(--warn-soft)}
+.ph-link{color:var(--kagi);text-decoration:underline}
+.ph-linkwrap{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}
+.ph-real{display:none;font-family:var(--mono);font-size:12px;padding:4px 8px;border-radius:8px;background:var(--phone);color:var(--phone-ink);overflow-wrap:anywhere;white-space:normal}
+.ph-real b{font-family:var(--display);margin-right:4px}
+.ph-linkwrap.show .ph-real,.ph-linkwrap:hover .ph-real,.ph-linkwrap:focus-within .ph-real{display:block}
+.ph-found{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ph-found b{font-family:var(--display);margin-right:4px}
+.ph-found li.missed{color:var(--muted)}
+
+/* chapter 3: "how do you check?" story steps (BEC, deepfake) */
+.sc-step{display:flex;flex-direction:column;gap:10px}
+.sc-step + .sc-step{margin-top:18px;padding-top:18px;border-top:1.5px dashed var(--line)}
+.sc-no{margin:0;font-family:var(--display);font-weight:800;font-size:13px;color:var(--muted)}
+.sc-step .q-text{margin:0}
+.sc-talk{display:flex;flex-direction:column;gap:6px}
+.sc-reply{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;font-size:15px}
+.sc-reply.fake{background:var(--fishy-soft)} .sc-reply.real{background:var(--ok-soft)}
+.sc-how{font-family:var(--display);font-size:12px;color:var(--muted)}
+.sc-signs{padding:12px 16px;border-radius:14px;background:var(--warn-soft)}
+.sc-signs b{font-family:var(--display);color:var(--warn)}
+.sc-signs ul{margin:4px 0 0;padding-left:1.3em;font-size:14px}
+
+/* social engineering: scene cards */
+.se-scenes{display:flex;flex-direction:column;gap:12px}
+.se-scene{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line)}
+.se-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.se-time{font-family:var(--display);font-weight:800;font-size:13px;color:var(--kagi)}
+.se-place{font-size:13px;color:var(--muted)}
+.se-plan{margin-left:auto;font-family:var(--display);font-weight:800;font-size:12px;padding:1px 10px;border-radius:999px;background:var(--fishy-soft);color:var(--fishy)}
+.se-text{margin:0;font-size:15px}
+
+/* deepfake: incoming call card + passphrase idea */
+.df-call{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:18px;background:var(--phone);color:var(--phone-ink)}
+.df-kind{font-family:var(--display);font-size:12px;opacity:.8}
+.df-who{font-family:var(--display);font-size:17px}
+.df-line{margin:0;font-size:15px}
+.df-pass{font-family:var(--display);font-weight:800;font-size:clamp(20px,5vw,26px);text-align:center;padding:16px;border-radius:14px;background:var(--c2-soft);color:var(--c2)}
+
+/* SMS & QR: phone message bubble, QR drawings (a peeling sticker for the fake one), scan banner */
+.qs-sms{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
+.qs-from{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.qs-bubble{align-self:flex-start;max-width:100%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--track);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qs-link{color:var(--kagi);text-decoration:underline;font-family:var(--mono);font-size:13px}
+.qs-qrrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
+.qs-qr{position:relative;flex:0 0 120px;width:120px;height:120px}
+.qs-qr > svg{position:relative;display:block;width:120px;height:120px;border-radius:6px;border:1.5px solid var(--line)}
+.qs-qr.sticker > svg{transform:translate(6px,4px) rotate(-4deg);filter:drop-shadow(2px 3px 2px rgba(0,0,0,.35))}
+.qs-under{position:absolute;inset:0;opacity:.55}
+.qs-under svg{display:block;width:120px;height:120px;border-radius:6px}
+.qs-side{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.qs-banner{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 14px;border-radius:14px;background:var(--phone);color:var(--phone-ink)}
+.qs-bhead{font-family:var(--display);font-size:12px;opacity:.8}
+.qs-url{font-family:var(--mono);font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.qs-hint{font-size:12px;opacity:.75}
+
+/* chapter 4 malware types: worm spreading grid (reuses .bio-th for the slider) */
+.mw-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mw-pc{display:grid;place-items:center;aspect-ratio:4/3;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:clamp(18px,5vw,26px);transition:background .3s,border-color .3s}
+.mw-pc.sh{border-color:var(--ok);background:var(--ok-soft)}
+.mw-pc.bad{border-color:var(--ng);background:var(--ng-soft)}
+@media (prefers-reduced-motion:reduce){.mw-pc{transition:none}}
+.mw-l{width:12px;height:12px;border-radius:3px;border:2px solid var(--line)}
+.mw-l.sh{border-color:var(--ok);background:var(--ok-soft)} .mw-l.bad{border-color:var(--ng);background:var(--ng-soft)}
+
+/* ransomware: backup plans, file list, ransom note */
+.rw-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.rw-plans{grid-template-columns:1fr}}
+.rw-plan{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rw-plan b{font-family:var(--display);font-size:15px}
+.rw-plan span{font-size:12px;color:var(--muted)}
+.rw-plan[aria-checked="true"]{border-color:var(--kagi);background:var(--kagi-soft)}
+.rw-plan:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.rw-plan[disabled]{cursor:default}
+.rw-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:480px){.rw-files{grid-template-columns:1fr}}
+.rw-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);min-width:0}
+.rw-ico{font-size:22px}
+.rw-name{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;min-width:0}
+.rw-file.locked{background:var(--ng-soft);border-color:var(--ng)}
+.rw-file.locked .rw-name{color:var(--ng)}
+.rw-note{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:14px;background:#2A0E0E;color:#FFD9D4;font-family:var(--mono);font-size:14px;text-align:center}
+.rw-note b{font-size:16px;color:#FF8A80}
+
+/* attachments: file chip whose real extension shows after the switch or the answer */
+.at-file{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:8px 14px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)}
+.at-ico{font-size:24px}
+.at-name{font-family:var(--mono);font-size:14px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.at-file.bad{border-color:var(--ng);background:var(--ng-soft)} .at-file.bad .at-name{color:var(--ng)}
+.at-file.good{border-color:var(--ok);background:var(--ok-soft)} .at-file.good .at-name{color:var(--ok)}
+
+/* updates: 30-day race timeline + update notices */
+.up-line{position:relative;height:104px;margin:4px 40px 0 56px}
+.up-track{position:absolute;left:0;right:0;top:46px;height:10px;border-radius:5px;background:linear-gradient(to right,var(--ok-soft) 0 10%,var(--ng-soft) 10% 100%)}
+.up-mark{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);font-size:11px;line-height:1.3;white-space:nowrap;text-align:center}
+.up-mark b{font-family:var(--display);font-size:13px}
+.up-mark::after{content:"";position:absolute;left:50%;width:3px;height:18px;margin-left:-1.5px;border-radius:2px}
+.up-mark.fix,.up-mark.atk{top:0}
+.up-mark.fix::after,.up-mark.atk::after{top:34px}
+.up-mark.fix{color:var(--ok);transform:translateX(-100%);align-items:flex-end;text-align:right;padding-right:6px} .up-mark.fix::after{background:var(--ok);left:auto;right:-1.5px;margin-left:0}
+.up-mark.atk{color:var(--ng);transform:none;align-items:flex-start;text-align:left;padding-left:6px} .up-mark.atk::after{background:var(--ng);left:-1.5px;margin-left:0}
+.up-mark.me{top:62px;color:var(--kagi)} .up-mark.me::after{top:-10px;background:var(--kagi)}
+.up-mark.me.none{color:var(--ng)} .up-mark.me.none::after{background:var(--ng)}
+.up-end{position:absolute;right:0;top:62px;transform:translateX(50%);font-size:11px;color:var(--muted)}
+.up-pop{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border-radius:12px;font-size:14px;border:1.5px solid var(--line);background:var(--surface)}
+.up-pop b{font-family:var(--display);font-size:15px}
+.up-pop.win{border-left:5px solid #2559A0}
+.up-pop.web{background:#FFF3B0;color:#3A2E14;border-color:#E0B400}
+.up-pop.store{border-left:5px solid var(--ok)}
+.up-pop.sms{background:var(--track);border-radius:16px 16px 16px 4px}
+.up-pop.sms b{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.up-pop span{overflow-wrap:anywhere}
+
+/* chapter 5 ip/dns: browser certificate warning */
+.ip-warn{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:14px;background:#B33A2E;color:#FFFFFF}
+.ip-warn b{font-family:var(--display);font-size:17px}
+.ip-warn span{font-size:14px}
+.ip-warn-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ip-back{padding:6px 14px;border-radius:999px;background:#FFFFFF;color:#B33A2E;font-family:var(--display);font-weight:800}
+.ip-go{padding:6px 14px;color:#FFD9D4;text-decoration:underline}
+
+/* VPN & public Wi-Fi: cafe sign, network list, eavesdropper view */
+.vw-sign{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:12px;background:#FFF6E5;color:#3A2E14;border:2px dashed #C9A35B;font-size:14px}
+.vw-sign b{font-family:var(--display);font-size:15px}
+.vw-list{display:flex;flex-direction:column;gap:6px}
+.vw-net{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vw-net b{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}
+.vw-lock{font-size:12px;color:var(--muted)}
+.vw-net:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.vw-net.ok{border-color:var(--ok);background:var(--ok-soft)} .vw-net.ng{border-color:var(--ng);background:var(--ng-soft)}
+.vw-ctl{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.vw-peek{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;background:var(--phone);color:var(--phone-ink)}
+.vw-title{font-family:var(--display);font-size:14px}
+.vw-row{display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;font-size:14px}
+.vw-k{opacity:.7}
+.vw-v{font-family:var(--mono);overflow-wrap:anywhere}
+.vw-row.safe .vw-v{color:#7FD1A2} .vw-row.warn .vw-v{color:#F2C46E} .vw-row.bad .vw-v{color:#F29A8E;font-weight:700}
+.vw-msg{margin:4px 0 0;font-size:14px;padding:8px 12px;border-radius:10px}
+.vw-msg.ok{background:rgba(127,209,162,.15)} .vw-msg.info{background:rgba(242,196,110,.15)} .vw-msg.ng{background:rgba(242,154,142,.18)}
+
+/* zero trust: request list judged by each model, and check badges */
+.zt-list{display:flex;flex-direction:column;gap:8px}
+.zt-req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.zt-req.ok{border-color:var(--ok)} .zt-req.ng{border-color:var(--ng);background:var(--ng-soft)}
+.zt-who{display:flex;flex-direction:column;min-width:0}
+.zt-who b{font-family:var(--display);font-size:15px}
+.zt-who span{font-size:13px;color:var(--muted)}
+.zt-verdict{display:flex;align-items:center;gap:8px}
+.zt-dec{font-family:var(--display);font-weight:800;font-size:13px;padding:2px 12px;border-radius:999px}
+.zt-dec.in{background:var(--kagi-soft);color:var(--kagi)} .zt-dec.out{background:var(--track);color:var(--muted)}
+.zt-mark{font-family:var(--display);font-weight:800;font-size:18px}
+.zt-req.ok .zt-mark{color:var(--ok)} .zt-req.ng .zt-mark{color:var(--ng)}
+.zt-why{grid-column:1/-1;margin:0;font-size:13px}
+.zt-checks{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (max-width:480px){.zt-checks{grid-template-columns:1fr}}
+.zt-checks li{display:flex;flex-direction:column;gap:0;padding:8px 12px;border-radius:12px;font-size:13px;border:1.5px solid var(--line);background:var(--surface)}
+.zt-checks b{font-family:var(--display);font-size:13px}
+.zt-checks li.ok b::before{content:"✓ ";color:var(--ok)}
+.zt-checks li.ng{border-color:var(--ng);background:var(--ng-soft)}
+.zt-checks li.ng b::before{content:"✕ ";color:var(--ng)}
+
 /* ---------- quiz ---------- */
 .quiz{display:flex;flex-direction:column;gap:14px}
 .q{padding:18px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:12px}

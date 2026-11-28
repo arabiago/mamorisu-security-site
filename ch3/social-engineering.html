@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ソーシャルエンジニアリング</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第3章 だましの手口</span>
+  <h1>ソーシャルエンジニアリング</h1>
+  <p class="sub">ねらわれるのは、コンピュータではなく人の心</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、さっき学校のシステム担当の人から電話があったんだ。「アカウントに不具合があるので、調べるためにパスワードを教えてください」って。親切な人だったから、教えようかと思ったんだけど……。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>教えなくてよかった！ 本物のシステム担当の人は、パスワードを聞いたりしないんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ちぇっ、あとひと押しだったのに。コンピュータを破るより、人に聞くほうがずっと簡単なのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ソーシャルエンジニアリングってなに？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>どんなにかたい鍵をかけても、鍵を持っている人が開けてしまえば意味がない。フィッシーは、そこをねらってくるんだ。</p></div>
+  <div class="key k1"><span class="tag">ソーシャルエンジニアリング</span><span class="term">人の心のすきをねらう手口の総まとめ</span><span class="def">コンピュータの弱点ではなく、人の親切心や思いこみを利用して、パスワードや大事な情報を手に入れる。前のページまでのフィッシングやビジネスメール詐欺も、この仲間。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">フィッシーの5つの作戦</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">作戦</th><th scope="col">やり方</th><th scope="col">ねらう心</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">なりすまし電話</th><td>担当者や先生、警察などのふりをして、パスワードや個人情報を聞き出す</td><td>えらい人には従いたい</td></tr>
+        <tr><th scope="row">のぞき見</th><td>電車や教室で、後ろから画面や手元をのぞく</td><td>まさか見られていないだろう</td></tr>
+        <tr><th scope="row">ごみあさり</th><td>捨てられた書類やメモから、名前や番号を探す</td><td>捨てたものは大丈夫</td></tr>
+        <tr><th scope="row">ついていく</th><td>「カードを忘れちゃって」と、入口でいっしょに入る</td><td>親切にしてあげたい</td></tr>
+        <tr><th scope="row">落とし物作戦</th><td>ウイルス入りのUSBメモリを、わざと落としておく</td><td>中を見てみたい</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>親切、えらい人、急ぎ、好奇心。どれも人間のいいところや、ふつうの気持ちなんだ。だから、だれでもねらわれる可能性があるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:まもリス君の一日</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>きみならどうする？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">まもリス君の一日に、フィッシーの作戦がかくれています。それぞれの場面で、どうするかを選ぼう。</p>
+    <div class="se-scenes" id="scenes"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">心を守るコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>本物の担当者は、パスワードを聞かない</b>:電話でもメールでも、パスワードを聞かれたら、それだけで「あやしい」と考えてよい</li>
+      <li><b>確かめるのは、失礼じゃない</b>:「確認してから、こちらからかけ直します」と言って、いったん切る。本物なら、待ってくれる</li>
+      <li><b>ことわるのは、悪いことじゃない</b>:「決まりなので、受付から入ってください」「拾ったものは届けます」と、ルールを理由にすると言いやすい</li>
+      <li><b>SNSに出しすぎない</b>:学校名、ペットの名前、誕生日は、フィッシーがなりすましたり、パスワードを当てたりする材料になる</li>
+    </ul>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>迷ったら、ひとりで決めずに、家族や先生、会社の担当者に相談しよう。相談された人も、同じ手口を知ることができるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>人の心のすきをつく</h3><p>親切、えらい人、急ぎ、好奇心</p><p class="ex">だれでもねらわれる</p></div>
+    <div class="card c2"><span class="en">合言葉</span><h3>パスワードは教えない</h3><p>本物の担当者は聞かない</p><p class="ex">確かめてから、かけ直す</p></div>
+    <div class="card c3"><span class="en">勇気</span><h3>ことわってもいい</h3><p>ルールを理由に、ていねいに</p><p class="ex">迷ったら相談</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>学校に電話して聞いてみたら、そんな電話はしていないって。ことわって正解だった！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いい判断だったね。でも最近は、声や顔までそっくりにまねる道具が出てきた。次は「ディープフェイクと音声なりすまし」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>「かけ直します」って言われたら、ぼくの電話番号じゃないところにかかっちゃうじゃないか……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- a day with Mamorisu: five scenes, count how many were handled right on the first try ---------- */
+(function(){
+  var SCENES = [
+    {time: "朝 7:30", place: "家の電話", plan: "なりすまし電話",
+     text: "「学校のシステム担当です。アカウントに不具合があるので、調べるためにパスワードを教えてください」",
+     opts: ["パスワードを教える", "「確認してから、こちらからかけ直します」と言って、いったん切る", "パスワードは言わず、誕生日だけ教える"], a: 1,
+     why: "本物の担当者は、パスワードを聞きません。学校の、前から知っている番号にかけ直して確かめよう。",
+     wrong: {0: "パスワードを教えたら、フィッシーはすぐにログインしてしまいます。", 2: "誕生日も、パスワードを当てたり、本人になりすましたりする材料になります。"}},
+    {time: "朝 8:10", place: "学校の入口", plan: "ついていく",
+     text: "知らない大人に「入館カードを忘れちゃって。いっしょに入れてもらえませんか？」と頼まれた。",
+     opts: ["親切に、いっしょに入れてあげる", "「受付(事務室)で入れてもらえますよ」と案内する"], a: 1,
+     why: "親切な気持ちはそのままに、正しい入口へ案内すれば、本物の人も困りません。",
+     wrong: {0: "カードのしくみは、入ってよい人だけを通すためのもの。いっしょに入れると、その意味がなくなります。"}},
+    {time: "夕方 4:30", place: "帰りの電車", plan: "のぞき見",
+     text: "スマホで、クラスの連絡網(名前と電話番号の一覧)を見ていたら、後ろに立った人が画面をのぞいている気がする。",
+     opts: ["気にせず、そのまま見続ける", "画面を閉じて、あとで落ち着いた場所で見る"], a: 1,
+     why: "外で大事な情報を見るのは、なるべくやめよう。画面ののぞき見を防ぐフィルムも役に立ちます。",
+     wrong: {0: "名前と電話番号は、なりすまし電話の材料になります。"}},
+    {time: "夜 7:00", place: "家の部屋", plan: "ごみあさり",
+     text: "古いクラス名簿の紙がいらなくなった。",
+     opts: ["そのまま、ごみ箱に捨てる", "シュレッダーにかけるか、細かくやぶってから捨てる", "裏紙として、メモ用紙に使って友だちに配る"], a: 1,
+     why: "名前や住所が書かれた紙は、読めないようにしてから捨てよう。",
+     wrong: {0: "ごみ袋の中から、書類を探す人もいます。", 2: "裏に書かれた情報が、ほかの人の目にふれてしまいます。"}},
+    {time: "次の日 朝", place: "校庭", plan: "落とし物作戦",
+     text: "「テストの答え」とラベルがはられたUSBメモリが落ちていた。",
+     opts: ["家のパソコンにさして、中を見てみる", "パソコンにはささずに、先生に届ける"], a: 1,
+     why: "中を見てみたい気持ちをねらった作戦です。知らないUSBメモリは、ささずに届けよう。",
+     wrong: {0: "さしただけで、ウイルスに感染することがあります。気になるラベルは、わざとそうしているのかもしれません。"}}
+  ];
+  var box = document.getElementById("scenes"), labRes = document.getElementById("labRes"), answered = 0, firstTry = 0;
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  SCENES.forEach(function(s, i){
+    var card = el("div", "se-scene");
+    var head = el("div", "se-head");
+    head.appendChild(el("span", "se-time", s.time));
+    head.appendChild(el("span", "se-place", s.place));
+    var tag = el("span", "se-plan", "作戦:" + s.plan); tag.hidden = true;
+    head.appendChild(tag);
+    card.appendChild(head);
+    card.appendChild(el("p", "se-text", s.text));
+    var opts = el("div", "opts"), res = el("p", "res"); res.hidden = true;
+    var buttons = [], missed = false;
+    s.opts.forEach(function(o, j){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        res.hidden = false; res.textContent = "";
+        if (j === s.a){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok"; tag.hidden = false;
+          res.appendChild(el("b", null, missed ? "そのとおり。 " : "守れた！ ")); res.appendChild(document.createTextNode(s.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === SCENES.length){
+            labRes.hidden = false; labRes.className = "res " + (firstTry === SCENES.length ? "ok" : "info"); labRes.textContent = "";
+            labRes.appendChild(el("b", null, "1回目で守れたのは " + SCENES.length + "つのうち " + firstTry + "つ。 "));
+            labRes.appendChild(document.createTextNode("どの場面も、「パスワードは教えない」「正しい方法に案内する」「知らないものはさわらない」で守れます。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, "フィッシーの作戦にかかった！ ")); res.appendChild(document.createTextNode(s.wrong[j] || "もう一度考えてみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(res);
+    box.appendChild(card);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ソーシャルエンジニアリングがねらうのは？", opts:["コンピュータの部品","人の親切心や思いこみ","電気の流れ"], a:1,
+     why:"コンピュータではなく、人の心のすきをねらって、パスワードや情報を手に入れます。"},
+    {q:"「システム担当です。パスワードを教えてください」と電話が来た。どうする？", opts:["教える","「確認してから、こちらからかけ直します」と言って切る","半分だけ教える"], a:1,
+     why:"本物の担当者はパスワードを聞きません。前から知っている番号にかけ直して確かめます。"},
+    {q:"知らないUSBメモリを拾った。正しいのは？", opts:["中を見て、持ち主を探す","パソコンにはささずに、先生や担当者に届ける","友だちのパソコンでためしてみる"], a:1,
+     why:"さしただけでウイルスに感染することがあります。ささずに届けましょう。"}
+  ],
+  perfect: "フィッシーの作戦は、もう通用しないね！",
+  again: "上の「まもリス君の一日」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

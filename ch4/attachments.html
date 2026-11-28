@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>添付ファイルとマクロの危険</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第4章 マルウェア</span>
+  <h1>添付ファイルとマクロの危険</h1>
+  <p class="sub">ファイルの名前と、黄色いボタンにかくれたワナ</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、どんぐり商店に「見積書をお送りします」ってメールが来たよ。添付ファイルを開いたら、上に黄色い帯が出て「コンテンツの有効化」ってボタンがあるんだ。押さないと中身が見えないみたい。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そのボタンは押さないで！ それは、ファイルの中の「マクロ」というプログラムを動かしてよいか、聞いているんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ちぇっ、ボタン1つで、ぼくのプログラムが動き出すはずだったのに。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ファイルの名前の、最後を見よう</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ファイルの名前の最後にある「.pdf」や「.exe」を<strong>拡張子</strong>というよ。拡張子を見れば、そのファイルが「読むもの」なのか「動かすもの」なのかがわかるんだ。</p></div>
+  <div class="key k1"><span class="tag">拡張子</span><span class="term">ファイルの種類を表す、名前の最後の部分</span><span class="def">Windowsでは、最初の設定だと拡張子がかくれている。フィッシーは、これを利用して「請求書.pdf.exe」のような名前をつけ、PDFに見せかける。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">拡張子</th><th scope="col">中身</th><th scope="col">注意</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>.exe</code> <code>.scr</code> <code>.bat</code> <code>.js</code> <code>.lnk</code></th><td>プログラムや、プログラムを動かすショートカット</td><td><span class="m n">開くと、すぐ動き出す</span></td></tr>
+        <tr><th scope="row"><code>.docm</code> <code>.xlsm</code></th><td>マクロ付きのWordやExcel</td><td><span class="m n">マクロに注意</span></td></tr>
+        <tr><th scope="row"><code>.zip</code></th><td>ファイルをまとめて小さくしたもの</td><td><span class="m p">中身しだい</span></td></tr>
+        <tr><th scope="row"><code>.pdf</code> <code>.jpg</code> <code>.docx</code></th><td>文書や写真</td><td><span class="m p">比較的安全だが、油断しない</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">マクロってなに？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>マクロは、WordやExcelの作業を自動でやってくれる、小さなプログラムだよ。便利だけど、フィッシーは「インターネットからウイルスを取ってくる」マクロを、書類にしこむんだ。</p></div>
+  <div class="key k2"><span class="tag">マクロ</span><span class="term">WordやExcelの中で動く、小さなプログラム</span><span class="def">「コンテンツの有効化」を押すと動き出す。最近は、インターネットから届いたファイルのマクロは、最初から止められるようになった。それでも「このボタンを押さないと見られません」とだまして、止めているしくみを外させようとする。</span></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>日本でも「Emotet(エモテット)」というマルウェアが、本物のメールへの返信のふりをして、マクロ付きの書類やパスワード付きのZIPファイルで、たくさんの会社に広がったんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:このファイル、開いて大丈夫？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君に届いた5つの添付ファイル</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">まずは、ふつうのWindowsと同じ「拡張子がかくれた」状態で見てみよう。迷ったら、下のスイッチで拡張子を表示してみてね。</p>
+    <label class="agree"><input type="checkbox" id="showExt"><span>拡張子を表示する</span></label>
+    <div class="se-scenes" id="files"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">添付ファイルから身を守るコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>拡張子を表示する設定にする</b>:Windowsなら、エクスプローラーの「表示」で「ファイル名拡張子」にチェックを入れる</li>
+      <li><b>「コンテンツの有効化」は押さない</b>:「押さないと見られません」と書かれていたら、それ自体があやしいサイン</li>
+      <li><b>予定していない添付ファイルは、送り主に確かめる</b>:メールに返信せず、電話など別の方法で</li>
+      <li><b>パスワード付きZIPに注意</b>:中身をウイルス対策ソフトが調べられないので、マルウェアのかくれみのに使われる</li>
+      <li><b>ウイルス対策ソフトとアップデート</b>:もしものときに、止めてくれる</li>
+      <li><b>開いてしまったら、すぐ知らせる</b>:会社や学校なら担当者へ。インターネットから切りはなす</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">拡張子</span><h3>名前の最後を見る</h3><p>.exe や .lnk はプログラム</p><p class="ex">拡張子を表示する設定に</p></div>
+    <div class="card c2"><span class="en">マクロ</span><h3>黄色いボタンは押さない</h3><p>「コンテンツの有効化」で動き出す</p><p class="ex">押させようとするのがワナ</p></div>
+    <div class="card c3"><span class="en">いちばん大事</span><h3>予定外の添付は確かめる</h3><p>送り主に、別の方法で</p><p class="ex">開いたら、すぐ知らせる</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>見積書を頼んだ覚えがなかったから、取引先に電話したら、そんなメールは送ってないって。ボタンを押さなくてよかった！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>よく確かめたね。この章の最後は、マルウェアから身を守るいちばんの基本、「アップデートはなぜ大事？」だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>.pdf.exe って名前、いい作戦だと思ったのに……。拡張子を出されたら、ひと目でバレちゃうよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- open or not? five attachments; a switch reveals the hidden file extensions ---------- */
+(function(){
+  /* shown: name with the extension hidden (like Windows' default), full: the real name, icon: what the file pretends to be */
+  var FILES = [
+    {from: "「どんぐり銀行」を名乗るメール", line: "「請求書を添付しました。ご確認ください」", icon: "📕", shown: "請求書.pdf", full: "請求書.pdf.exe", a: 1,
+     why: "本当の名前は「請求書.pdf.exe」。PDFのふりをした、プログラム(.exe)です。開くと、すぐに動き出します。"},
+    {from: "取引先を名乗るメール", line: "「見積書をお送りします。内容を見るには『コンテンツの有効化』を押してください」", icon: "📘", shown: "見積書", full: "見積書.docm", a: 1,
+     why: "「.docm」はマクロ付きのWord。「有効化を押して」と書いてあるのは、マクロを動かさせたいからです。"},
+    {from: "以前やりとりしたメールへの「返信」", line: "「資料をお送りします。パスワードは別のメールでお送りします」", icon: "🗜", shown: "資料", full: "資料.zip(パスワード付き)", a: 1,
+     why: "パスワード付きZIPは、ウイルス対策ソフトが中身を調べられません。返信のふりをして、Emotetがよく使った手口です。送り主に、電話など別の方法で確かめよう。"},
+    {from: "クラスの友だち(昨日、写真を送ると話していた)", line: "「きのうの遠足の写真だよ！」", icon: "🖼", shown: "遠足", full: "遠足.jpg", a: 0,
+     why: "送ると約束していた相手から、写真(.jpg)が届きました。拡張子も写真のものです。予定どおりの添付なら、開いて大丈夫。"},
+    {from: "知らない人", line: "「至急、確認をお願いします」", icon: "📁", shown: "至急_確認", full: "至急_確認.lnk", a: 1,
+     why: "「.lnk」はショートカット。フォルダのような見た目ですが、開くと裏でプログラムを動かすことがあります。"}
+  ];
+  var box = document.getElementById("files"), labRes = document.getElementById("labRes"), sw = document.getElementById("showExt");
+  var answered = 0, firstTry = 0, names = [];
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  FILES.forEach(function(f, i){
+    var card = el("div", "se-scene");
+    var head = el("div", "se-head"); head.appendChild(el("span", "se-time", (i + 1) + ". 添付ファイル")); head.appendChild(el("span", "se-place", f.from));
+    card.appendChild(head);
+    card.appendChild(el("p", "se-text", f.line));
+    var chip = el("div", "at-file"); chip.appendChild(el("span", "at-ico", f.icon));
+    var nm = el("span", "at-name", f.shown); chip.appendChild(nm); names.push([nm, f]);
+    card.appendChild(chip);
+    var opts = el("div", "opts"), res = el("p", "res"); res.hidden = true;
+    var buttons = [], missed = false;
+    ["開く", "開かない(送り主に確かめる)"].forEach(function(o, j){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        res.hidden = false; res.textContent = "";
+        if (j === f.a){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok";
+          nm.textContent = f.full; chip.classList.add(f.a ? "bad" : "good");
+          res.appendChild(el("b", null, missed ? "そのとおり。 " : "正解！ ")); res.appendChild(document.createTextNode(f.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === FILES.length){
+            labRes.hidden = false; labRes.className = "res " + (firstTry === FILES.length ? "ok" : "info"); labRes.textContent = "";
+            labRes.appendChild(el("b", null, "1回目で正しく判断できたのは " + FILES.length + "つのうち " + firstTry + "つ。 "));
+            labRes.appendChild(document.createTextNode("見た目のアイコンはまねできても、拡張子はごまかせません。拡張子を表示する設定にして、予定していない添付は確かめよう。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, f.a ? "フィッシーのワナにかかった！ " : "それだと、大事な写真が見られないよ。 "));
+          res.appendChild(document.createTextNode(f.a ? "「拡張子を表示する」をオンにして、本当の名前を見てみよう。" : "約束していた相手からの、予定どおりの添付です。拡張子も見てみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(res);
+    box.appendChild(card);
+  });
+  sw.addEventListener("change", function(){
+    names.forEach(function(p){ if (!p[0].parentNode.classList.contains("bad") && !p[0].parentNode.classList.contains("good")) p[0].textContent = sw.checked ? p[1].full : p[1].shown; });
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"「請求書.pdf.exe」というファイル。本当の種類は？", opts:["PDFの文書","プログラム(.exe)","写真"], a:1, mono:false,
+     why:"いちばん最後の拡張子が本当の種類です。.exe はプログラムなので、開くとすぐに動き出します。"},
+    {q:"添付の書類を開いたら「コンテンツの有効化」の黄色いボタンが出た。どうする？", opts:["中身を見たいので押す","押さずに、送り主に別の方法で確かめる","何度も押してみる"], a:1,
+     why:"押すとマクロが動き出し、マルウェアを呼びこむことがあります。"},
+    {q:"パスワード付きのZIPファイルが、あやしいと言われる理由は？", opts:["ファイルが大きすぎるから","ウイルス対策ソフトが中身を調べられないから","名前が英語だから"], a:1,
+     why:"中身を調べられないので、マルウェアのかくれみのに使われることがあります。"}
+  ],
+  perfect: "添付ファイルのワナ、もう見破れるね！",
+  again: "上の「このファイル、開いて大丈夫？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

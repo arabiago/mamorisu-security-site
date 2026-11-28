@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ランサムウェア</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第4章 マルウェア</span>
+  <h1>ランサムウェア</h1>
+  <p class="sub">ファイルを人質にとる、いちばんこわいマルウェア</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、たいへん！ パソコンの写真も作文も、全部ひらけなくなっちゃった。画面には「元にもどしたければ、10万どんぐりはらえ」って……。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>落ち着いて。まずは、パソコンをインターネットから切りはなそう。これは「ランサムウェア」のしわざだね。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…大事なファイルは、ぼくがあずかった。返してほしければ、わかってるね？</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ランサムウェアってなに？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>第2章で学んだ<strong>暗号化</strong>を、悪いことに使うマルウェアだよ。パソコンの中のファイルを、フィッシーだけが鍵を持つ暗号で開けなくして、「鍵がほしければお金をはらえ」とせまるんだ。</p></div>
+  <div class="key k1"><span class="tag">ランサムウェア</span><span class="term">ファイルを人質にとるマルウェア</span><span class="def">英語の「身代金(ransom)」と「ソフトウェア」を合わせた言葉。ファイルを暗号化して開けなくし、元にもどす代わりにお金を要求する。</span></div>
+  <div class="ways">
+    <div class="way"><b>ファイルを人質に</b><span>写真や書類を暗号化して、開けなくする</span></div>
+    <div class="way"><b>情報をばらすと脅す</b><span>最近は、先に情報をぬすんでから「お金をはらわないと公開する」とも脅す</span></div>
+    <div class="way"><b>仕事ごと止める</b><span>会社や病院のシステムが止まり、仕事そのものができなくなる</span></div>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>日本でも、病院の電子カルテが使えなくなって診察が止まったり、港のコンテナの出し入れが止まったりした例があるんだ。入り口は、あやしいメールの添付ファイルや、アップデートされていない機器の弱点が多いよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:バックアップで復活できる？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君のパソコン</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">ランサムウェアにおそわれる前に、どんなバックアップ(ファイルの予備のコピー)をとっておく？ 1つ選んでから、ランサムウェアを発動させてみよう。</p>
+    <div class="rw-plans" id="plans" role="radiogroup" aria-label="バックアップの方法"></div>
+    <div class="rw-files" id="files"></div>
+    <div class="btns"><button class="btn deny" type="button" id="attack" disabled>ランサムウェアを発動</button></div>
+    <div class="rw-note" id="note" hidden></div>
+    <p class="res" id="rwRes" aria-live="polite" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="restore" hidden>バックアップから元にもどす</button><button class="btn ghost" type="button" id="again" hidden>ほかの方法でためす</button></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>身代金、はらう？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">バックアップがなかったとき、「10万どんぐりはらえば鍵を送る」と言われたら、どうする？</p>
+    <div class="opts" id="pay"></div>
+    <p class="res" id="payRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">備えと、もしものとき</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">備え 1</span><h3>切りはなしたバックアップ</h3><p>ふだんは外しておくHDDや、過去の版を残せるクラウドに</p><p class="ex">第8章「3-2-1ルール」でくわしく</p></div>
+    <div class="card c2"><span class="en">備え 2</span><h3>入り口をふさぐ</h3><p>アップデートをする。あやしい添付ファイルを開かない</p><p class="ex">この章の次の2ページで</p></div>
+    <div class="card c3"><span class="en">備え 3</span><h3>もどせるか試す</h3><p>バックアップは、本当に元にもどせるか、ときどき試す</p><p class="ex">いざというときに使えないことも</p></div>
+  </div>
+  <div class="todo">
+    <h3>もし、ランサムウェアの画面が出たら</h3>
+    <ul>
+      <li><b>ネットワークから切りはなす</b>:LANケーブルをぬく、Wi-Fiを切る。ほかのパソコンにうつるのを防ぐ</li>
+      <li><b>電源は、むやみに切らない</b>:何が起きたかを調べる手がかりが消えることがある</li>
+      <li><b>すぐに知らせる</b>:家族や先生、会社なら担当者へ。はずかしがらずに、早く</li>
+      <li><b>お金ははらわない</b>:はらっても元にもどる保証はなく、また悪いことに使われる。警察に相談できる</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>暗号化して人質に</h3><p>開けなくして、お金を要求する</p><p class="ex">情報をばらすと脅すことも</p></div>
+    <div class="card c2"><span class="en">いちばんの備え</span><h3>切りはなしたバックアップ</h3><p>つなぎっぱなしだと、いっしょにやられる</p><p class="ex">もどせるか試しておく</p></div>
+    <div class="card c3"><span class="en">もしものとき</span><h3>切りはなして、知らせる</h3><p>電源はむやみに切らない</p><p class="ex">お金ははらわない</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先週、外付けのHDDにコピーして、外しておいたんだ。そこから全部もどせたよ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>すばらしい備えだったね。次は、ランサムウェアの入り口としてよく使われる「添付ファイルとマクロの危険」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>人質をとったのに、予備があったなんて……。だれもお金をはらってくれないよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- backup choice → ransomware strikes → can the files come back? ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var FILES = [["📷", "家族旅行の写真.jpg"], ["📝", "夏休みの作文.docx"], ["🎵", "お気に入りの曲.mp3"], ["📊", "部活の名簿.xlsx"]];
+  var PLANS = [
+    {t: "バックアップなし", d: "予備のコピーはとっていない", safe: false,
+     why: "予備がないので、ファイルはもう取りもどせません。"},
+    {t: "同じパソコンの別フォルダ", d: "「バックアップ」フォルダにコピー", safe: false,
+     why: "同じパソコンの中のコピーは、ランサムウェアにいっしょに暗号化されてしまいました。"},
+    {t: "つなぎっぱなしの外付けHDD", d: "パソコンにずっとさしたまま", safe: false,
+     why: "つながっていたので、外付けHDDの中のコピーまで暗号化されてしまいました。"},
+    {t: "ふだんは外しておくHDD+クラウド", d: "コピーしたら外す。クラウドは過去の版も残す", safe: true,
+     why: "切りはなしてあったので、ランサムウェアは手を出せませんでした。"}
+  ];
+  var plansBox = document.getElementById("plans"), filesBox = document.getElementById("files");
+  var attack = document.getElementById("attack"), note = document.getElementById("note"), res = document.getElementById("rwRes");
+  var restore = document.getElementById("restore"), again = document.getElementById("again");
+  var chosen = null, tried = {};
+  var planBtns = PLANS.map(function(p, i){
+    var b = el("button", "rw-plan"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+    b.appendChild(el("b", null, p.t)); b.appendChild(el("span", null, p.d));
+    b.addEventListener("click", function(){
+      chosen = i; planBtns.forEach(function(x, k){ x.setAttribute("aria-checked", k === i ? "true" : "false"); });
+      attack.disabled = false;
+    });
+    plansBox.appendChild(b); return b;
+  });
+  function drawFiles(locked){
+    filesBox.textContent = "";
+    FILES.forEach(function(f){
+      var d = el("div", "rw-file" + (locked ? " locked" : ""));
+      d.appendChild(el("span", "rw-ico", locked ? "🔒" : f[0]));
+      d.appendChild(el("span", "rw-name", f[1] + (locked ? ".locked" : "")));
+      filesBox.appendChild(d);
+    });
+  }
+  function reset(){
+    drawFiles(false); note.hidden = true; res.hidden = true; restore.hidden = true; again.hidden = true;
+    planBtns.forEach(function(b){ b.disabled = false; }); attack.disabled = chosen == null;
+  }
+  attack.addEventListener("click", function(){
+    var p = PLANS[chosen]; tried[chosen] = true;
+    attack.disabled = true; planBtns.forEach(function(b){ b.disabled = true; });
+    drawFiles(true);
+    note.hidden = false; note.textContent = "";
+    note.appendChild(el("b", null, "あなたのファイルは暗号化された。"));
+    note.appendChild(el("span", null, "元にもどしたければ、10万どんぐりはらえ。  ― フィッシー"));
+    res.hidden = false; res.textContent = "";
+    res.className = "res " + (p.safe ? "ok" : "ng");
+    res.appendChild(el("b", null, p.safe ? "バックアップは無事！ " : "バックアップもダメだった…… "));
+    res.appendChild(document.createTextNode(p.why));
+    restore.hidden = !p.safe; again.hidden = false;
+  });
+  restore.addEventListener("click", function(){
+    drawFiles(false); note.hidden = true; restore.hidden = true;
+    res.className = "res ok"; res.textContent = "";
+    res.appendChild(el("b", null, "全部もとにもどった！ "));
+    res.appendChild(document.createTextNode("ランサムウェアは消してから、切りはなしてあったバックアップでファイルをもどしました。フィッシーにお金をはらう必要はありません。"));
+  });
+  again.addEventListener("click", reset);
+  drawFiles(false);
+
+  /* --- pay the ransom? --- */
+  var PAY = ["はらう。ファイルが大事だから", "はらわない。警察や専門家に相談する"];
+  var payBox = document.getElementById("pay"), payRes = document.getElementById("payRes"), buttons = [];
+  PAY.forEach(function(t, i){
+    var b = el("button", "opt", t); b.type = "button";
+    b.addEventListener("click", function(){
+      payRes.hidden = false; payRes.textContent = "";
+      if (i === 1){
+        buttons.forEach(function(x){ x.disabled = true; }); b.classList.add("is-ok"); payRes.className = "res ok";
+        payRes.appendChild(el("b", null, "正解！ "));
+        payRes.appendChild(document.createTextNode("はらっても鍵が届く保証はなく、お金はまた次の悪いことに使われます。「はらう人」だと思われて、もう一度ねらわれることもあります。"));
+      } else {
+        b.disabled = true; b.classList.add("is-ng"); payRes.className = "res ng";
+        payRes.appendChild(el("b", null, "フィッシーの思うつぼ！ "));
+        payRes.appendChild(document.createTextNode("相手はだましの専門家です。はらっても、元にもどる保証はありません。"));
+      }
+    });
+    buttons.push(b); payBox.appendChild(b);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ランサムウェアは、ファイルに何をする？", opts:["暗号化して開けなくし、お金を要求する","きれいに整理してくれる","名前をアルファベットに変えるだけ"], a:0,
+     why:"ファイルを人質にとり、元にもどす代わりにお金(身代金)を要求します。"},
+    {q:"ランサムウェアに強いバックアップは？", opts:["同じパソコンの別フォルダ","ずっとつなぎっぱなしの外付けHDD","ふだんは切りはなしておく外付けHDDや、過去の版を残すクラウド"], a:2,
+     why:"つながっているコピーは、いっしょに暗号化されてしまいます。切りはなしておくのがポイントです。"},
+    {q:"ランサムウェアの画面が出たら、まずすることは？", opts:["インターネットから切りはなして、すぐに知らせる","すぐにお金をはらう","見なかったことにする"], a:0,
+     why:"ほかのパソコンへの広がりを防ぎ、早く知らせることで、被害を小さくできます。"}
+  ],
+  perfect: "ランサムウェアへの備え、ばっちりです！",
+  again: "上の「バックアップで復活できる？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

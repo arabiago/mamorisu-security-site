@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPアドレスとDNS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第5章 ネットワーク</span>
+  <h1>IPアドレスとDNS</h1>
+  <p class="sub">インターネットの「住所」と「電話帳」</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、ブラウザに「donguri-bank.example」って打つと、どうして世界のどこかにある銀行のコンピュータにつながるの？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いい質問だね。手紙に住所が必要なように、インターネットにも「住所」がある。そして、名前から住所を調べる「電話帳」もあるんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…電話帳をこっそり書きかえたら、どうなると思う？</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">IPアドレスは「住所」</h2></div>
+  <div class="key k1"><span class="tag">IPアドレス</span><span class="term">インターネットにつながる機械の「住所」</span><span class="def">例:<code>203.0.113.10</code>。0〜255の数字を4つならべる形(IPv4)と、もっと長い形(IPv6)がある。データは、この住所あてに届けられる。</span></div>
+  <div class="ways">
+    <div class="way"><b>家の中の番号</b><span>家や学校の中だけで使う番号(例:<code>192.168.1.5</code>)。ルーターが割りふる</span></div>
+    <div class="way"><b>インターネット上の番号</b><span>インターネットの外に向けた番号。家のルーターが、家族みんなの通信をまとめて代わりに出す</span></div>
+    <div class="way"><b>わかること</b><span>だいたいの地域や、契約している通信会社はわかる。家の住所や名前まではわからない</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">DNSは「電話帳」</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>数字の住所を覚えるのは大変だよね。だから、名前(ドメイン)を打つと、<strong>DNS</strong>というしくみが、電話帳のように住所を調べてくれるんだ。</p></div>
+  <div class="key k2"><span class="tag">DNS</span><span class="term">ドメイン名を、IPアドレスに変えるしくみ</span><span class="def">Domain Name System の略。ブラウザは、まずDNSサーバーに「この名前の住所は？」と聞き、教えてもらった住所につなぐ。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>DNSで住所を調べよう</h3><span>このページの中だけのまねです</span></div>
+    <form class="pt-login" id="dnsForm">
+      <label for="dnsIn">ドメイン名</label>
+      <input class="code-in pt-login-in" id="dnsIn" type="text" value="donguri-bank.example" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" type="submit">住所を調べる</button>
+    </form>
+    <div class="samples"><span>ためす:</span>
+      <button class="sample" type="button" data-v="donguri-bank.example">donguri-bank.example</button>
+      <button class="sample" type="button" data-v="www.donguri-mart.example">www.donguri-mart.example</button>
+      <button class="sample" type="button" data-v="kagimaru-school.example">kagimaru-school.example</button>
+      <button class="sample" type="button" data-v="donguri-bnak.example">donguri-bnak.example</button>
+    </div>
+    <ol class="steps" id="dnsSteps" aria-live="polite"><li class="wait"><span>「住所を調べる」を押すと、ここに流れが出ます。</span></li></ol>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:にせの電話帳</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>フィッシーは、あやしいWi-Fiや、乗っ取ったルーターを使って、<strong>にせの電話帳(DNS)</strong>を使わせることがある。すると、正しい名前を打っても、にせサイトにつながってしまうんだ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どのWi-Fiにつないでいる？</h3><span>このページの中だけのまねです</span></div>
+    <div class="seg" role="group" aria-label="つないでいるWi-Fi" id="wifi">
+      <button type="button" aria-pressed="true" data-w="home">家のWi-Fi(ふつうのDNS)</button>
+      <button type="button" aria-pressed="false" data-w="evil">あやしいWi-Fi(にせのDNS)</button>
+    </div>
+    <p class="lab-intro"><code>donguri-bank.example</code> を開いてみよう。</p>
+    <div class="btns"><button class="btn" type="button" id="open">donguri-bank.example を開く</button></div>
+    <ol class="steps" id="evilSteps" aria-live="polite"><li class="wait"><span>Wi-Fiを選んで、開いてみよう。</span></li></ol>
+    <div class="ip-warn" id="warn" hidden>
+      <b>⚠ この接続ではプライバシーが保護されません</b>
+      <span>donguri-bank.example の証明書ではありません。攻撃者が情報をぬすもうとしている可能性があります。</span>
+      <span class="ip-warn-btns"><span class="ip-back">安全なページにもどる</span><span class="ip-go">詳細設定</span></span>
+    </div>
+    <p class="res" id="evilRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>住所はにせものだったのに、ブラウザが警告を出してくれた！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>第2章で学んだ<strong>証明書</strong>のおかげだね。にせのサーバーは、donguri-bank.example の正しい証明書を持っていない。だから、この警告が出たら、ぜったいに先に進まないこと。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">住所と電話帳を守るコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>証明書の警告が出たら、先に進まない</b>:「詳細設定」から無理に進むボタンは押さない</li>
+      <li><b>知らないWi-Fiにむやみにつながない</b>:お店の名前に似せた、にせのWi-Fiもある(次の次のページでくわしく)</li>
+      <li><b>家のルーターも守る</b>:管理画面のパスワードを最初のままにせず、アップデートする。乗っ取られると、家族全員がにせの電話帳を使わされる</li>
+      <li><b>IPアドレスをこわがりすぎない</b>:IPアドレスから、家の住所や名前まではわからない。ただし、ネットの書きこみは記録に残り、警察などが調べればたどれることも覚えておこう</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">IPアドレス</span><h3>インターネットの住所</h3><p>データは住所あてに届く</p><p class="ex">家の住所まではわからない</p></div>
+    <div class="card c2"><span class="en">DNS</span><h3>名前を住所に変える電話帳</h3><p>ブラウザは、まずDNSに聞く</p><p class="ex">にせの電話帳に注意</p></div>
+    <div class="card c3"><span class="en">守り</span><h3>証明書の警告で止まる</h3><p>住所をだまされても、警告が教えてくれる</p><p class="ex">先に進まない</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>名前を打つたびに、電話帳で住所を調べてたんだね。しかも、電話帳がにせものでも、証明書が守ってくれるなんて！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そう、守りはいくつも重なっているんだ。次は、住所あてに届く通信を見張る門番、「ファイアウォール」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>電話帳をすりかえたのに、証明書で止められるなんて……。カギまるの仲間は、どこにでもいるんだな……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- a pretend DNS lookup, then a fake DNS on a shady Wi-Fi ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var DNS = {"donguri-bank.example": "203.0.113.10", "www.donguri-mart.example": "203.0.113.25", "kagimaru-school.example": "192.0.2.40", "donguri-bnak.example": "198.51.100.66"};
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function steps(list, box, done){
+    box.textContent = "";
+    list.forEach(function(s, i){
+      setTimeout(function(){
+        var li = el("li", s[0]), span = el("span");
+        span.appendChild(el("b", null, s[1])); span.appendChild(document.createTextNode(" " + s[2]));
+        li.appendChild(span); box.appendChild(li);
+        if (i === list.length - 1 && done) done();
+      }, reduce ? 0 : i * 600);
+    });
+  }
+
+  /* --- lookup --- */
+  var input = document.getElementById("dnsIn"), dnsSteps = document.getElementById("dnsSteps");
+  function lookup(){
+    var name = input.value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    if (!name){ input.focus(); return; }
+    var ip = DNS[name];
+    var list = [["ok", "ブラウザ:", "DNSサーバーさん、「" + name + "」の住所は？"]];
+    if (ip){
+      list.push(["ok", "DNSサーバー:", "電話帳によると、" + ip + " です。"]);
+      list.push(["ok", "ブラウザ:", ip + " につないで、ページを表示します。" + (name === "donguri-bnak.example" ? "(でもこれは、1文字ちがいのフィッシーのドメイン。DNSは、名前どおりの住所を答えるだけです)" : "")]);
+    } else {
+      list.push(["ng", "DNSサーバー:", "その名前は、電話帳にありません(NXDOMAIN)。"]);
+      list.push(["ng", "ブラウザ:", "住所がわからないので、つなげません。"]);
+    }
+    steps(list, dnsSteps);
+  }
+  document.getElementById("dnsForm").addEventListener("submit", function(ev){ ev.preventDefault(); lookup(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".sample"), function(b){ b.addEventListener("click", function(){ input.value = b.getAttribute("data-v"); lookup(); }); });
+
+  /* --- fake DNS on a shady Wi-Fi --- */
+  var wifi = "home", seg = document.getElementById("wifi"), evilSteps = document.getElementById("evilSteps");
+  var warn = document.getElementById("warn"), evilRes = document.getElementById("evilRes");
+  Array.prototype.forEach.call(seg.children, function(b){
+    b.addEventListener("click", function(){
+      wifi = b.getAttribute("data-w");
+      Array.prototype.forEach.call(seg.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      warn.hidden = true; evilRes.hidden = true;
+      evilSteps.textContent = ""; var li = el("li", "wait"); li.appendChild(el("span", null, "開いてみよう。")); evilSteps.appendChild(li);
+    });
+  });
+  document.getElementById("open").addEventListener("click", function(){
+    warn.hidden = true; evilRes.hidden = true;
+    if (wifi === "home"){
+      steps([["ok", "ブラウザ:", "DNSサーバーさん、「donguri-bank.example」の住所は？"],
+             ["ok", "DNSサーバー:", "203.0.113.10 です。"],
+             ["ok", "証明書:", "donguri-bank.example の、正しい証明書です。鍵マークを表示します。"]], evilSteps, function(){
+        evilRes.hidden = false; evilRes.className = "res ok"; evilRes.textContent = "";
+        evilRes.appendChild(el("b", null, "本物のサイトにつながった！ ")); evilRes.appendChild(document.createTextNode("ふつうのDNSは、正しい住所を教えてくれました。"));
+      });
+    } else {
+      steps([["ok", "ブラウザ:", "DNSサーバーさん、「donguri-bank.example」の住所は？"],
+             ["ng", "にせのDNS:", "198.51.100.66 です。(ククク…本当はフィッシーのサーバー)"],
+             ["ng", "証明書:", "donguri-bank.example の証明書ではありません！ 接続を止めて、警告を出します。"]], evilSteps, function(){
+        warn.hidden = false;
+        evilRes.hidden = false; evilRes.className = "res info"; evilRes.textContent = "";
+        evilRes.appendChild(el("b", null, "電話帳はだまされたけれど、証明書が見破った！ "));
+        evilRes.appendChild(document.createTextNode("名前は正しくても、つながった先の証明書がちがうので、ブラウザが警告を出しました。ここで「安全なページにもどる」を選べば、何もぬすまれません。"));
+      });
+    }
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"IPアドレスは、たとえると何？", opts:["インターネット上の住所","パスワード","メールの本文"], a:0,
+     why:"データは、IPアドレスという住所あてに届けられます。"},
+    {q:"DNSの役目は？", opts:["ウイルスを消す","ドメイン名をIPアドレスに変える","写真を小さくする"], a:1,
+     why:"名前から住所を調べる、インターネットの電話帳です。"},
+    {q:"あやしいWi-Fiで、いつもの銀行のサイトを開いたら「接続ではプライバシーが保護されません」と出た。どうする？", opts:["詳細設定から先に進む","先に進まず、そのWi-Fiから切りはなす","パスワードを2回入力する"], a:1,
+     why:"にせの電話帳で、にせサイトにつながっているかもしれません。警告が出たら進まないのが鉄則です。"}
+  ],
+  perfect: "住所と電話帳のしくみ、ばっちりです！",
+  again: "上の「にせの電話帳」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゼロトラスト</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第5章 ネットワーク</span>
+  <h1>ゼロトラスト</h1>
+  <p class="sub">「中にいるから安心」をやめて、毎回確かめる</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、ファイアウォールで外からの攻撃を止めれば、会社や学校の中のネットワークは安全なんでしょ？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>昔は、そう考えていたんだ。でも、もしフィッシーがもう中にいたら？ そこで生まれたのが「ゼロトラスト」という考え方だよ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…一度、門の中に入ってしまえば、あとはどこへでも行けるのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">「城と堀」から「毎回確かめる」へ</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">くらべること</th><th scope="col">これまで(境界型)</th><th scope="col">ゼロトラスト</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">考え方</th><td>城と堀。中に入った人は信用する</td><td>中でも外でも、だれも最初から信用しない</td></tr>
+        <tr><th scope="row">確かめるとき</th><td>入口で1回だけ</td><td>使うたびに毎回</td></tr>
+        <tr><th scope="row">遊園地にたとえると</th><td>入口でチケットを見せたら、全部乗り放題</td><td>乗り物ごとに、チケットと身長を確かめる</td></tr>
+        <tr><th scope="row">弱いところ</th><td>中に入られたら、どこへでも行かれてしまう</td><td>しくみづくりに手間がかかる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">ゼロトラスト</span><span class="term">「信用ゼロ」から始めて、毎回確かめる考え方</span><span class="def">会社の中にいるか外にいるかで判断せず、アクセスのたびに「本当に本人か」「安全な端末か」「その仕事に必要な権限か」「いつもとちがう動きはないか」を確かめる。</span></div>
+  <div class="ways">
+    <div class="way"><b>本人か？</b><span>多要素認証で、毎回確かめる</span></div>
+    <div class="way"><b>安全な端末か？</b><span>アップデート済みか、ウイルス対策が動いているか</span></div>
+    <div class="way"><b>必要な権限か？</b><span>仕事に必要なものだけ使える(最小権限)</span></div>
+  </div>
+  <p class="note">さらに、「いつもとちがう時間や場所から」「いつもより大量に」といった動きも見張ります。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:2つの守り方をくらべよう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐり商店の「お客さま名簿システム」</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">6件のアクセスがやってきました。守り方を選んで、審査してみよう。「あるべき判定」と同じなら ○ です。</p>
+    <div class="seg" role="group" aria-label="守り方" id="model">
+      <button type="button" aria-pressed="true" data-m="wall">これまで(境界型)</button>
+      <button type="button" aria-pressed="false" data-m="zt">ゼロトラスト</button>
+    </div>
+    <div class="btns"><button class="btn" type="button" id="judge">審査する</button></div>
+    <div class="zt-list" id="reqs"></div>
+    <p class="res" id="ztRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:門番として判定しよう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>ゼロトラストの門番になって</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">確認の結果を見て、アクセスを許可するか決めよう。</p>
+    <div class="se-scenes" id="gate"></div>
+    <p class="res" id="gateRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">人を疑うのではなく、毎回確かめる</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>「だれも信用しない」って、なんだかさびしいね。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>人を疑うわけじゃないんだ。仲間のアカウントやパソコンが、知らないうちに乗っ取られているかもしれない。だから、<strong>しくみが毎回確かめて、仲間を守る</strong>んだよ。駅の改札が、毎回きっぷを確かめるのと同じだね。</p></div>
+  <div class="todo">
+    <h3>わたしたちにできること</h3>
+    <ul>
+      <li><b>多要素認証を使う</b>:毎回の「本人確認」の土台になる</li>
+      <li><b>パソコンやスマホを健康に保つ</b>:アップデートとウイルス対策で、「安全な端末」と認めてもらえる</li>
+      <li><b>必要以上の権限をほしがらない</b>:使わない権限は、乗っ取られたときの被害を大きくする</li>
+      <li><b>確認が増えても、めんどうがらない</b>:追加の確認は、あなたのアカウントを守るためのもの</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">これまで</span><h3>城と堀</h3><p>中に入れば信用</p><p class="ex">入られたら、どこへでも</p></div>
+    <div class="card c2"><span class="en">ゼロトラスト</span><h3>毎回確かめる</h3><p>本人、端末、権限、いつもとちがう動き</p><p class="ex">中でも外でも同じ</p></div>
+    <div class="card c3"><span class="en">わたしたち</span><h3>確認に協力する</h3><p>多要素認証とアップデート</p><p class="ex">必要な権限だけ</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>中にいても毎回確かめれば、もしフィッシーが入りこんでも、すぐ止められるんだね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そのとおり。これで第5章はおしまい。次の第6章では、Webサイトそのものをねらう攻撃を見ていこう。まずは、パスワードを次々に試す「総当たり」からだ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>やっと中に入れたのに、ドアを開けるたびに「あなたはだれ？」って聞かれるんだ……。くたくただよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- perimeter vs zero trust on six requests, then judge three yourself ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* inside: from the shop's network?  should: what the right answer is;  zt: why zero trust decides as it does */
+  var REQS = [
+    {who: "店員のリスさん", where: "店の中のパソコン(アップデート済み)から、いつもの仕事", inside: true, should: true, zt: "本人も端末も問題なし。許可。"},
+    {who: "店長", where: "家から、店の貸し出しパソコン(アップデート済み)で", inside: false, should: true, zt: "外からでも、本人確認と端末の状態がOKなら許可。"},
+    {who: "店の中のパソコン", where: "マルウェアに感染していて、ウイルス対策が警告中", inside: true, should: false, zt: "端末の状態がNG。中にあっても拒否。"},
+    {who: "フィッシー", where: "盗んだパスワードで、海外から(多要素認証は通らない)", inside: false, should: false, zt: "本人確認がNG。拒否。"},
+    {who: "先月やめた元アルバイト", where: "店のWi-Fiに入りこんで、昔のアカウントで", inside: true, should: false, zt: "アカウントがもう使えない。拒否。"},
+    {who: "アルバイトのクルミさん", where: "店の中から、仕事に関係のない「お金の記録」をのぞこうとした", inside: true, should: false, zt: "その仕事に必要な権限がない。拒否。"}
+  ];
+  var model = "wall", reqs = document.getElementById("reqs"), res = document.getElementById("ztRes");
+  Array.prototype.forEach.call(document.getElementById("model").children, function(b){
+    b.addEventListener("click", function(){
+      model = b.getAttribute("data-m");
+      Array.prototype.forEach.call(b.parentNode.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      draw(false);
+    });
+  });
+  function draw(judged){
+    reqs.textContent = ""; res.hidden = true;
+    var right = 0;
+    REQS.forEach(function(r, i){
+      var allow = model === "wall" ? r.inside : r.should, ok = allow === r.should;
+      if (ok) right++;
+      var row = el("div", "zt-req" + (judged ? (ok ? " ok" : " ng") : ""));
+      var who = el("div", "zt-who"); who.appendChild(el("b", null, (i + 1) + ". " + r.who)); who.appendChild(el("span", null, r.where));
+      row.appendChild(who);
+      if (judged){
+        var v = el("div", "zt-verdict");
+        v.appendChild(el("span", "zt-dec " + (allow ? "in" : "out"), allow ? "許可" : "拒否"));
+        v.appendChild(el("span", "zt-mark", ok ? "○" : "×"));
+        row.appendChild(v);
+        row.appendChild(el("p", "zt-why", model === "wall" ? (r.inside ? "店の中からなので、信用して許可。" : "店の外からなので、拒否(VPNを用意していなければ)。") + (ok ? "" : " (本当は" + (r.should ? "許可" : "拒否") + "すべき)") : r.zt));
+      }
+      reqs.appendChild(row);
+    });
+    if (judged){
+      res.hidden = false; res.className = "res " + (right === REQS.length ? "ok" : "ng"); res.textContent = "";
+      res.appendChild(el("b", null, REQS.length + "件中 " + right + "件が、あるべき判定。 "));
+      res.appendChild(document.createTextNode(model === "wall"
+        ? "境界型は「中か外か」だけで決めるので、感染したパソコンや元アルバイト、権限のない人まで通し、外から働く店長は止めてしまいました。「ゼロトラスト」に切りかえて、もう一度審査してみよう。"
+        : "ゼロトラストは、中か外かではなく、本人・端末・権限を毎回確かめるので、すべて正しく判定できました。"));
+    }
+  }
+  document.getElementById("judge").addEventListener("click", function(){ draw(true); });
+  draw(false);
+
+  /* --- be the zero-trust gatekeeper --- */
+  var GATE = [
+    {who: "店員のリスさん", checks: [["本人確認(多要素認証)", true], ["端末の状態", true], ["必要な権限", true], ["時間と場所", true, "いつもどおり"]], a: true,
+     why: "すべての確認がOK。安心して許可できます。"},
+    {who: "店長", checks: [["本人確認(多要素認証)", true], ["端末の状態", false, "1年間アップデートされていない"], ["必要な権限", true], ["時間と場所", true, "いつもどおり"]], a: false,
+     why: "本人でも、端末が弱点だらけでは危険です。アップデートしてから、もう一度アクセスしてもらいます。"},
+    {who: "店員のドングリくん", checks: [["本人確認(多要素認証)", true], ["端末の状態", true], ["必要な権限", true], ["時間と場所", false, "深夜3時に海外から、名簿を全部ダウンロード"]], a: false,
+     why: "いつもとまったくちがう動きです。アカウントが乗っ取られているかもしれません。いったん止めて、本人に確かめます。"}
+  ];
+  var gate = document.getElementById("gate"), gateRes = document.getElementById("gateRes"), answered = 0, firstTry = 0;
+  GATE.forEach(function(g, i){
+    var card = el("div", "se-scene");
+    card.appendChild(el("span", "se-time", (i + 1) + ". " + g.who + " がお客さま名簿を開こうとしている"));
+    var ul = el("ul", "zt-checks");
+    g.checks.forEach(function(c){
+      var li = el("li", c[1] ? "ok" : "ng"); li.appendChild(el("b", null, c[0]));
+      li.appendChild(el("span", null, c[1] ? (c[2] || "OK") : c[2]));
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    var opts = el("div", "opts"), r = el("p", "res"); r.hidden = true;
+    var buttons = [], missed = false;
+    [["許可する", true], ["拒否する(確かめる)", false]].forEach(function(o){
+      var b = el("button", "opt", o[0]); b.type = "button";
+      b.addEventListener("click", function(){
+        r.hidden = false; r.textContent = "";
+        if (o[1] === g.a){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); r.className = "res ok";
+          r.appendChild(el("b", null, missed ? "そのとおり。 " : "正解！ ")); r.appendChild(document.createTextNode(g.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === GATE.length){
+            gateRes.hidden = false; gateRes.className = "res " + (firstTry === GATE.length ? "ok" : "info"); gateRes.textContent = "";
+            gateRes.appendChild(el("b", null, "1回目で正しく判定できたのは " + GATE.length + "件のうち " + firstTry + "件。 "));
+            gateRes.appendChild(document.createTextNode("本人であっても、端末や動きに問題があれば止める。それがゼロトラストの門番です。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); r.className = "res ng";
+          r.appendChild(el("b", null, "ちがうみたい。 ")); r.appendChild(document.createTextNode("確認の結果に、赤いものがないか見てみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(r);
+    gate.appendChild(card);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"ゼロトラストの考え方として正しいのは？", opts:["会社の中にいる人は、すべて信用する","中でも外でも、使うたびに確かめる","パスワードは1年に1回だけ確かめる"], a:1,
+     why:"中か外かで判断せず、アクセスのたびに本人・端末・権限などを確かめます。"},
+    {q:"会社の中のパソコンが、マルウェアに感染していた。境界型の守り方だと、どうなりやすい？", opts:["中にあるので、信用されて通ってしまう","自動で治る","インターネットにつながらなくなる"], a:0,
+     why:"境界型は「中は安全」と考えるので、中に入りこまれると止めにくいのが弱点です。"},
+    {q:"ゼロトラストのために、わたしたちができることは？", opts:["多要素認証を使い、パソコンをアップデートしておく","使わない権限もたくさんもらっておく","確認がめんどうなので、ことわる"], a:0,
+     why:"毎回の本人確認と、健康な端末が、ゼロトラストの土台になります。"}
+  ],
+  perfect: "ゼロトラストの考え方、ばっちりです！",
+  again: "上の「2つの守り方をくらべよう」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

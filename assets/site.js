@@ -45,23 +45,23 @@ var TOC = [
     { title: "電子署名と証明書", href: "ch2/signature.html", lab: true }
   ]},
   { ch: "第3章 だましの手口", pages: [
-    { title: "フィッシング", href: null, lab: true },
-    { title: "ビジネスメール詐欺(BEC)", href: null },
-    { title: "ソーシャルエンジニアリング", href: null },
-    { title: "ディープフェイクと音声なりすまし", href: null },
-    { title: "SMS・QRコード詐欺", href: null }
+    { title: "フィッシング", href: "ch3/phishing.html", lab: true },
+    { title: "ビジネスメール詐欺(BEC)", href: "ch3/bec.html", lab: true },
+    { title: "ソーシャルエンジニアリング", href: "ch3/social-engineering.html", lab: true },
+    { title: "ディープフェイクと音声なりすまし", href: "ch3/deepfake.html", lab: true },
+    { title: "SMS・QRコード詐欺", href: "ch3/sms-qr.html", lab: true }
   ]},
   { ch: "第4章 マルウェア", pages: [
-    { title: "ウイルス・ワーム・トロイの木馬", href: null },
-    { title: "ランサムウェア", href: null },
-    { title: "添付ファイルとマクロの危険", href: null },
-    { title: "アップデートはなぜ大事？", href: null }
+    { title: "ウイルス・ワーム・トロイの木馬", href: "ch4/malware-types.html", lab: true },
+    { title: "ランサムウェア", href: "ch4/ransomware.html", lab: true },
+    { title: "添付ファイルとマクロの危険", href: "ch4/attachments.html", lab: true },
+    { title: "アップデートはなぜ大事？", href: "ch4/updates.html", lab: true }
   ]},
   { ch: "第5章 ネットワーク", pages: [
-    { title: "IPアドレスとDNS", href: null },
-    { title: "ファイアウォール", href: null },
-    { title: "VPNと公衆Wi-Fi", href: null },
-    { title: "ゼロトラスト", href: null }
+    { title: "IPアドレスとDNS", href: "ch5/ip-dns.html", lab: true },
+    { title: "ファイアウォール", href: "ch5/firewall.html", lab: true },
+    { title: "VPNと公衆Wi-Fi", href: "ch5/vpn-wifi.html", lab: true },
+    { title: "ゼロトラスト", href: "ch5/zero-trust.html", lab: true }
   ]},
   { ch: "第6章 Webへの攻撃", pages: [
     { title: "総当たりとパスワードリスト攻撃", href: null, lab: true },

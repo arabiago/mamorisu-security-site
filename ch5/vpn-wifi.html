@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPNと公衆Wi-Fi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第5章 ネットワーク</span>
+  <h1>VPNと公衆Wi-Fi</h1>
+  <p class="sub">外でインターネットを使うときの、見えない落とし穴</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、どんぐりカフェで宿題をしようと思ったら、「Donguri_Cafe」と「Donguri_Cafe_Free」っていうWi-Fiが両方あったよ。パスワードがいらない「Free」のほうが楽そう！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ちょっと待って。お店の名前に似せたWi-Fiは、だれでも作れてしまうんだ。どっちが本物か、確かめてからにしよう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…「Free」の文字に、みんな釣られるのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">公衆Wi-Fiの3つの落とし穴</h2></div>
+  <div class="ways">
+    <div class="way"><b>にせのWi-Fi</b><span>お店の名前に似せたWi-Fiを、フィッシーが用意している。つなぐと、通信がフィッシーの機械を通る</span></div>
+    <div class="way"><b>まわりからののぞき見</b><span>パスワードがない、またはみんなに公開されているWi-Fiでは、同じ場所にいる人に通信を見られることがある</span></div>
+    <div class="way"><b>にせの電話帳</b><span>前のページで見たように、にせのDNSで、にせサイトに連れていかれることがある</span></div>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>最近は、ほとんどのWebサイトが鍵マーク(HTTPS)で中身を暗号化しているから、昔ほど危なくはない。それでも、にせのWi-Fiや、鍵マークのないサイトには気をつけよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:どのWi-Fiにつなぐ？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>どんぐりカフェで見つかったWi-Fi</h3><span>このページの中だけのまねです</span></div>
+    <div class="vw-sign"><b>☕ どんぐりカフェ Wi-Fi のご案内</b><span>ネットワーク名:Donguri_Cafe　/　パスワードは、レジでおたずねください</span></div>
+    <p class="lab-intro">お店のお知らせと見くらべて、つないでよいWi-Fiを選ぼう(いくつ選んでもOK)。</p>
+    <div class="vw-list" id="nets"></div>
+    <p class="res" id="netRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">VPNは「暗号のトンネル」</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>どうしても外のWi-Fiを使うときに役立つのが<strong>VPN</strong>だよ。自分のパソコンから、信頼できるVPNサーバーまで、暗号のトンネルを作って、その中を通信が通るんだ。</p></div>
+  <div class="key k1"><span class="tag">VPN</span><span class="term">Virtual Private Network(仮想の専用線)の略</span><span class="def">インターネットの上に、暗号化されたトンネルを作るしくみ。Wi-Fiの持ち主やまわりの人には、「VPNサーバーと暗号でやりとりしている」ことしか見えない。会社では、家や出張先から社内のシステムに安全につなぐために使う。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>Wi-Fiの持ち主には、何が見える？</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">まもリス君が、カフェのWi-Fiでログインしています。設定を変えて、Wi-Fiを通る通信をのぞき見ている人(フィッシー)に、何が見えるかくらべよう。</p>
+    <div class="vw-ctl">
+      <div class="seg" role="group" aria-label="開いているサイト" id="siteSeg">
+        <button type="button" aria-pressed="true" data-v="https">鍵マークあり(HTTPS)のサイト</button>
+        <button type="button" aria-pressed="false" data-v="http">鍵マークなし(HTTP)のサイト</button>
+      </div>
+      <label class="agree"><input type="checkbox" id="vpn"><span>VPNをオンにする</span></label>
+    </div>
+    <div class="vw-peek" id="peek" aria-live="polite"></div>
+  </div>
+  <div class="todo">
+    <h3>VPNを使うときの注意</h3>
+    <ul>
+      <li><b>VPNの会社には、通信が見える</b>:トンネルの出口はVPNサーバー。信頼できる会社や、学校・会社が用意したVPNを使う</li>
+      <li><b>あやしい無料VPNアプリに注意</b>:通信をのぞいたり、広告を出したりするものもある</li>
+      <li><b>VPNは万能ではない</b>:にせサイトやマルウェアからは守れない。これまでの守りと組み合わせる</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">外でインターネットを使うコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>Wi-Fiの名前は、お店の案内で確かめる</b>:似た名前や、パスワードのない「Free」に飛びつかない</li>
+      <li><b>大事な手続きは、スマホの通信(4G/5G)で</b>:銀行や買い物は、公衆Wi-Fiを切ってからが安心</li>
+      <li><b>鍵マークを確かめる</b>:鍵マークのないサイトでは、パスワードを入れない</li>
+      <li><b>Wi-Fiの自動接続を切る</b>:一度つないだ名前に、勝手につながらないようにする(にせのWi-Fiが同じ名前を名乗ることもある)</li>
+      <li><b>会社のパソコンは、会社のルールで</b>:社外では、会社が用意したVPNを使う</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">公衆Wi-Fi</span><h3>名前を確かめる</h3><p>似た名前のにせWi-Fiに注意</p><p class="ex">大事な手続きはスマホの通信で</p></div>
+    <div class="card c2"><span class="en">VPN</span><h3>暗号のトンネル</h3><p>まわりには「暗号の通信」しか見えない</p><p class="ex">信頼できるVPNを使う</p></div>
+    <div class="card c3"><span class="en">組み合わせ</span><h3>鍵マークも忘れずに</h3><p>VPNだけでは、にせサイトは防げない</p><p class="ex">これまでの守りと合わせる</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>レジでパスワードを聞いて、本物の「Donguri_Cafe」につないだよ。お店の人に聞いたら「Free」なんて作ってないって！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>お見事。この章の最後は、「中にいるから安心」をやめる新しい考え方、「ゼロトラスト」だよ。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>のぞいても「暗号の通信」しか見えないなんて……。トンネルの中は真っ暗だよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- pick a Wi-Fi, then see what an eavesdropper sees with/without VPN ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- which Wi-Fi? --- */
+  var NETS = [
+    {name: "Donguri_Cafe", lock: true, ok: true, why: "お店の案内と同じ名前で、パスワードはレジで聞くもの。本物のWi-Fiです。"},
+    {name: "Donguri_Cafe_Free", lock: false, ok: false, why: "お店の案内にない名前で、パスワードもいらない。お店に似せた、にせのWi-Fiかもしれません。"},
+    {name: "FREE_WiFi_Fast", lock: false, ok: false, why: "だれが用意したのかわからない、パスワードのないWi-Fiです。"},
+    {name: "mamorisu-phone", lock: true, ok: true, why: "自分のスマホのテザリング(スマホの通信をパソコンに分ける機能)。自分で用意したものなので安心です。"}
+  ];
+  var nets = document.getElementById("nets"), netRes = document.getElementById("netRes"), seen = {};
+  NETS.forEach(function(n, i){
+    var b = el("button", "vw-net"); b.type = "button";
+    b.appendChild(el("span", "vw-bars", "📶"));
+    b.appendChild(el("b", null, n.name));
+    b.appendChild(el("span", "vw-lock", n.lock ? "🔒 パスワードあり" : "パスワードなし"));
+    b.addEventListener("click", function(){
+      b.classList.add(n.ok ? "ok" : "ng"); seen[i] = true;
+      netRes.hidden = false; netRes.className = "res " + (n.ok ? "ok" : "ng"); netRes.textContent = "";
+      netRes.appendChild(el("b", null, n.ok ? "つないでOK！ " : "やめておこう！ "));
+      netRes.appendChild(document.createTextNode(n.why));
+      if (Object.keys(seen).length === NETS.length){
+        netRes.appendChild(document.createTextNode(" ― これで4つ全部を確かめました。本物は、お店の案内どおりの「Donguri_Cafe」と、自分のスマホでした。"));
+      }
+    });
+    nets.appendChild(b);
+  });
+
+  /* --- what the eavesdropper sees --- */
+  var site = "https", vpn = document.getElementById("vpn"), peek = document.getElementById("peek");
+  function line(label, value, cls){ var d = el("div", "vw-row " + (cls || "")); d.appendChild(el("span", "vw-k", label)); d.appendChild(el("span", "vw-v", value)); return d; }
+  function render(){
+    peek.textContent = "";
+    peek.appendChild(el("b", "vw-title", "👀 フィッシーの画面(Wi-Fiを通る通信)"));
+    if (vpn.checked){
+      peek.appendChild(line("行き先", "VPNサーバー(203.0.113.200)", "safe"));
+      peek.appendChild(line("中身", "▓▓▓▓▓▓▓▓▓▓▓▓(暗号のトンネルの中)", "safe"));
+      peek.appendChild(el("p", "vw-msg ok", "VPNのトンネルの中なので、どのサイトを見ているかも、中身も見えません。"));
+    } else if (site === "https"){
+      peek.appendChild(line("行き先", "donguri-bank.example", "warn"));
+      peek.appendChild(line("中身", "▓▓▓▓▓▓▓▓▓▓▓▓(HTTPSで暗号化)", "safe"));
+      peek.appendChild(el("p", "vw-msg info", "鍵マークのおかげで中身は見えません。でも、どのサイトにつないでいるかは見えてしまいます。"));
+    } else {
+      peek.appendChild(line("行き先", "old-donguri-club.example", "warn"));
+      peek.appendChild(line("中身", "ID: mamorisu　パスワード: kuri1234", "bad"));
+      peek.appendChild(el("p", "vw-msg ng", "鍵マークのないサイトでは、入力したパスワードがそのまま見えてしまいます！"));
+    }
+  }
+  Array.prototype.forEach.call(document.getElementById("siteSeg").children, function(b, i, all){
+    b.addEventListener("click", function(){
+      site = b.getAttribute("data-v");
+      Array.prototype.forEach.call(b.parentNode.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
+  });
+  vpn.addEventListener("change", render);
+  render();
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"カフェに「Cafe」と「Cafe_Free(パスワードなし)」のWi-Fiがあった。どうする？", opts:["パスワードがいらない「Free」につなぐ","お店の案内やお店の人に、本物の名前を確かめる","両方につなぐ"], a:1,
+     why:"お店の名前に似せた、にせのWi-Fiかもしれません。本物かどうか確かめてからつなぎます。"},
+    {q:"VPNをオンにすると、まわりの人からはどう見える？", opts:["VPNサーバーと暗号でやりとりしていることだけが見える","パスワードがよく見える","何も変わらない"], a:0,
+     why:"暗号のトンネルの中を通るので、行き先のサイトも中身も見えにくくなります。"},
+    {q:"公衆Wi-Fiで、ネットバンキングをしたい。いちばん安心なのは？", opts:["パスワードのない公衆Wi-Fiで","鍵マークのないサイトで","Wi-Fiを切って、スマホの通信(4G/5G)を使う"], a:2,
+     why:"大事な手続きは、公衆Wi-Fiを使わず、スマホの通信で行うと安心です。"}
+  ],
+  perfect: "外でのインターネット、もう安心だね！",
+  again: "上の「Wi-Fiの持ち主には、何が見える？」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

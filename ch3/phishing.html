@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>フィッシング</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第3章 だましの手口</span>
+  <h1>フィッシング</h1>
+  <p class="sub">本物そっくりのエサに、食いつかないために</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、たいへん！ 「どんぐり銀行」からメールが来たんだ。「お客様の口座を一時停止しました。24時間以内に、こちらから確認してください」だって。早く押さなきゃ！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>ちょっと待った。そのリンク、押す前に深呼吸しよう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…あとちょっとで釣れたのに！</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">フィッシングってなに？</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>にせのメールやSMSで、本物そっくりの<strong>にせサイト</strong>に連れていき、IDやパスワード、カード番号を入力させてぬすむ。これが<strong>フィッシング</strong>だよ。</p></div>
+  <div class="flow three">
+    <div class="gate g1"><span class="step">エサ</span><b>にせのメール・SMS</b><span class="ask">本物そっくりの見た目</span></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="gate g2"><span class="step">釣り針</span><b>本文の中のリンク</b><span class="ask">押すと、にせサイトへ</span></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="gate g3"><span class="step">いけす</span><b>にせサイト</b><span class="ask">入力した情報がフィッシーに届く</span></div>
+  </div>
+  <div class="key k1"><span class="tag">フィッシング(phishing)</span><span class="term">メールをエサに、人を「釣る」手口</span><span class="def">英語の「釣り(fishing)」から生まれた言葉。メールやSMSで、にせサイトに連れていき、大事な情報を入力させてぬすむ。</span></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ぼくの名前も、ここから来てるのさ！</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">フィッシーの5つのエサ</h2></div>
+  <p>フィッシングのメールには、人を<strong>あわてさせて、考える時間をうばう</strong>しかけが入っています。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">エサ</th><th scope="col">文面の例</th><th scope="col">ねらい</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">あせらせる</th><td>「24時間以内に」「本日中に」</td><td>考える前に押させる</td></tr>
+        <tr><th scope="row">こわがらせる</th><td>「口座を停止しました」「不正利用を検知」</td><td>不安で冷静さをうばう</td></tr>
+        <tr><th scope="row">得をさせる</th><td>「当選しました」「返金があります」</td><td>うれしさで油断させる</td></tr>
+        <tr><th scope="row">えらい人のふり</th><td>銀行、役所、宅配便、学校、会社の上司</td><td>「本物なら従わなきゃ」と思わせる</td></tr>
+        <tr><th scope="row">いつもどおりのふり</th><td>「お荷物をお届けにあがりましたが不在でした」</td><td>ふだんのことだと思わせる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>「急いで」「こわい」「うれしい」と心が動いたときこそ、フィッシーのエサかもしれないと思い出そう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:あやしいところを探せ</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君に届いた5通のメール</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">あやしいと思うところを<b>タップ</b>して探そう。リンクはタップ(パソコンならマウスを乗せる)すると、<b>本当の行き先</b>が出ます。最後に「本物」か「にせもの」かを判定してね。</p>
+    <div class="ph-tabs" id="tabs" role="tablist" aria-label="メールを選ぶ"></div>
+    <div id="mailBox"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">見破るより大事なこと</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>あやしいところを全部覚えれば、もう大丈夫だね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それがね、最近のフィッシングは、日本語も自然で、見た目も本物とそっくり。<strong>見た目だけで見分けるのは、プロでもむずかしい</strong>んだ。だから、見破ることより大事な「3つの約束」がある。</p></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">約束 1</span><h3>リンクから開かない</h3><p>ブックマークや公式アプリから、自分で開いて確かめる</p></div>
+    <div class="card c2"><span class="en">約束 2</span><h3>パスワードだけに頼らない</h3><p>多要素認証やパスキーなら、パスワードを盗まれても入られにくい</p><p class="ex">第1章で学んだね</p></div>
+    <div class="card c3"><span class="en">約束 3</span><h3>ひとりで判断しない</h3><p>家族、学校の先生、会社の担当者に相談する</p></div>
+  </div>
+  <div class="todo">
+    <h3>もし、入力してしまったら</h3>
+    <ul>
+      <li>すぐに、そのサービスの<b>パスワードを変える</b>(同じパスワードを使い回しているサービスも全部)</li>
+      <li>カード番号を入力したら、すぐに<b>カード会社に電話</b>する</li>
+      <li>学校や会社のアカウントなら、すぐに先生や担当者に<b>報告</b>する(「やらかした」ときほど早く。第8章でくわしく)</li>
+      <li>フィッシングのメールは、<b>フィッシング対策協議会</b>に届け出ることもできる。困ったときは<b>消費者ホットライン「188」</b>に相談できる</li>
+    </ul>
+  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>だまされたのは、はずかしいことじゃない。悪いのはフィッシーだ。早く知らせてくれるほど、被害は小さくできるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>エサ → 釣り針 → いけす</h3><p>にせのメールで、にせサイトに連れていく</p><p class="ex">ぬすむのはIDやパスワード、カード番号</p></div>
+    <div class="card c2"><span class="en">見分け方</span><h3>心が動いたら要注意</h3><p>「急いで」「こわい」「うれしい」</p><p class="ex">リンクの本当の行き先を確かめる</p></div>
+    <div class="card c3"><span class="en">いちばん大事</span><h3>自分で開いて確かめる</h3><p>公式アプリやブックマークから</p><p class="ex">困ったら、すぐ相談</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>もうリンクは押さない！ どんぐり銀行のアプリを開いて確かめたら、何のお知らせもなかったよ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それが正解。次は、会社をねらう、もっと手のこんだだましの手口「ビジネスメール詐欺」を見てみよう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>エサを本物そっくりにしたのに、アプリで確かめられちゃ、釣りにならないよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- spot-the-phish: tap the suspicious parts, then judge real or fake ---------- */
+(function(){
+  /* body parts: plain text, {c:"clue text", why:"…"} for a suspicious part, {link:"shown text", real:"true destination", why} for a link */
+  var MAILS = [
+    {tab:"どんぐり銀行", fake:true,
+     from:{name:"どんぐり銀行", addr:"info@donguri-bank-support.example", why:"差出人のドメインが donguri-bank.example ではありません。「-support」が付いた、まったく別のドメインです。"},
+     subject:"【重要】お客様の口座を一時停止しました", date:"12/03 07:12",
+     body:["お客様各位", "\n\nお客様の口座で、ふだんとちがう取引を確認したため、", {c:"口座を一時停止しました", why:"こわがらせるエサ。不安にさせて、冷静さをうばおうとしています。"}, "。\n", {c:"24時間以内", why:"あせらせるエサ。考える時間をうばおうとしています。"}, "に、下記よりご本人確認をお願いします。\n\n", {link:"https://www.donguri-bank.example/login", real:"https://donguri-bank.example.login-check.example/", why:"表示されている文字と、本当の行き先がちがいます。持ち主は、いちばん右の login-check.example です。"}],
+     verdict:"にせもの。口座を止めると「こわがらせて」、24時間と「あせらせて」、リンクの本当の行き先は別のドメイン。典型的なフィッシングです。"},
+    {tab:"リスリス運輸", fake:true,
+     from:{name:"リスリス運輸", addr:"no-reply@risuris-delivery.example", why:"宅配会社の本物のドメイン(risuris-unyu.example)ではありません。"},
+     subject:"お荷物のお届けについて", date:"12/03 12:40",
+     body:["お荷物をお届けにあがりましたが、ご不在のため持ち帰りました。\n", {c:"どの荷物かが書かれていない", why:"本物の不在連絡なら、送り主や伝票番号が書かれていることが多いです。だれにでも当てはまるように、わざとぼかしています。"}, "\n\n再配達のお手続きは、こちらから。\n", {link:"再配達の手続きはこちら", real:"https://risuris-redelivery.example/form", why:"宅配会社のドメインではない、にせサイトに連れていこうとしています。"}],
+     verdict:"にせもの。「いつもどおりのふり」をしたエサです。頼んだ覚えがあっても、メールのリンクではなく、宅配会社の公式アプリや伝票の番号で確かめよう。"},
+    {tab:"懸賞事務局", fake:true,
+     from:{name:"どんぐり懸賞事務局", addr:"prize@lucky-acorn.example", why:"聞いたことのない差出人です。応募した覚えはありますか？"},
+     subject:"おめでとうございます！ 100万どんぐりに当選しました", date:"12/03 18:05",
+     body:[{c:"厳正な抽選の結果", why:"応募していないのに当選することはありません。得をさせるエサです。"}, "、あなたが当選しました！\n賞金の受け取りには、", {c:"手数料3,000どんぐりを先にお振りこみ", why:"賞金をもらうのに、先にお金を払わせるのは、だましの定番です。"}, "ください。\n\n", {link:"受け取り手続きへ進む", real:"https://lucky-acorn.example/pay", why:"支払いの情報を入力させる、にせサイトです。"}],
+     verdict:"にせもの。「得をさせる」エサです。応募していない懸賞に当たることはありませんし、受け取りのためにお金を払わせるのはだましの定番です。"},
+    {tab:"担任の先生", fake:true,
+     from:{name:"クリタ先生", addr:"kurita.sensei.school@freemail.example", why:"学校のメールアドレスではなく、だれでも作れるフリーメールです。"},
+     subject:"至急 確認してください", date:"12/03 21:30",
+     body:["まもリス君へ\n明日の授業で使う資料です。", {c:"至急", why:"あせらせるエサ。夜おそくに「至急」と言われると、確かめずに開いてしまいがちです。"}, "、添付ファイルを開いて確認してください。\n\n", {c:"📎 資料.zip(添付ファイル)", why:"ふだんとちがう送り方の添付ファイル。開くと、ウイルスに感染することがあります。"}],
+     verdict:"にせもの。「えらい人のふり」をしたエサです。会社なら、上司や取引先のふりをしてくることもあります。気になったら、メールに返信せず、ふだん使っている連絡方法で本人に確かめよう。"},
+    {tab:"どんぐり銀行(2)", fake:false,
+     from:{name:"どんぐり銀行", addr:"info@donguri-bank.example"},
+     subject:"ログインのお知らせ", date:"12/03 20:16",
+     body:["まもリス様\n\n12月3日 20:15 に、スマートフォンアプリからログインがありました。\n心当たりがない場合は、このメールのリンクではなく、公式アプリまたはいつもお使いのブックマークから、ログインの記録をご確認ください。\n\n※このメールには、リンクを記載していません。"],
+     verdict:"本物。リンクがなく、「自分で公式アプリを開いて確かめて」と案内しています。ただし、差出人のアドレスは、にせものでも本物そっくりに見せかけられることがあります。アドレスだけで安心せず、自分で開いて確かめるのがいちばん確実です。"}
+  ];
+  var tabs = document.getElementById("tabs"), box = document.getElementById("mailBox"), labRes = document.getElementById("labRes");
+  var state = MAILS.map(function(){ return {found: {}, judged: null}; });
+  var current = 0;
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clueCount(m){ return (m.from.why ? 1 : 0) + m.body.filter(function(p){ return typeof p === "object"; }).length; }
+
+  function renderTabs(){
+    tabs.textContent = "";
+    MAILS.forEach(function(m, i){
+      var b = el("button", "ph-tab" + (i === current ? " on" : ""), (i + 1) + ". " + m.tab);
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === current ? "true" : "false");
+      var s = state[i];
+      if (s.judged != null) b.appendChild(el("span", "ph-tabmark " + (s.judged === m.fake ? "ok" : "ng"), s.judged === m.fake ? " ○" : " ×"));
+      b.addEventListener("click", function(){ current = i; render(); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function render(){
+    renderTabs();
+    var m = MAILS[current], s = state[current], judged = s.judged != null;
+    box.textContent = "";
+    var mail = el("article", "ph-mail");
+    var head = el("div", "ph-head");
+    head.appendChild(el("b", "ph-subject", m.subject));
+    var from = el("div", "ph-from");
+    from.appendChild(el("span", "ph-name", m.from.name));
+    var addr = clue(el("span", "ph-addr", "<" + m.from.addr + ">"), "from", m.from.why);
+    from.appendChild(addr);
+    head.appendChild(from);
+    head.appendChild(el("span", "ph-date", m.date));
+    mail.appendChild(head);
+    var body = el("div", "ph-body");
+    m.body.forEach(function(p, k){
+      if (typeof p === "string"){ body.appendChild(document.createTextNode(p)); return; }
+      if (p.link){
+        var wrap = el("span", "ph-linkwrap");
+        var a = clue(el("button", "ph-link", p.link), "b" + k, p.why);
+        a.type = "button";
+        var real = el("span", "ph-real"); real.appendChild(el("b", null, "本当の行き先:")); real.appendChild(document.createTextNode(p.real));
+        wrap.appendChild(a); wrap.appendChild(real);
+        if (s.found["b" + k] || judged) wrap.classList.add("show");
+        a.addEventListener("click", function(){ wrap.classList.add("show"); });
+        body.appendChild(wrap);
+        return;
+      }
+      var c = clue(el("button", "ph-clue", p.c), "b" + k, p.why); c.type = "button";
+      body.appendChild(c);
+    });
+    mail.appendChild(body);
+    box.appendChild(mail);
+
+    /* found clues, with reasons */
+    var total = clueCount(m), n = Object.keys(s.found).length;
+    var stat = el("p", "note", m.fake || n ? "あやしいところ:" + n + " 個 見つけた" + (judged && m.fake ? "(全部で " + total + " 個)" : "") : "あやしいところを探してみよう。");
+    box.appendChild(stat);
+    var list = el("ul", "ph-found");
+    var reasons = [];
+    if (m.from.why && (s.found.from || judged)) reasons.push(["差出人", m.from.why, !!s.found.from]);
+    m.body.forEach(function(p, k){ if (typeof p === "object" && (s.found["b" + k] || judged)) reasons.push([p.link ? "リンク" : p.c, p.why, !!s.found["b" + k]]); });
+    reasons.forEach(function(r){
+      var li = el("li", r[2] ? "" : "missed");
+      li.appendChild(el("b", null, r[0] + ":")); li.appendChild(document.createTextNode(r[1] + (r[2] ? "" : "(見のがし)")));
+      list.appendChild(li);
+    });
+    if (reasons.length) box.appendChild(list);
+
+    /* judgement */
+    var row = el("div", "btns");
+    var bReal = el("button", "btn ghost", "本物だと思う"), bFake = el("button", "btn deny", "にせものだと思う");
+    bReal.type = bFake.type = "button";
+    bReal.disabled = bFake.disabled = judged;
+    bReal.addEventListener("click", function(){ judge(false); });
+    bFake.addEventListener("click", function(){ judge(true); });
+    row.appendChild(bReal); row.appendChild(bFake);
+    box.appendChild(row);
+    if (judged){
+      var ok = s.judged === m.fake, v = el("p", "res " + (ok ? "ok" : "ng"));
+      v.appendChild(el("b", null, (ok ? "正解！ " : "おしい！ ")));
+      v.appendChild(document.createTextNode(m.verdict));
+      box.appendChild(v);
+      if (current < MAILS.length - 1){
+        var nx = el("button", "btn", "次のメールへ"); nx.type = "button";
+        nx.addEventListener("click", function(){ current++; render(); });
+        var r2 = el("div", "btns"); r2.appendChild(nx); box.appendChild(r2);
+      }
+    }
+  }
+  /* make an element a tappable clue (or a harmless spot on the genuine mail) */
+  function clue(node, key, why){
+    var s = state[current];
+    if (!why) return node;
+    node.classList.add("ph-spot");
+    if (s.found[key] || s.judged != null) node.classList.add("found");
+    if (node.tagName !== "BUTTON"){ node.setAttribute("role", "button"); node.tabIndex = 0; node.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); node.click(); } }); }
+    node.addEventListener("click", function(){ if (!s.found[key]){ s.found[key] = true; render(); } });
+    return node;
+  }
+  function judge(saysFake){
+    state[current].judged = saysFake;
+    render();
+    var done = state.filter(function(s){ return s.judged != null; }).length;
+    if (done === MAILS.length){
+      var right = state.filter(function(s, i){ return s.judged === MAILS[i].fake; }).length;
+      labRes.hidden = false; labRes.className = "res " + (right === MAILS.length ? "ok" : "info"); labRes.textContent = "";
+      labRes.appendChild(el("b", null, MAILS.length + "通中 " + right + "通 正解。 "));
+      labRes.appendChild(document.createTextNode("5通目のように、本物のメールもあります。だから大事なのは、全部をうたがうことより「メールのリンクを使わず、自分で開いて確かめる」ことです。"));
+    }
+  }
+  render();
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"フィッシングでぬすまれやすいものは？", opts:["IDやパスワード、カード番号","スマホの電池","天気予報"], a:0,
+     why:"にせサイトに入力させて、ログインやお金に使える情報をぬすみます。"},
+    {q:"「24時間以内に確認しないと口座を止めます」というメール。まずどうする？", opts:["すぐリンクを押して確認する","メールのリンクは使わず、公式アプリやブックマークから確かめる","メールに返信して、本物か聞く"], a:1,
+     why:"返信先もフィッシーかもしれません。自分で用意した入口から確かめるのが確実です。"},
+    {q:"にせサイトにパスワードを入力してしまった。正しい行動は？", opts:["はずかしいので、だまっておく","すぐにパスワードを変えて、必要なら家族や担当者に相談する","様子を見るため、1週間待つ"], a:1,
+     why:"早く動くほど被害を小さくできます。だまされたことを責める必要はありません。"}
+  ],
+  perfect: "フィッシーのエサには、もう食いつかないね！",
+  again: "上の「あやしいところを探せ」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

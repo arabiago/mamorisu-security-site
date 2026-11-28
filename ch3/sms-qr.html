@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMS・QRコード詐欺</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第3章 だましの手口</span>
+  <h1>SMS・QRコード詐欺</h1>
+  <p class="sub">スマホの小さな画面と、四角い模様にひそむワナ</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、スマホに「お荷物をお届けにあがりましたが不在でした」ってSMSが来たよ。それに駐車場のポスターに、「料金はこちらのQRコードから」って書いてあったんだ。どっちも便利だね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>便利だからこそ、フィッシーもねらっているんだ。小さな画面や四角い模様は、行き先を確かめにくいからね。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…みんなポケットにスマホを入れて歩いてる。ぼくにとっては、つり堀みたいなものさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">SMS詐欺とQRコード詐欺</h2></div>
+  <div class="key k1"><span class="tag">SMS詐欺(スミッシング)</span><span class="term">電話番号あてのメッセージ(SMS)を使ったフィッシング</span><span class="def">電話番号さえわかれば届き、文が短いので確かめにくい。本物のお知らせと同じ画面に並んで表示されることもある。にせサイトに連れていくほか、「このアプリを入れて」とにせアプリを入れさせることもある。</span></div>
+  <div class="key k2"><span class="tag">QRコード詐欺(クイッシング)</span><span class="term">QRコードを使ったフィッシング</span><span class="def">QRコードは、読み取るまで行き先がわからない。本物の上ににせのQRシールを貼ったり、メールにQRを入れて、パソコンの守りをすりぬけたりする。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">よくある手口</th><th scope="col">文面や場所の例</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">宅配便のふり</th><td>「お荷物をお届けにあがりましたが不在でした」</td></tr>
+        <tr><th scope="row">携帯会社や銀行のふり</th><td>「ご利用料金が未払いです」「セキュリティのため、アプリを入れてください」</td></tr>
+        <tr><th scope="row">確認コードをぬすむ</th><td>SMSで届いた番号を「読み上げて」と電話で言わせる</td></tr>
+        <tr><th scope="row">QRシールの貼りかえ</th><td>駐車場の料金案内、お店のポスター、自転車の貸し出し機</td></tr>
+        <tr><th scope="row">メールの中のQR</th><td>「ご本人確認のため、スマホでQRを読み取ってください」</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:スマホで確かめよう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まもリス君のスマホ</h3><span>このページのQRは絵なので、読み取れません</span></div>
+    <p class="lab-intro">SMSやQRコードを見て、どうするかを選ぼう。QRコードは「読み取る」を押すと、スマホのカメラのように<b>行き先</b>が表示されます。</p>
+    <div class="se-scenes" id="scenes"></div>
+    <p class="res" id="labRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">スマホを守るコツ</h2></div>
+  <div class="todo">
+    <h3>覚えておきたいこと</h3>
+    <ul>
+      <li><b>SMSのリンクは開かない</b>:宅配便や携帯会社、銀行のお知らせは、公式アプリや、いつものブックマークから確かめる</li>
+      <li><b>確認コードは、だれにも教えない</b>:SMSで届く番号(ワンタイムパスワード)は、本人がその場で入力するためのもの。銀行や会社の人が聞いてくることはない</li>
+      <li><b>QRは、行き先を見てから開く</b>:読み取ったあとに表示されるURLを確かめる。料金の支払いは、現地の機械や公式アプリで</li>
+      <li><b>シールが貼られていないか見る</b>:QRコードの上に、別のシールが重ねて貼られていたら要注意</li>
+      <li><b>アプリは公式ストアから</b>:SMSのリンクからアプリを入れない</li>
+      <li><b>迷惑SMSの対策を使う</b>:携帯会社の迷惑SMSフィルターを使い、困ったら<b>消費者ホットライン「188」</b>に相談する</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">SMS</span><h3>リンクは開かない</h3><p>公式アプリやブックマークから確かめる</p><p class="ex">確認コードはだれにも教えない</p></div>
+    <div class="card c2"><span class="en">QRコード</span><h3>行き先を見てから</h3><p>表示されたURLを確かめる</p><p class="ex">上から貼られたシールに注意</p></div>
+    <div class="card c3"><span class="en">アプリ</span><h3>公式ストアから</h3><p>SMSのリンクから入れない</p><p class="ex">困ったら188</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>駐車場のQRをよく見たら、シールが上から貼ってあった！ 料金は、ちゃんと機械ではらったよ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>よく気づいたね。これで、だましの手口はひととおり見てきた。次の第4章では、コンピュータに入りこむ悪いプログラム「マルウェア」を見ていこう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>シールをはがされちゃった……。こうなったら、次は、パソコンの中にこっそり入りこんでやる！</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- check it on the phone: SMS scenes and QR scenes (QR codes are drawings, not scannable) ---------- */
+(function(){
+  var SCENES = [
+    {kind: "sms", place: "知らない番号から", from: "+81 80-0000-5678",
+     text: "【リスリス運輸】お荷物をお届けにあがりましたが、ご不在のため持ち帰りました。再配達はこちら:", link: "https://risuris-unyu.example.redelivery-check.example/a1",
+     q: "このSMS、どうする？", opts: ["リンクを開いて、再配達を申しこむ", "リンクは開かず、宅配会社の公式アプリで確かめる"], a: 1,
+     why: "リンクの持ち主は、いちばん右の redelivery-check.example。宅配会社ではありません。荷物のことは、公式アプリや伝票の番号で確かめよう。",
+     wrong: {0: "にせサイトで、名前や住所、カード番号を入力させられたり、にせアプリを入れさせられたりします。"}},
+    {kind: "sms", place: "SMS と電話", from: "どんぐり銀行",
+     text: "【どんぐり銀行】確認コード:482913\nこのコードは、ほかの人に絶対に教えないでください。",
+     after: "その直後、「どんぐり銀行です。本人確認のため、いま届いたコードを読み上げてください」と電話がかかってきた。",
+     q: "どうする？", opts: ["銀行の人なので、コードを読み上げる", "コードは教えずに電話を切り、銀行の公式アプリで確かめる"], a: 1,
+     why: "確認コードは、本人がその場で入力するためのもの。銀行の人が聞いてくることはありません。教えると、フィッシーがあなたとしてログインしてしまいます。",
+     wrong: {0: "SMSにも「ほかの人に教えないで」と書いてあります。電話の相手は、あなたのアカウントに入ろうとしているフィッシーです。"}},
+    {kind: "qr", place: "駐車場の料金案内ポスター", sticker: true, seed: 7,
+     text: "「お支払いは、こちらのQRコードから」と書かれている。よく見ると、QRコードの部分だけ、少し浮いている。",
+     url: "https://parking-pay-now.example/donguri", official: "駐車場の会社のドメインは donguri-parking.example",
+     q: "行き先を見て、どうする？", opts: ["開いて、料金をはらう", "開かずに、現地の精算機ではらう"], a: 1,
+     why: "本物のQRの上に、にせのQRシールが貼られていました。行き先も、駐車場の会社のドメインではありません。",
+     wrong: {0: "にせの支払いページで、カード番号をぬすまれてしまいます。"}},
+    {kind: "qr", place: "どんぐりマートのレジ横", sticker: false, seed: 23,
+     text: "レジの店員さんの横に、「公式アプリはこちら」と、お店のポップに印刷されたQRコードがある。",
+     url: "https://www.donguri-mart.example/app", official: "お店のドメインは donguri-mart.example",
+     q: "行き先を見て、どうする？", opts: ["お店のドメインなので、開いてOK", "QRコードは、ぜったいに開いてはいけない"], a: 0,
+     why: "行き先がお店のドメインと同じで、シールも貼られていません。QRコードは便利な道具。行き先を確かめれば、安心して使えます。",
+     wrong: {1: "QRコードそのものが悪いわけではありません。大事なのは、開く前に行き先を確かめることです。"}},
+    {kind: "qr", place: "パソコンに届いたメール", sticker: false, seed: 41,
+     text: "「【どんぐり銀行】ご本人確認のため、お手持ちのスマートフォンで下のQRコードを読み取ってください」というメール。",
+     url: "https://donguri-bank-verify.example/login", official: "銀行のドメインは donguri-bank.example",
+     q: "行き先を見て、どうする？", opts: ["銀行からのメールなので、開いてログインする", "開かずに、銀行の公式アプリで確かめる"], a: 1,
+     why: "メールにQRを入れると、パソコンの守りをすりぬけて、スマホで開かせることができます。行き先も、銀行のドメインではありません。",
+     wrong: {0: "-verify が付いた、まったく別のドメインです。にせのログイン画面で、パスワードをぬすまれます。"}}
+  ];
+  var box = document.getElementById("scenes"), labRes = document.getElementById("labRes"), answered = 0, firstTry = 0;
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* a QR-looking drawing: three corner squares plus pseudo-random dots — deliberately not a readable code */
+  function qrArt(seed){
+    var N = 21, cells = "", s = seed;
+    function rnd(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }
+    function finder(x, y){ return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; }
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++){
+      var inFinder = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+      if (!inFinder && rnd() < 0.45) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg viewBox="-2 -2 25 25" aria-hidden="true"><rect x="-2" y="-2" width="25" height="25" fill="#fff"/><g fill="#1E2733">' + finder(0, 0) + finder(N - 7, 0) + finder(0, N - 7) + cells + '</g></svg>';
+  }
+
+  SCENES.forEach(function(s, i){
+    var card = el("div", "se-scene");
+    var head = el("div", "se-head");
+    head.appendChild(el("span", "se-time", (i + 1) + ". " + (s.kind === "sms" ? "SMS" : "QRコード")));
+    head.appendChild(el("span", "se-place", s.place));
+    card.appendChild(head);
+    var opts = el("div", "opts"), res = el("p", "res"); res.hidden = true;
+    var buttons = [], missed = false;
+
+    if (s.kind === "sms"){
+      var phone = el("div", "qs-sms");
+      phone.appendChild(el("span", "qs-from", s.from));
+      var bubble = el("div", "qs-bubble", s.text);
+      if (s.link){ bubble.appendChild(document.createTextNode("\n")); bubble.appendChild(el("span", "qs-link", s.link)); }
+      phone.appendChild(bubble);
+      card.appendChild(phone);
+      if (s.after) card.appendChild(el("p", "se-text", s.after));
+    } else {
+      card.appendChild(el("p", "se-text", s.text));
+      var qrRow = el("div", "qs-qrrow");
+      var qr = el("div", "qs-qr" + (s.sticker ? " sticker" : "")); qr.innerHTML = qrArt(s.seed);
+      if (s.sticker){ var under = el("div", "qs-under"); under.innerHTML = qrArt(s.seed + 100); qr.insertBefore(under, qr.firstChild); }
+      qrRow.appendChild(qr);
+      var scan = el("button", "btn", "📷 読み取る"); scan.type = "button";
+      var banner = el("div", "qs-banner"); banner.hidden = true;
+      banner.appendChild(el("span", "qs-bhead", "QRコードを読み取りました"));
+      banner.appendChild(el("span", "qs-url", s.url));
+      banner.appendChild(el("span", "qs-hint", "ヒント:" + s.official));
+      scan.addEventListener("click", function(){ banner.hidden = false; scan.disabled = true; opts.hidden = false; });
+      var side = el("div", "qs-side"); side.appendChild(scan); side.appendChild(banner);
+      qrRow.appendChild(side);
+      card.appendChild(qrRow);
+      opts.hidden = true;
+    }
+    card.appendChild(el("p", "q-text", s.q));
+    s.opts.forEach(function(o, j){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        res.hidden = false; res.textContent = "";
+        if (j === s.a){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok";
+          res.appendChild(el("b", null, missed ? "そのとおり。 " : "正解！ ")); res.appendChild(document.createTextNode(s.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === SCENES.length){
+            labRes.hidden = false; labRes.className = "res " + (firstTry === SCENES.length ? "ok" : "info"); labRes.textContent = "";
+            labRes.appendChild(el("b", null, "1回目で正しく選べたのは " + SCENES.length + "つのうち " + firstTry + "つ。 "));
+            labRes.appendChild(document.createTextNode("4番目のように、本物のQRもあります。こわがるより、「行き先を見てから開く」「SMSのリンクは使わない」を習慣にしよう。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, "フィッシーのワナにかかった！ ")); res.appendChild(document.createTextNode(s.wrong[j] || "もう一度考えてみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(res);
+    box.appendChild(card);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"宅配便を名乗るSMSに、再配達のリンクがあった。どうする？", opts:["すぐにリンクを開く","リンクは開かず、宅配会社の公式アプリで確かめる","SMSに返信して聞く"], a:1,
+     why:"SMSのリンクは、にせサイトにつながっていることがあります。公式アプリや伝票の番号で確かめましょう。"},
+    {q:"SMSで届いた確認コードを「読み上げて」と電話で言われた。どうする？", opts:["相手が銀行なら教える","だれにも教えず、電話を切る","半分だけ教える"], a:1,
+     why:"確認コードは本人が入力するためのもの。教えると、ほかの人があなたとしてログインできてしまいます。"},
+    {q:"QRコードを読み取ったときに、まずすることは？", opts:["すぐに開く","表示された行き先のURLを確かめる","友だちに送る"], a:1,
+     why:"QRコードは読み取るまで行き先がわかりません。開く前に、表示されたURLを確かめましょう。"}
+  ],
+  perfect: "スマホのワナも、もうこわくないね！",
+  again: "上の「スマホで確かめよう」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

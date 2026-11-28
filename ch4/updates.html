@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アップデートはなぜ大事？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">第4章 マルウェア</span>
+  <h1>アップデートはなぜ大事？</h1>
+  <p class="sub">「あとで」を押す前に、知っておきたいこと</p>
+  <div class="meta"><span class="chip">読む時間 約3分</span><span class="chip">クイズ 3問</span></div>
+  <div class="cast">
+    <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
+    <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
+  </div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>「アップデートがあります」って、いつもゲームのいいところで出てくるんだ。だから、ずっと「あとで」を押してるよ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>うーん、それはフィッシーが大喜びしそうだね。アップデートは、パソコンやスマホの「鍵の修理」なんだよ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>(画面の端から)ククク…こわれた鍵のままの家ほど、入りやすいものはないのさ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">アップデートは「鍵の修理」</h2></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>どんなプログラムにも、作るときのミスで生まれた<strong>弱点</strong>が見つかることがある。アップデートには、その弱点をふさぐ<strong>修理</strong>が入っているんだ。</p></div>
+  <div class="key k1"><span class="tag">脆弱性(ぜいじゃくせい)</span><span class="term">プログラムの、セキュリティ上の弱点</span><span class="def">作るときのミスなどで生まれる「鍵のこわれたところ」。マルウェアや攻撃者は、ここから入りこむ。</span></div>
+  <div class="key k2"><span class="tag">修正プログラム(パッチ)</span><span class="term">弱点をふさぐための修理</span><span class="def">アップデートの中に入って届く。服のやぶれにあてる「つぎあて(patch)」が名前の由来。</span></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>しかも、修正版が出ると、フィッシーはその中身を調べて「ここに弱点があったんだな」と知ってしまう。だから、<strong>修正版が出たあと</strong>に、まだ直していない人をねらう攻撃が増えるんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">やってみよう:弱点をふさぐ競争</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>いつアップデートする？</h3><span>このページの中だけのまねです</span></div>
+    <p class="lab-intro">まもリス君のパソコンに、修正版のアップデートが届きました。フィッシーは、修正版の中身を調べて、<b>3日後</b>から攻撃を始めます。いつアップデートする？</p>
+    <div class="opts" id="when"></div>
+    <div class="up-line" id="line" aria-hidden="true">
+      <div class="up-track"></div>
+      <span class="up-mark fix" style="left:0%"><b>0日</b>修正版</span>
+      <span class="up-mark atk" style="left:10%"><b>3日</b>攻撃開始</span>
+      <span class="up-mark me" id="me" hidden></span>
+      <span class="up-end">30日</span>
+    </div>
+    <p class="res" id="whenRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">修理が来なくなる日</h2></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>じゃあ、ずっとアップデートしていれば、古いパソコンでも安心だね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>それがね、どんな製品にも「もう修理を作りません」という<strong>サポート終了</strong>の日があるんだ。たとえば Windows 10 は、2025年10月にサポートが終わった。そのあとに見つかった弱点は、ずっと開いたままになってしまうよ。</p></div>
+  <div class="ways">
+    <div class="way"><b>パソコンやスマホ</b><span>サポートが終わったら、買いかえや新しいバージョンへの切りかえを考える</span></div>
+    <div class="way"><b>アプリ</b><span>使っていないアプリは消す。弱点の入り口を減らせる</span></div>
+    <div class="way"><b>家の機器</b><span>Wi-Fiルーターやネットワークカメラにも、アップデートがある</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">やってみよう:その更新、本物？</h2></div>
+  <p>フィッシーは、「アップデート」のふりをしてマルウェアを入れさせることもあります。本物のアップデートは、<b>パソコンやスマホの「設定」や、公式のアプリストア</b>から届きます。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>4つの「アップデート」のお知らせ</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <div class="se-scenes" id="pops"></div>
+    <p class="res" id="popRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">アップデートを味方にするコツ</h2></div>
+  <div class="todo">
+    <h3>今日からできること</h3>
+    <ul>
+      <li><b>自動アップデートをオンにする</b>:パソコンもスマホもアプリも、自動で修理が届くようにする</li>
+      <li><b>再起動を後回しにしない</b>:多くのアップデートは、再起動して初めて修理が終わる。寝る前などに再起動しよう</li>
+      <li><b>アップデートは「設定」や公式ストアから</b>:Webページのポップアップや、SMSのリンクからは入れない</li>
+      <li><b>サポート終了を知っておく</b>:古い機器は、買いかえや切りかえを家族や担当者に相談する</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="cards">
+    <div class="card c1"><span class="en">しくみ</span><h3>弱点の修理</h3><p>アップデートで鍵のこわれたところをふさぐ</p><p class="ex">修正版のあと、攻撃が増える</p></div>
+    <div class="card c2"><span class="en">タイミング</span><h3>届いたら、すぐ</h3><p>自動アップデートと、早めの再起動</p><p class="ex">サポート終了にも注意</p></div>
+    <div class="card c3"><span class="en">見分け方</span><h3>設定と公式ストアから</h3><p>ポップアップやSMSの「更新」は使わない</p><p class="ex">にせの更新はマルウェア</p></div>
+  </div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>自動アップデートをオンにして、寝る前に再起動することにしたよ。ゲームのじゃまにもならないね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いい作戦だね。これで第4章はおしまい。次の第5章では、インターネットのしくみと、それを守る道具を見ていこう。</p></div>
+  <p class="stage">(画面の端から…)</p>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>寝ているあいだに修理されちゃうなんて……。ぼくが調べ終わるころには、もう穴がふさがってるよ……。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s8">
+  <div class="scene-head"><span class="scene-no">⑧</span><h2 id="s8">確認クイズ</h2></div>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" hidden></p>
+  <button class="retry" id="retry" type="button" hidden>もう一度チャレンジ</button>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- race against the attackers + real or fake update notices ---------- */
+(function(){
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- the race: attacks begin on day 3; updating before that keeps the PC safe --- */
+  var ATTACK = 3, SPAN = 30;
+  var WHEN = [["今日すぐ", 0], ["2日後", 2], ["1週間後", 7], ["1か月後", 30], ["アップデートしない", null]];
+  var whenBox = document.getElementById("when"), me = document.getElementById("me"), whenRes = document.getElementById("whenRes");
+  var btns = [];
+  WHEN.forEach(function(w){
+    var b = el("button", "opt", w[0]); b.type = "button";
+    b.addEventListener("click", function(){
+      btns.forEach(function(x){ x.classList.remove("is-ok", "is-ng"); });
+      var day = w[1], safe = day != null && day < ATTACK;
+      b.classList.add(safe ? "is-ok" : "is-ng");
+      me.hidden = false; me.textContent = "";
+      me.appendChild(el("b", null, day == null ? "—" : day + "日"));
+      me.appendChild(document.createTextNode(day == null ? "ふさがない" : "ここでふさぐ"));
+      me.style.left = (day == null ? 100 : Math.min(100, day / SPAN * 100)) + "%";
+      me.classList.toggle("none", day == null);
+      whenRes.hidden = false; whenRes.className = "res " + (safe ? "ok" : "ng"); whenRes.textContent = "";
+      if (safe){
+        whenRes.appendChild(el("b", null, "間に合った！ "));
+        whenRes.appendChild(document.createTextNode("攻撃が始まる前に、弱点をふさげました。フィッシーが来たときには、もう鍵は直っています。"));
+      } else {
+        var open = day == null ? "ずっと" : (day - ATTACK) + "日間";
+        whenRes.appendChild(el("b", null, "間に合わなかった…… "));
+        whenRes.appendChild(document.createTextNode("攻撃が始まってから、" + open + "、弱点が開いたままでした。そのあいだに、マルウェアに入りこまれるかもしれません。"));
+      }
+    });
+    btns.push(b); whenBox.appendChild(b);
+  });
+
+  /* --- real or fake update notices --- */
+  var POPS = [
+    {kind: "パソコンの「設定」", look: "win", title: "Windows Update", text: "更新プログラムをインストールする準備ができました。再起動して完了してください。", fake: false,
+     why: "パソコンの「設定」の中から届く、本物のアップデートです。早めに再起動して終わらせよう。"},
+    {kind: "Webサイトを見ていたら", look: "web", title: "⚠ 警告!お使いのブラウザは古くなっています", text: "今すぐ下のボタンから最新版をダウンロードしてください。[今すぐ更新]", fake: true,
+     why: "Webページの中に出るポップアップは、だれでも作れます。ブラウザのアップデートは、ブラウザ自身の設定から行います。ボタンを押すと、マルウェアをダウンロードさせられます。"},
+    {kind: "スマホの公式ストア", look: "store", title: "アップデート:3件", text: "どんぐりメモ、マップ、カメラ に新しいバージョンがあります。", fake: false,
+     why: "公式のアプリストアからのアップデートは本物です。自動アップデートにしておくと楽ちん。"},
+    {kind: "SMS", look: "sms", title: "+81 70-0000-9876", text: "お使いのスマホがウイルスに感染しています。こちらからセキュリティアップデートをインストールしてください:https://phone-security-update.example", fake: true,
+     why: "SMSのリンクからアップデートを入れることはありません。「感染しています」とこわがらせて、にせアプリを入れさせる手口です。"}
+  ];
+  var popsBox = document.getElementById("pops"), popRes = document.getElementById("popRes"), answered = 0, firstTry = 0;
+  POPS.forEach(function(p, i){
+    var card = el("div", "se-scene");
+    var head = el("div", "se-head"); head.appendChild(el("span", "se-time", (i + 1) + ". お知らせ")); head.appendChild(el("span", "se-place", p.kind));
+    card.appendChild(head);
+    var note = el("div", "up-pop " + p.look); note.appendChild(el("b", null, p.title)); note.appendChild(el("span", null, p.text));
+    card.appendChild(note);
+    var opts = el("div", "opts"), res = el("p", "res"); res.hidden = true;
+    var buttons = [], missed = false;
+    [["本物のアップデート", false], ["にせもの", true]].forEach(function(o){
+      var b = el("button", "opt", o[0]); b.type = "button";
+      b.addEventListener("click", function(){
+        res.hidden = false; res.textContent = "";
+        if (o[1] === p.fake){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); res.className = "res ok";
+          res.appendChild(el("b", null, missed ? "そのとおり。 " : "正解！ ")); res.appendChild(document.createTextNode(p.why));
+          answered++; if (!missed) firstTry++;
+          if (answered === POPS.length){
+            popRes.hidden = false; popRes.className = "res " + (firstTry === POPS.length ? "ok" : "info"); popRes.textContent = "";
+            popRes.appendChild(el("b", null, "1回目で見分けられたのは " + POPS.length + "つのうち " + firstTry + "つ。 "));
+            popRes.appendChild(document.createTextNode("本物のアップデートは「設定」と「公式ストア」から。Webページの中やSMSの「更新」は、使わないようにしよう。"));
+          }
+        } else {
+          missed = true;
+          b.disabled = true; b.classList.add("is-ng"); res.className = "res ng";
+          res.appendChild(el("b", null, "ちがうみたい。 ")); res.appendChild(document.createTextNode("どこから届いたお知らせか、見出しを確かめてみよう。"));
+        }
+      });
+      buttons.push(b); opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(res);
+    popsBox.appendChild(card);
+  });
+})();
+</script>
+<script>
+window.QUIZ = {
+  questions: [
+    {q:"アップデートに入っている、いちばん大事な中身は？", opts:["新しい壁紙","弱点(脆弱性)をふさぐ修理","広告"], a:1,
+     why:"アップデートには、セキュリティの弱点をふさぐ修正プログラムが入っています。"},
+    {q:"修正版が出たあとに、攻撃が増えるのはなぜ？", opts:["攻撃者が修正版を調べて、弱点の場所を知るから","みんなが休みになるから","アップデートが遅いから"], a:0,
+     why:"修正版から弱点を知り、まだ直していない人をねらいます。だから、届いたら早めにアップデートします。"},
+    {q:"Webページに「ブラウザが古い！今すぐ更新」と出た。どうする？", opts:["ボタンを押して更新する","ボタンは押さず、ブラウザの設定や公式の方法で更新を確かめる","友だちにもすすめる"], a:1,
+     why:"ページの中のポップアップは、にせものかもしれません。本物の更新は、設定や公式ストアから行います。"}
+  ],
+  perfect: "アップデートの大切さ、ばっちりです！",
+  again: "上の「弱点をふさぐ競争」で、もう一度ためしてみよう"
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
