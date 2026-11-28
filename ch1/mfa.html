@@ -85,14 +85,15 @@
 
 <section class="scene" aria-labelledby="s5">
   <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">それでもねらってくる手口</h2></div>
-  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ククク、2つ目の鍵がないなら、<strong>持ち主に開けさせればいい</strong>のさ。夜中に「ログインを承認しますか？」の通知を何回も送ってやる。うっとうしくなって、つい押すだろう？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>安心するのは、まだ早いよ。スマホに届いた通知の<strong>「承認する」を押すだけ</strong>で、2つ目の鍵が開くタイプもあるんだ。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ククク、パスワードはもう持っている。あとは<strong>本人に「承認」を押させればいい</strong>。夜中に通知を送りまくってやる…</p></div>
   <div class="lab">
-    <div class="lab-head"><h3>通知れんだに耐えられる？</h3><span>まねの通知です</span></div>
-    <p class="lab-intro">きみは今、どこにもログインしようとしていません。ボタンを押すと、フィッシーが通知を送ってきます。</p>
-    <div class="btns"><button class="btn ghost" type="button" id="bombStart">フィッシーが攻撃を始める</button></div>
+    <div class="lab-head"><h3>通知が何度も来たら？</h3><span>まねの通知です</span></div>
+    <p class="lab-intro">まもリス君は今、どこにもログインしていません。通知を送っているのはフィッシーです。</p>
+    <div class="btns"><button class="btn ghost" type="button" id="bombStart">スマホに通知が届く</button></div>
     <div class="notif-area" id="notifArea" aria-live="polite"><p class="res info">まだ通知は来ていません。</p></div>
   </div>
-  <div class="key k3"><span class="tag">MFA疲労攻撃</span><span class="term">通知をれんだして根負けさせる</span><span class="def">自分がログインしていないのに届いた承認の通知は、ぜったいに承認しない。拒否して、パスワードを変えよう。学校や会社なら、すぐに報告しよう。</span></div>
+  <div class="key k3"><span class="tag">MFA疲労攻撃</span><span class="term">通知を送りまくって根負けさせる手口</span><span class="def">身に覚えのない通知は、何回来ても「拒否」。パスワードを変えて、学校や会社なら報告しよう。</span></div>
   <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>もう1つ。「サポートです。確認のためSMSで届いたコードを教えてください」と言われても、<strong>コードは誰にも教えない</strong>。本物のサービスは、コードを聞いたりしないからね。にせのログイン画面にコードを入れさせる手口もあるから、気をつけよう。</p></div>
 </section>
 
@@ -207,12 +208,12 @@
   function push(){ count++; renderNotif(); if (count >= 8) stop(); }
   function approve(){
     stop(); clear();
-    info("ng", "フィッシーが入ってしまった！ ", "パスワードを持っていたフィッシーに、きみが2つ目の鍵を開けてあげたことになります。自分がログインしていないときの通知は、何回届いても承認してはいけません。");
+    info("ng", "フィッシーが入ってしまった！ ", "2つ目の鍵を、きみが開けてあげたことになります。");
     startBtn.textContent = "もう一度やってみる"; startBtn.disabled = false;
   }
   function deny(){
     stop(); clear();
-    info("ok", "よく耐えた！ ", count + "回目の通知で拒否できました。通知が届いたのは、パスワードがすでに盗まれているサイン。すぐにパスワードを変えて、学校や会社のアカウントなら担当の人に報告しよう。");
+    info("ok", "よく耐えた！ ", count + "回目で拒否できました。通知が来たのは、パスワードが盗まれているサインです。");
     startBtn.textContent = "もう一度やってみる"; startBtn.disabled = false;
   }
   startBtn.addEventListener("click", function(){
