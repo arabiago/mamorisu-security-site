@@ -23,13 +23,14 @@
   <div class="cast">
     <div class="cast-item"><span class="avatar av-kagi"><svg role="img" aria-label="カギまる先生"><use href="#av-kagi"/></svg></span><span><b>カギまる先生</b><br>南京錠の妖精</span></div>
     <div class="cast-item"><span class="avatar av-mamo"><svg role="img" aria-label="まもリス君"><use href="#av-mamo"/></svg></span><span><b>まもリス君</b><br>心配性のリス</span></div>
+    <div class="cast-item"><span class="avatar av-rismi"><svg role="img" aria-label="リスみちゃん"><use href="#av-rismi"/></svg></span><span><b>リスみちゃん</b><br>となりの木のリス</span></div>
     <div class="cast-item"><span class="avatar av-fishy"><svg role="img" aria-label="フィッシー"><use href="#av-fishy"/></svg></span><span><b>フィッシー</b><br>釣りが得意な小悪党</span></div>
   </div>
 </header>
 
 <section class="scene" aria-labelledby="s1">
   <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">はじめに</h2></div>
-  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、前のページの宿題だよ。暗号文を送る前に、友だちに鍵を渡さなきゃいけない。でも鍵をメッセージで送ったら、途中で見られちゃう。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>先生、前のページの宿題だよ。暗号文を送る前に、リスみちゃんに鍵を渡さなきゃいけない。でも鍵をメッセージで送ったら、途中で見られちゃう。</p></div>
   <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ククク、鍵が通ったら、ありがたくコピーさせてもらうよ。</p></div>
   <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>これは「<strong>鍵をどう届けるか</strong>」という、暗号の大問題なんだ。今日は、その問題をあざやかに解いた方法を紹介しよう。わたしの得意分野だよ。</p></div>
 </section>
@@ -37,21 +38,106 @@
 <section class="scene" aria-labelledby="s2">
   <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">共通鍵:かける鍵とあける鍵が同じ</h2></div>
   <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>前のページの暗号は、かける鍵とあける鍵が<strong>同じ</strong>だったね。これを<strong>共通鍵暗号</strong>という。計算が速くて、大きなデータもすぐに暗号化できる。</p></div>
-  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>弱点は2つ。ひとつは、まもリス君が心配したとおり、相手に鍵を<strong>こっそり届ける方法</strong>がいること。もうひとつは、相手ごとに別の鍵がいること。10人がおたがいにやりとりすると、鍵は45本。100人なら4950本にもなるんだ。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>弱点は2つ。ひとつは、まもリス君が心配したとおり、相手に鍵を<strong>こっそり届ける方法</strong>がいること。もうひとつは、相手ごとに別の鍵がいること。10人がおたがいにやりとりすると、鍵は45本。100人なら、何本になると思う？</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>45×100で、4500本？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>おしい！ 100人だと、ひとりがほかの99人と1本ずつ鍵を持つ。1本の鍵は2人で使うから、100×99÷2で<strong>4950本</strong>にもなるんだ。</p></div>
   <div class="key k1"><span class="tag">共通鍵暗号</span><span class="term">同じ鍵で、かけて、あける</span><span class="def">速いけれど、その鍵を相手に安全に届けるのがむずかしい。届ける途中で盗まれたら、全部読まれてしまう。</span></div>
 </section>
 
 <section class="scene" aria-labelledby="s3">
   <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">公開鍵:開いた南京錠をくばる</h2></div>
-  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そこで南京錠の出番だ。友だちが、<strong>開いた南京錠</strong>をたくさん用意して、みんなにくばる。南京錠は、パチンと押せばだれでも閉められる。でも、あけられるのは、友だちが持っている<strong>鍵だけ</strong>なんだ。</p></div>
-  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>そうか！ ぼくは手紙を箱に入れて、友だちの南京錠で閉めて送ればいい。とちゅうで南京錠を見られても、閉めることしかできないんだね。</p></div>
-  <div class="flow three">
-    <div class="gate g1"><span class="step">1. 友だちが南京錠をくばる</span><b>公開鍵</b><span class="ask">だれに見られてもいい</span></div>
-    <span class="arrow" aria-hidden="true">→</span>
-    <div class="gate g2"><span class="step">2. まもリス君が閉めて送る</span><b>暗号化</b><span class="ask">閉めるのはだれでもできる</span></div>
-    <span class="arrow" aria-hidden="true">→</span>
-    <div class="gate g1"><span class="step">3. 友だちが自分の鍵であける</span><b>秘密鍵</b><span class="ask">あけられるのは持ち主だけ</span></div>
-  </div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>南京錠を思い出してごらん。南京錠は、鍵がなくても、パチンと押せばだれでも閉められる。でも、あけるには鍵がいる。ネットの暗号にも、これと同じ性質を持った計算があるんだ。ここからは、南京錠にたとえて説明するね。</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>まず、リスみちゃんが南京錠と、それをあける鍵を用意する。鍵は自分の手元にしまったまま、<strong>開いた南京錠だけ</strong>をまもリス君に送るんだ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>南京錠だけ？ 鍵は送らないの？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>送らない。そこがポイントだよ。まもリス君は、手紙を箱に入れて、届いた南京錠でパチンと閉めて送り返す。箱をあけられるのは、鍵を持っているリスみちゃんだけだ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>そうか！ 南京錠や箱をとちゅうでフィッシーに見られても、鍵を持っていないからあけられない。あける鍵は、ずっとリスみちゃんの手元にあるから、<strong>一度も送らなくていい</strong>んだね！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>そのとおり。ネットの世界では、くばる南京錠を「<strong>公開鍵</strong>」、手元にしまっておく鍵を「<strong>秘密鍵</strong>」と呼ぶんだ。</p></div>
+  <div class="msg mamo right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamo"/></svg></span><p class="bubble"><span class="name">まもリス</span>でも先生、100円ショップの南京錠なんて、ハンマーでこわせちゃうよ？</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>いいところに気づいたね。暗号の南京錠は、鉄ではなく<strong>計算</strong>でできている。こわすには、今の世界中のコンピュータを使っても、何万年以上もかかるような計算を解かなきゃいけないんだ。</p></div>
+  <figure class="pk4" aria-labelledby="pk4-title">
+    <p class="pk4-title" id="pk4-title"><span>図解</span>南京錠のたとえで、公開鍵暗号を理解しよう</p>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="pk-lock-open" viewBox="-24 -32 48 58" overflow="visible">
+          <path d="M-10 -4 V-22 A10 10 0 0 1 10 -22 V-14" fill="none" stroke="#8E9AA8" stroke-width="6" stroke-linecap="round"/>
+          <rect x="-18" y="-6" width="36" height="28" rx="8" fill="#F2C14E"/>
+          <circle cx="0" cy="5" r="3.2" fill="#5A4410"/><rect x="-1.4" y="6" width="2.8" height="7" rx="1.4" fill="#5A4410"/>
+        </symbol>
+        <symbol id="pk-lock-closed" viewBox="-24 -32 48 58" overflow="visible">
+          <path d="M-10 -4 V-16 A10 10 0 0 1 10 -16 V-4" fill="none" stroke="#8E9AA8" stroke-width="6" stroke-linecap="round"/>
+          <rect x="-18" y="-6" width="36" height="28" rx="8" fill="#F2C14E"/>
+          <circle cx="0" cy="5" r="3.2" fill="#5A4410"/><rect x="-1.4" y="6" width="2.8" height="7" rx="1.4" fill="#5A4410"/>
+        </symbol>
+        <symbol id="pk-key" viewBox="-14 -26 28 52" overflow="visible">
+          <circle cx="0" cy="-14" r="9" fill="none" stroke="#C9922E" stroke-width="5"/>
+          <rect x="-2.5" y="-6" width="5" height="28" rx="2" fill="#C9922E"/>
+          <rect x="2" y="12" width="7" height="4" rx="1" fill="#C9922E"/><rect x="2" y="18" width="5" height="4" rx="1" fill="#C9922E"/>
+        </symbol>
+        <symbol id="pk-box" viewBox="-26 -20 52 42" overflow="visible">
+          <rect x="-22" y="-8" width="44" height="28" rx="3" fill="#C48A52" stroke="#8A5A32" stroke-width="2"/>
+          <rect x="-24" y="-15" width="48" height="9" rx="3" fill="#D9A06A" stroke="#8A5A32" stroke-width="2"/>
+        </symbol>
+        <marker id="pk-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7A6A5A"/></marker>
+      </defs>
+    </svg>
+
+    <div class="pk4-panel">
+      <svg viewBox="0 0 220 130" aria-hidden="true">
+        <use href="#av-rismi" x="10" y="26" width="84" height="84"/>
+        <use href="#pk-lock-open" x="112" y="30" width="48" height="58"/>
+        <circle cx="186" cy="62" r="24" class="pk4-glow"/>
+        <use href="#pk-key" x="172" y="36" width="28" height="52"/>
+        <text x="136" y="112" class="pk4-tag">公開鍵</text>
+        <text x="186" y="112" class="pk4-tag">秘密鍵</text>
+      </svg>
+      <figcaption><b>1</b>リスみちゃんが、南京錠と鍵をセットで用意する<small>鍵は手元にしまっておく</small></figcaption>
+    </div>
+
+    <div class="pk4-panel">
+      <svg viewBox="0 0 220 130" aria-hidden="true">
+        <use href="#av-rismi" x="4" y="22" width="60" height="60"/>
+        <circle cx="34" cy="104" r="17" class="pk4-glow"/>
+        <use href="#pk-key" x="24" y="86" width="20" height="37"/>
+        <use href="#av-mamo" x="156" y="22" width="60" height="60"/>
+        <path d="M68 52 H150" stroke="#7A6A5A" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#pk-ah)"/>
+        <use href="#pk-lock-open" x="92" y="18" width="36" height="44"/>
+        <use href="#av-fishy" x="74" y="78" width="44" height="44"/>
+        <text x="160" y="104" class="pk4-note">見られても</text>
+        <text x="160" y="118" class="pk4-note">だいじょうぶ</text>
+      </svg>
+      <figcaption><b>2</b>開いた南京錠だけを、まもリス君に送る<small>フィッシーに見られても平気</small></figcaption>
+    </div>
+
+    <div class="pk4-panel">
+      <svg viewBox="0 0 220 130" aria-hidden="true">
+        <use href="#av-mamo" x="4" y="22" width="60" height="60"/>
+        <use href="#av-rismi" x="156" y="22" width="60" height="60"/>
+        <path d="M68 58 H150" stroke="#7A6A5A" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#pk-ah)"/>
+        <use href="#pk-box" x="84" y="20" width="52" height="42"/>
+        <use href="#pk-lock-closed" x="99" y="30" width="22" height="27"/>
+        <use href="#av-fishy" x="86" y="78" width="44" height="44"/>
+        <path d="M134 86 L150 102 M150 86 L134 102" stroke="#D0453A" stroke-width="4" stroke-linecap="round"/>
+        <text x="142" y="122" class="pk4-note">あけられない</text>
+      </svg>
+      <figcaption><b>3</b>まもリス君が、手紙を入れてパチンと閉め、送り返す<small>フィッシーにはあけられない</small></figcaption>
+    </div>
+
+    <div class="pk4-panel">
+      <svg viewBox="0 0 220 130" aria-hidden="true">
+        <use href="#av-rismi" x="8" y="26" width="84" height="84"/>
+        <circle cx="112" cy="70" r="22" class="pk4-glow"/>
+        <use href="#pk-key" x="100" y="48" width="24" height="44"/>
+        <use href="#pk-box" x="146" y="58" width="56" height="46"/>
+        <g transform="translate(174 54) rotate(-8)">
+          <rect x="-16" y="-20" width="32" height="24" rx="2" fill="#fff" stroke="#B9A894" stroke-width="1.5"/>
+          <path d="M-10 -12 H10 M-10 -6 H6" stroke="#B9A894" stroke-width="1.5"/>
+        </g>
+        <use href="#pk-lock-open" x="196" y="34" width="22" height="27"/>
+        <text x="100" y="28" class="pk4-music">♪</text>
+      </svg>
+      <figcaption><b>4</b>リスみちゃんが、手元の鍵であける<small>鍵は一度も送っていない</small></figcaption>
+    </div>
+  </figure>
   <div class="key k2"><span class="tag">公開鍵暗号</span><span class="term">閉める鍵と、あける鍵が別々</span><span class="def">閉める側の<strong>公開鍵</strong>は、だれに配ってもいい。あける側の<strong>秘密鍵</strong>は、持ち主だけがひみつにしておく。だから、鍵をこっそり届ける必要がない。</span></div>
   <div class="key k3"><span class="tag">パスキーとの関係</span><span class="term">パスキーも同じ鍵のペア</span><span class="def">パスキーのページの「秘密鍵で答えを作り、公開鍵で答え合わせ」は、この鍵のペアの別の使い方。くわしくは「電子署名と証明書」で。</span></div>
 </section>
@@ -59,25 +145,30 @@
 <section class="scene" aria-labelledby="s4">
   <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">やってみよう:南京錠で送る</h2></div>
   <div class="lab">
-    <div class="lab-head"><h3>友だちの南京錠でひみつを送ろう</h3><span>計算はこのページの中だけで行います</span></div>
-    <p class="lab-intro">友だちは、公開鍵と秘密鍵のペアを作って、公開鍵(南京錠)をみんなにくばりました。フィッシーも、その南京錠を手に入れています。</p>
+    <div class="lab-head"><h3>リスみちゃんの南京錠でひみつを送ろう</h3><span>計算はこのページの中だけで行います</span></div>
+    <p class="lab-intro">リスみちゃんは、公開鍵と秘密鍵のペアを作って、公開鍵(南京錠)をみんなにくばりました。フィッシーも、その南京錠を手に入れています。</p>
     <div class="keys">
-      <div class="keybox"><b>友だちの南京錠(公開鍵)</b><span id="pubFp">鍵のペアを作っています…</span></div>
-      <div class="keybox"><b>友だちの鍵(秘密鍵)</b><span>友だちのスマホの中だけ。だれにも渡さない</span></div>
+      <div class="keybox"><b>リスみちゃんの南京錠(公開鍵)</b><span id="pubFp">鍵のペアを作っています…</span></div>
+      <div class="keybox"><b>リスみちゃんの鍵(秘密鍵)</b><span>リスみちゃんのスマホの中だけ。だれにも渡さない</span></div>
     </div>
+    <p class="lab-step"><b>1</b>ひみつの文を入れて、南京錠で閉めて送ろう</p>
     <div>
       <label for="pkPlain">ひみつの文(60文字まで)</label>
       <input class="pw" id="pkPlain" type="text" maxlength="60" value="あしたの放課後、クリの木の下で会おう" autocomplete="off" spellcheck="false">
     </div>
     <div class="btns"><button class="btn" type="button" id="pkLock" disabled>南京錠で閉めて送る</button></div>
     <div>
-      <label for="pkOut">フィッシーが途中で見たもの</label>
+      <label for="pkOut">フィッシーが途中で見たもの(暗号文)</label>
       <output class="cx-out hex" id="pkOut">(まだ送っていません)</output>
     </div>
+    <p class="lab-step"><b>2</b>フィッシーになって、あけようとしてみよう</p>
     <div class="btns">
-      <button class="btn deny" type="button" id="tryPub" disabled>フィッシー:南京錠であけてみる</button>
-      <button class="btn deny" type="button" id="tryFishy" disabled>フィッシー:自分の鍵であけてみる</button>
-      <button class="btn ghost" type="button" id="tryFriend" disabled>友だち:秘密鍵であける</button>
+      <button class="btn deny" type="button" id="tryPub" disabled>フィッシー:南京錠であけようとする</button>
+      <button class="btn deny" type="button" id="tryFishy" disabled>フィッシー:自分が持っている鍵であけようとする</button>
+    </div>
+    <p class="lab-step"><b>3</b>リスみちゃんになって、あけてみよう</p>
+    <div class="btns">
+      <button class="btn ghost" type="button" id="tryFriend" disabled>リスみちゃん:秘密鍵であける</button>
     </div>
     <p class="res" id="pkRes" aria-live="polite" hidden></p>
     <p class="assume">実際の公開鍵暗号(RSA、鍵の長さ2048ビット)を使って、このページの中で計算しています。</p>
@@ -101,8 +192,8 @@
       </tbody>
     </table>
   </div>
-  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ひらめいた！ 友だちのふりをして、<strong>ぼくの南京錠</strong>をくばればいい。まもリスがそれで閉めたら、ぼくがあけられる！</p></div>
-  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>…するどいね。公開鍵暗号のいちばんの弱点は、「<strong>その南京錠は、本当に友だちのもの？</strong>」という点なんだ。それを確かめるしくみが「証明書」。この章の最後で見ていこう。</p></div>
+  <div class="msg fishy"><span class="avatar"><svg aria-hidden="true"><use href="#av-fishy"/></svg></span><p class="bubble"><span class="name">フィッシー</span>ひらめいた！ リスみちゃんのふりをして、<strong>ぼくの南京錠</strong>をくばればいい。まもリスがそれで閉めたら、ぼくがあけられる！</p></div>
+  <div class="msg kagi"><span class="avatar"><svg aria-hidden="true"><use href="#av-kagi"/></svg></span><p class="bubble"><span class="name">カギまる</span>…するどいね。公開鍵暗号のいちばんの弱点は、「<strong>その南京錠は、本当にリスみちゃんのもの？</strong>」という点なんだ。それを確かめるしくみが「証明書」。この章の最後で見ていこう。</p></div>
 </section>
 
 <section class="scene" aria-labelledby="s6">
@@ -152,7 +243,7 @@
     friend = ks[0]; fishy = ks[1];
     return subtle.exportKey("spki", friend.publicKey).then(function(spki){ return subtle.digest("SHA-256", spki); });
   }).then(function(d){
-    fp.textContent = ""; fp.appendChild(document.createTextNode("南京錠の特徴 "));
+    fp.textContent = ""; fp.appendChild(document.createTextNode("南京錠の番号(一部) "));
     var c = document.createElement("code"); c.textContent = hex(d, 8).match(/.{4}/g).join(" "); fp.appendChild(c);
     fp.appendChild(document.createTextNode(" (フィッシーも持っている)"));
     bLock.disabled = false;
@@ -166,7 +257,7 @@
       sent = ct;
       out.textContent = hex(ct, 48) + "…(全部で" + ct.byteLength + "バイト)";
       setOpen(true);
-      result("info", "送りました。 ", "フィッシーが手に入れたのは、この意味のない数字の列と、友だちの南京錠です。");
+      result("info", "送りました。 ", "フィッシーが手に入れたのは、この意味のない数字の列と、リスみちゃんの南京錠です。");
     });
   });
   bPub.addEventListener("click", function(){
@@ -175,7 +266,7 @@
     subtle.decrypt({name:"RSA-OAEP"}, friend.publicKey, sent).then(function(){
       result("ng", "あいてしまった？ ", "");
     }, function(){
-      result("ok", "あけられない！ ", "南京錠(公開鍵)は、閉めることしかできません。");
+      result("ok", "あけられない！ ", "南京錠(公開鍵)は、閉めるためのもの。南京錠では、あけられません。");
     });
   });
   bFishy.addEventListener("click", function(){
@@ -183,13 +274,13 @@
     subtle.decrypt({name:"RSA-OAEP"}, fishy.privateKey, sent).then(function(){
       result("ng", "あいてしまった？ ", "");
     }, function(){
-      result("ok", "あけられない！ ", "フィッシーの鍵は、友だちの南京錠とペアではありません。");
+      result("ok", "あけられない！ ", "フィッシーが持っている鍵は、リスみちゃんの南京錠とはペアになっていないので、あけられません。");
     });
   });
   bFriend.addEventListener("click", function(){
     if (!sent) return;
     subtle.decrypt({name:"RSA-OAEP"}, friend.privateKey, sent).then(function(pt){
-      result("ok", "友だちがあけた: ", "「" + new TextDecoder().decode(pt) + "」");
+      result("ok", "リスみちゃんがあけた: ", "「" + new TextDecoder().decode(pt) + "」");
     }, function(){ result("ng", "あけられませんでした。 ", ""); });
   });
   input.addEventListener("input", function(){
