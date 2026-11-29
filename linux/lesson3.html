@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン3 作る・動かす・消す</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">はじめてのLinuxコマンド</span>
+  <h1>レッスン3 作る・動かす・消す</h1>
+  <p class="sub">調べものの「作業場所」を作って、ファイルを整理する</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>mkdir</code> <code>touch</code> <code>cp</code> <code>mv</code> <code>rm</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">調べる前に、作業場所を作ろう</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>レッスン2で見つけた、夜中のあやしいアクセス。これから、くわしく調べていくよ。その前に、調べるための<strong>作業場所</strong>を用意しよう。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>元の記録を、そのまま調べればいいんじゃないですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そこが大事なところ。元の記録は、何があったかを示す<strong>証拠</strong>だ。うっかり書きかえたり、消したりしないように、<strong>コピーを取って、コピーのほうで調べる</strong>のが決まりなんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">今日の5つのコマンド</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>mkdir</code></th><td>ディレクトリ(フォルダ)を作る</td><td>新しい引き出しを用意する</td></tr>
+        <tr><th scope="row"><code>touch</code></th><td>空のファイルを作る</td><td>白紙のノートを1冊置く</td></tr>
+        <tr><th scope="row"><code>cp</code></th><td>コピーする</td><td>コピー機で写しを取る</td></tr>
+        <tr><th scope="row"><code>mv</code></th><td>動かす・名前を変える</td><td>別の引き出しに移す、ラベルを貼りかえる</td></tr>
+        <tr><th scope="row"><code>rm</code></th><td>消す</td><td>シュレッダーにかける(ゴミ箱はない)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><code>mkdir</code> は make directory、<code>cp</code> は copy、<code>mv</code> は move、<code>rm</code> は remove の略です。</p>
+  <div class="key k1"><span class="tag">ディレクトリ</span><span class="term">ファイルを入れておく入れもの</span><span class="def">Windowsやスマホでいう「フォルダ」のこと。Linuxでは「ディレクトリ」と呼ぶことが多い。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:作業場所を作る</h2></div>
+  <p><code>mkdir 名前</code> で、いまいる場所に新しいディレクトリができます。調べものの名前は、日付を入れておくと、あとで探しやすくなります。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">12月3日の調査用に、<code>case1203</code> というディレクトリを作ろう。できたら <code>ls</code> で確かめます。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>何も表示されないから、失敗したのかと思いました。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>Linuxのコマンドは、<strong>うまくいったときは何も言わない</strong>ものが多いんだ。何か表示されたら、たいていはエラー。だから、<code>ls</code> で自分の目で確かめるくせをつけよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:証拠をコピーして、メモを用意する</h2></div>
+  <p><code>cp 元 先</code> でコピーします。「先」にディレクトリを書くと、その中に同じ名前で写しができます。<code>touch 名前</code> は、中身が空のファイルを作ります。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>case1203 は作ってある状態から始まります</span></div>
+    <p class="lab-intro">アクセスの記録 <code>/var/log/nginx/access.log</code> を <code>case1203</code> にコピーしよう。それから、調べたことを書く <code>case1203/notes.txt</code> を <code>touch</code> で作ります。</p>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:どれを使う？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">元の記録は今の場所に<strong>残したまま</strong>、調査用にもう1つ用意したい。どれを使う？</p>
+    <div class="opts mono" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:名前を変える・動かす</h2></div>
+  <p><code>mv</code> は、1つのコマンドで2つの仕事をします。「先」が<strong>ディレクトリなら、その中へ動かす</strong>。<strong>新しい名前なら、名前を変える</strong>。</p>
+  <div class="pt-term pt-term-static" aria-label="mv の2つの使い方の例">
+    <div class="term-out"><div class="t-cmd">$ mv memo.txt work/</div><div class="t-dim"># memo.txt を、work ディレクトリの中へ動かす</div><div class="t-cmd">$ mv memo.txt memo-old.txt</div><div class="t-dim"># memo.txt の名前を、memo-old.txt に変える</div></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>演習2が終わった状態から始まります</span></div>
+    <p class="lab-intro">コピーした <code>access.log</code> は、元の記録と名前が同じでまぎらわしい。<code>access-1203.log</code> に名前を変えよう。それから、自分の部屋に置きっぱなしの書きかけの報告書 <code>report-draft.txt</code> を、<code>case1203</code> の中へ動かします。</p>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習4:いらないものを消す</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>最後は <code>rm</code>。いちばん気をつけてほしいコマンドだ。パソコンとちがって、<strong>ゴミ箱はない</strong>。消したら、ふつうは元にもどせないよ。</p></div>
+  <p><code>rm 名前</code> でファイルを消します。ディレクトリを中身ごと消すときは <code>-r</code>(recursive=中まで全部)を付けて <code>rm -r 名前</code> です。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>演習3が終わった状態から始まります</span></div>
+    <p class="lab-intro">自分の部屋に、前に試しで作ったファイル <code>tmp1.txt</code> <code>tmp2.txt</code> と、ディレクトリ <code>old-test</code> が残っています。これを消して、部屋を片づけよう。<strong>調査用の case1203 は消さないでね。</strong>消す前に <code>ls</code> で確かめるのがおすすめです。</p>
+    <div id="t4"></div>
+    <ul class="pt-tasks" id="t4Tasks"></ul>
+    <p class="res" id="t4Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>ネットで <code>rm -rf /</code> っていうコマンドを見たことがあります。あれは何ですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>「いちばん上の場所から、確認なしで、中身を全部消す」という意味だ。本物のサーバーでやったら、全部消えて二度と動かなくなる。冗談で「これを打てば速くなるよ」とすすめる人もいるけど、<strong>意味がわからないコマンドは、ぜったいに打たない</strong>。コースの最初の約束を思い出してね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:消したファイルは？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">サーバーで <code>rm report.txt</code> を打った。消えた report.txt は、どうなる？</p>
+    <div class="opts" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q3"></div>
+    <div class="btns"><button class="btn" type="button" id="q3Check">答え合わせ</button></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの作り方・消し方</h3>
+    <ul>
+      <li><b>証拠は、コピーしてから調べる</b>:事件のときの記録は大事な証拠です。元のファイルには手をつけず、<code>mkdir</code> で作った作業場所に <code>cp</code> して、写しのほうを調べます</li>
+      <li><b>変える前に、控えを取る</b>:サーバーの設定ファイルを書きかえる前に、<code>cp nginx.conf nginx.conf.bak</code> のように控えを作っておくと、失敗してもすぐ元にもどせます</li>
+      <li><b>消す前に、<code>ls</code> で確かめる</b>:<code>rm</code> にゴミ箱はありません。特に <code>*</code>(「全部」を表す記号)を使うときは、同じ形で <code>ls</code> して、何が消えるかを先に見ます</li>
+      <li><b>攻撃者も <code>rm</code> を使う</b>:サーバーに入りこんだ攻撃者は、足あとを消すために記録を消すことがあります。だから大事な記録は、別のサーバーにも送って保管しておきます。記録が急に消えたり短くなったりしたら、侵入のサインかもしれません</li>
+    </ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>演習で、<code>/var/log</code> の中には書きこめなかったよね。ふつうの利用者が、大事な記録を勝手に変えたり消したりできないようになっているんだ。このしくみは、レッスン6の「権限」でくわしく見よう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s8">
+  <div class="scene-head"><span class="scene-no">⑧</span><h2 id="s8">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>mkdir 名前</code></th><td>ディレクトリを作る</td></tr>
+        <tr><th scope="row"><code>touch 名前</code></th><td>空のファイルを作る</td></tr>
+        <tr><th scope="row"><code>cp 元 先</code></th><td>コピーする(「先」がディレクトリなら、その中に写しを作る)</td></tr>
+        <tr><th scope="row"><code>cp -r 元 先</code></th><td>ディレクトリを中身ごとコピーする</td></tr>
+        <tr><th scope="row"><code>mv 元 先</code></th><td>動かす(「先」がディレクトリのとき)/名前を変える(新しい名前のとき)</td></tr>
+        <tr><th scope="row"><code>rm 名前</code></th><td>ファイルを消す(ゴミ箱はない)</td></tr>
+        <tr><th scope="row"><code>rm -r 名前</code></th><td>ディレクトリを中身ごと消す</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン3 クリア！</b>
+    <span class="note">作業場所の準備はばっちりだね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>作業場所ができたね。次は、たくさんのファイルや長い記録の中から、目当てのものを「探す」方法だよ。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン4:探す へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 3: mkdir / touch / cp / mv / rm while setting up a case folder → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 3, HOME = "/home/mamoru", CASE = HOME + "/case1203";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  /* lesson pages in TOC order: [intro, lesson1..8, certificate] */
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[4] && pages[4].href){ next.href = "../" + pages[4].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン4:探す(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {t1:false, t2:false, q1:false, t3:false, t4:false, q2:false, q3:false};
+  var STEPS = {t1:"演習1:mkdir で case1203 を作って、ls で確かめる", t2:"演習2:cp で記録をコピーし、touch でメモを作る", q1:"クイズ:元を残してもう1つ作るコマンドを答える",
+               t3:"演習3:mv で名前を変えて、報告書を動かす", t4:"演習4:rm と rm -r で片づける(case1203 は残す)", q2:"クイズ:消したファイルのゆくえを答える",
+               q3:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  /* ---- a small checklist under each terminal ---- */
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- the practice server; each exercise starts from the state the previous one should have left ---- */
+  var LOG = ["12/03 00:00:01 203.0.113.50 GET /index.html 200", "12/03 00:00:04 192.0.2.81 GET /news.html 200",
+             "12/03 02:13:05 198.51.100.23 GET /admin 404", "12/03 02:13:05 198.51.100.23 GET /administrator 404",
+             "12/03 02:13:06 198.51.100.23 GET /admin.php 404", "12/03 23:59:58 203.0.113.77 GET /index.html 200"].join("\n");
+  var D = MockShell.dir, F = MockShell.file;
+  function server(stage){
+    var home = {"memo.txt": F("マモル君へ\n調べものは、元の記録をコピーしてから始めよう。  ― リー")};
+    if (stage >= 2) home.case1203 = D({});
+    if (stage >= 3){ home.case1203 = D({"access.log": F(LOG), "notes.txt": F("")}); home["report-draft.txt"] = F("12/03 夜のアクセスについて(書きかけ)"); }
+    if (stage >= 4){
+      home.case1203 = D({"access-1203.log": F(LOG), "notes.txt": F(""), "report-draft.txt": F("12/03 夜のアクセスについて(書きかけ)")});
+      delete home["report-draft.txt"];
+      home["tmp1.txt"] = F("test"); home["tmp2.txt"] = F("test");
+      home["old-test"] = D({"a.txt": F("test"), "b.txt": F("test")});
+    }
+    return D({
+      home: D({ mamoru: D(home) }),
+      etc: D({ hostname: F("kagimaru") }),
+      var: D({ log: D({ nginx: D({ "access.log": F(LOG) }) }) }),
+      tmp: D({})
+    });
+  }
+  var HELP = ["使えるコマンド:", "  mkdir 名前              ディレクトリを作る", "  touch 名前              空のファイルを作る", "  cp 元 先 / cp -r 元 先  コピーする(-r でディレクトリごと)",
+              "  mv 元 先                動かす・名前を変える", "  rm 名前 / rm -r 名前    消す(-r でディレクトリごと。ゴミ箱はない)",
+              "  pwd / ls / cd           場所の確認と移動(レッスン1)", "  cat / head / tail / less  ファイルを読む(レッスン2)", "  clear                   画面を消す",
+              "Tabキー:ファイル名やディレクトリ名の続きを、自動で入れてくれる"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, stage, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, help: HELP, welcome: WELCOME, fs: server(stage)};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+  function isDir(sh, p){ var n = sh.node(p); return !!(n && n.d); }
+  function isFile(sh, p){ var n = sh.node(p); return !!(n && n.f != null); }
+
+  /* single choice: a wrong pick is crossed out with its own reason */
+  function single(key, options, answer, explain, wrong){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1: mkdir --- */
+  var t1 = tasks("t1Tasks", [["mk", "mkdir case1203 で、ディレクトリを作る"], ["ls", "ls で、できたか確かめる"]], function(){
+    finish("t1"); result($("t1Res"), "ok", "できた！ ", "case1203 が、青い色(ディレクトリの色)で表示されました。");
+  });
+  shell("t1", 1, {hint: "mkdir のあとに、作りたいディレクトリの名前を書く。", answer: "mkdir case1203",
+    after: function(i, sh){
+      if (isDir(sh, CASE)) t1("mk");
+      if (i.name === "mkdir" && !isDir(sh, CASE)) result($("t1Res"), "info", "おしい:", "ディレクトリはできましたが、名前がちがうようです。case1203 で作ってみよう。");
+      if (i.name === "ls" && isDir(sh, CASE)) t1("ls");
+    }});
+
+  /* --- exercise 2: cp + touch --- */
+  var t2 = tasks("t2Tasks", [["cp", "cp で access.log を case1203 にコピーする"], ["touch", "touch で case1203/notes.txt を作る"]], function(){
+    finish("t2"); result($("t2Res"), "ok", "準備OK！ ", "元の記録は /var/log/nginx に残ったまま。調べるのは case1203 の中の写しです。ls case1203 で中身も確かめてみよう。");
+  });
+  shell("t2", 2, {hint: "コピーは「cp 元 先」。先にディレクトリ名を書くと、その中に写しができる。", answer: "cp /var/log/nginx/access.log case1203/",
+    after: function(i, sh){
+      if (isFile(sh, CASE + "/access.log")) t2("cp");
+      if (isFile(sh, CASE + "/notes.txt")) t2("touch");
+      if (i.name === "mv" && !isFile(sh, "/var/log/nginx/access.log")) result($("t2Res"), "ng", "あれっ:", "mv だと、元の場所から記録がなくなってしまいます。ここは cp を使おう。");
+    }});
+  single("q1", ["A. cp", "B. mv", "C. rm"], 0,
+    "cp なら、元のファイルはそのまま残って、写しがもう1つできます。",
+    {1:"mv は「動かす」ので、元の場所からはなくなってしまいます。", 2:"rm は消すコマンドです。証拠がなくなってしまいます！"});
+
+  /* --- exercise 3: mv (rename + move) --- */
+  var t3 = tasks("t3Tasks", [["ren", "mv で case1203/access.log を access-1203.log に名前を変える"], ["move", "mv で report-draft.txt を case1203 の中へ動かす"]], function(){
+    finish("t3"); result($("t3Res"), "ok", "整理できた！ ", "調査に使うものが、ぜんぶ case1203 にまとまりました。ls case1203 で確かめてみよう。");
+  });
+  shell("t3", 3, {hint: "名前を変えるなら「mv 今の名前 新しい名前」。動かすなら「mv ファイル ディレクトリ/」。", answer: "mv case1203/access.log case1203/access-1203.log",
+    after: function(i, sh){
+      if (isFile(sh, CASE + "/access-1203.log") && !isFile(sh, CASE + "/access.log")) t3("ren");
+      if (isFile(sh, CASE + "/report-draft.txt") && !isFile(sh, HOME + "/report-draft.txt")) t3("move");
+    }});
+
+  /* --- exercise 4: rm / rm -r, without losing the case folder --- */
+  var t4 = tasks("t4Tasks", [["tmp", "rm で tmp1.txt と tmp2.txt を消す"], ["dir", "rm -r で old-test を中身ごと消す"]], function(){ check4(); });
+  var sh4 = null, lost = false;
+  function check4(){
+    if (!sh4) return;
+    if (!isDir(sh4, CASE)){ lost = true; result($("t4Res"), "ng", "あっ……！ ", "調査用の case1203 まで消してしまいました。本物のサーバーなら、もう元にもどせません。練習なので、ページを読みこみ直すと、やり直せます。"); return; }
+    if (!lost && done.t4 === false && !isFile(sh4, HOME + "/tmp1.txt") && !isFile(sh4, HOME + "/tmp2.txt") && !isDir(sh4, HOME + "/old-test")){
+      finish("t4"); result($("t4Res"), "ok", "片づいた！ ", "いらないものだけを消して、case1203 はちゃんと残っています。");
+    }
+  }
+  sh4 = shell("t4", 4, {hint: "ファイルは「rm 名前」(いくつか並べてもOK)。ディレクトリは「rm -r 名前」。", answer: "rm tmp1.txt tmp2.txt",
+    after: function(i, sh){
+      if (!isFile(sh, HOME + "/tmp1.txt") && !isFile(sh, HOME + "/tmp2.txt")) t4("tmp");
+      if (!isDir(sh, HOME + "/old-test")) t4("dir");
+      if (i.name === "rm") check4();
+    }});
+  single("q2", ["A. ゴミ箱に入るので、あとでもどせる", "B. ふつうは、もう元にもどせない", "C. 1時間たつと自動でもどる"], 1,
+    "rm にゴミ箱はありません。だから、消す前に ls で確かめる、大事なものはコピーを取っておく、という習慣が大切です。",
+    {0:"パソコンやスマホとちがって、rm で消したファイルはゴミ箱に入りません。", 2:"自動でもどるしくみはありません。"});
+
+  /* --- quiz 3: match each situation to a command --- */
+  var CMDS = ["mkdir", "touch", "cp", "mv", "rm"];
+  var SCENES = [
+    {t:"新しい調査のための作業場所を作りたい", a:0},
+    {t:"設定ファイルを書きかえる前に、控えを取っておきたい", a:2},
+    {t:"ファイルの名前を、わかりやすいものに変えたい", a:3},
+    {t:"もう使わない練習用のファイルを片づけたい", a:4}
+  ];
+  var q3 = $("q3"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q3.appendChild(row);
+  });
+  $("q3Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q3Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q3.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q3Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "作るなら mkdir、控えを取るなら cp、名前を変えるなら mv、片づけるなら rm。touch は、空のメモ用ファイルを用意するときに使います。");
+    finish("q3");
+  });
+})();
+</script>
+</body>
+</html>

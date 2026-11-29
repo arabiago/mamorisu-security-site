@@ -93,13 +93,13 @@ var TOC = [
     { title: "コースの紹介と約束", href: "linux/index.html", lab: true },
     { title: "レッスン1 いまどこ？(pwd・ls・cd)", href: "linux/lesson1.html", lab: true },
     { title: "レッスン2 ファイルを読む(cat・head・tail・less)", href: "linux/lesson2.html", lab: true },
-    { title: "レッスン3 作る・動かす・消す", href: null, lab: true },
-    { title: "レッスン4 探す", href: null, lab: true },
-    { title: "レッスン5 つなげる(パイプ)", href: null, lab: true },
-    { title: "レッスン6 だれが使える？(権限)", href: null, lab: true },
-    { title: "レッスン7 いま何が動いている？", href: null, lab: true },
-    { title: "レッスン8 総仕上げ:あやしいログインを探せ", href: null, lab: true },
-    { title: "修了証", href: null }
+    { title: "レッスン3 作る・動かす・消す(mkdir・touch・cp・mv・rm)", href: "linux/lesson3.html", lab: true },
+    { title: "レッスン4 探す(find・grep)", href: "linux/lesson4.html", lab: true },
+    { title: "レッスン5 つなげる(パイプ・wc・sort・uniq)", href: "linux/lesson5.html", lab: true },
+    { title: "レッスン6 だれが使える？(ls -l・chmod・sudo)", href: "linux/lesson6.html", lab: true },
+    { title: "レッスン7 いま何が動いている？(top・ps・ss)", href: "linux/lesson7.html", lab: true },
+    { title: "レッスン8 総仕上げ:あやしいログインを探せ", href: "linux/lesson8.html", lab: true },
+    { title: "修了証", href: "linux/certificate.html" }
   ]}
 ];
 

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン7 いま何が動いている？</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">はじめてのLinuxコマンド</span>
+  <h1>レッスン7 いま何が動いている？</h1>
+  <p class="sub">サーバーの中で動いているプログラムと、その通信相手を調べる</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>top</code> <code>ps</code> <code>ss</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">サーバーが、なんだか重い</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>マモル君、ちょっと来て。Webサイトの表示が、きのうから遅いっていう連絡があったんだ。夜中のアクセスはもう落ち着いているのに、サーバーがずっと重い。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>パソコンが重いときは、タスクマネージャーで、何が動いているか見ますよね。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そう、それのLinux版を使おう。サーバーの中で動いているプログラムを<strong>プロセス</strong>という。いま、どんなプロセスが動いているか見てみよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">今日の3つのコマンド</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">わかること</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>top</code></th><td>いま、力(CPU)をたくさん使っているプロセスの順位</td><td>教室で、いちばん大声で話している人を探す</td></tr>
+        <tr><th scope="row"><code>ps aux</code></th><td>動いている全部のプロセスの一覧(だれが、何を動かしているか)</td><td>出席簿で、全員の名前と席を見る</td></tr>
+        <tr><th scope="row"><code>ss -tn</code></th><td>サーバーが、いまどこと通信しているか</td><td>だれが、だれと電話しているかを見る</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">プロセス</span><span class="term">動いているプログラム1つ1つ</span><span class="def">ファイルとして置いてあるプログラムが、動きはじめるとプロセスになる。1つ1つに番号(PID)と、動かしている利用者がある。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:力を使っているのはだれ？(top)</h2></div>
+  <p><code>top</code> は、CPU(コンピュータの頭脳)をたくさん使っている順にプロセスを並べます。本物は数秒ごとに表示が新しくなり、<code>q</code> で終わります。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro"><code>top</code> を打って、いちばん上(CPUをいちばん使っているプロセス)を確かめよう。見たら <code>q</code> で終わります。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:いちばん上は？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">CPUを97%以上使っていたプロセスの名前は？</p>
+    <div class="opts mono" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:正体を確かめる(ps aux)</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>kswapd0 って、むずかしそうな名前ですね。Linuxの大事な部品なんでしょうか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>本物の kswapd0 は、Linuxの中心部分が動かすもので、ふつうはほとんど力を使わない。<code>ps aux</code> で、くわしく見てみよう。パイプで <code>grep</code> につなげば、名前でしぼりこめるよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">まず <code>ps aux</code> で全部のプロセスを見よう。次に <code>ps aux | grep kswapd0</code> で、kswapd0 だけにしぼります。</p>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="tablewrap">
+    <table class="vs pt-logline">
+      <thead><tr><th scope="col">USER</th><th scope="col">PID</th><th scope="col">%CPU</th><th scope="col">%MEM</th><th scope="col">START</th><th scope="col">COMMAND</th></tr></thead>
+      <tbody><tr><td>動かしている利用者</td><td>プロセスの番号</td><td>CPUを使っている割合</td><td>メモリを使っている割合</td><td>動きはじめた日</td><td>動いているプログラム</td></tr></tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:どこがあやしい？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">2つの kswapd0 をくらべよう。CPUを使っているほうの、<strong>いちばんあやしい点</strong>は？</p>
+    <div class="opts" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:だれと通信している？(ss)</h2></div>
+  <p><code>ss</code> は、サーバーの通信を表示します。<code>-t</code> はTCP(ふつうのネット通信)、<code>-n</code> は名前に直さず数字のまま、<code>-p</code> はどのプロセスの通信か、という意味です。ほかの利用者のプロセス名を見るには、レッスン6の <code>sudo</code> が必要です。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">まず <code>ss -tn</code> で、いまの通信を見よう。次に <code>sudo ss -tnp</code> で、どのプロセスの通信かも表示させます。</p>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:通信相手は？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">kswapd0 は、どこと通信していた？</p>
+    <div class="opts mono" id="q3"></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+  <div id="t3Talk" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>本物の名前をまねして、/tmp のかくしディレクトリから動いて、外とずっと通信している……。すぐに止めましょう！</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>あわてないで。まず、いま見たことを<strong>記録に残す</strong>。止めてしまうと、何が動いていたかを確かめられなくなるからね。それから責任者に報告して、相談して止める。これは、勝手にサーバーの力を使って<strong>暗号資産をほり出すプログラム</strong>の手口によく似ている。</p></div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>動かしている利用者は「test」でした。そんなアカウント、使っているんですか？</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>……ずっと前に、動作の確認に作ったアカウントだ。もう使っていないはずなのに。だれかが、このアカウントでログインしたのかもしれない。次のレッスンで、ログインの記録を調べよう。</p></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q4"></div>
+    <div class="btns"><button class="btn" type="button" id="q4Check">答え合わせ</button></div>
+    <p class="res" id="q4Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの見張り方</h3>
+    <ul>
+      <li><b>ふだんの姿を知っておく</b>:いつもどんなプロセスが、どれくらい力を使っているかを知っていると、「いつもとちがう」にすぐ気づけます</li>
+      <li><b>名前だけで信じない</b>:攻撃者は、本物そっくりの名前をつけてかくれます。だれが動かしているか、どこから動いているか(場所)、何と通信しているかを、あわせて確かめます</li>
+      <li><b>待ち受けている入口も見る</b>:<code>ss -tln</code>(l は listen=待ち受け)で、外からの接続を待っている入口(ポート)の一覧が見られます。知らない入口が開いていたら要注意です</li>
+      <li><b>止める前に、記録する</b>:あやしいプロセスを見つけても、すぐに止めない。表示を記録して、責任者に報告し、相談してから止めます。止めるときは <code>kill</code> というコマンドを使いますが、まちがえて大事なプロセスを止めないよう、PIDをよく確かめます</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>top</code></th><td>CPUをたくさん使っている順に、プロセスを表示する(<code>q</code> で終わる)</td></tr>
+        <tr><th scope="row"><code>ps aux</code></th><td>動いている全部のプロセスを表示する</td></tr>
+        <tr><th scope="row"><code>ps aux | grep 名前</code></th><td>名前でプロセスをしぼりこむ</td></tr>
+        <tr><th scope="row"><code>ss -tn</code></th><td>いまの通信を表示する(数字のまま)</td></tr>
+        <tr><th scope="row"><code>sudo ss -tnp</code></th><td>どのプロセスの通信かも表示する</td></tr>
+        <tr><th scope="row"><code>ss -tln</code></th><td>外からの接続を待ち受けている入口(ポート)を表示する</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン7 クリア！</b>
+    <span class="note">あやしいプロセスを見つけたね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン8:総仕上げ へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 7: top / ps aux / ss -tnp to find a disguised process → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 7, HOME = "/home/mamoru";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[8] && pages[8].href){ next.href = "../" + pages[8].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン8:総仕上げ(準備中)";
+
+  var done = {t1:false, q1:false, t2:false, q2:false, t3:false, q3:false, q4:false};
+  var STEPS = {t1:"演習1:top で、CPUを使っているプロセスを見る", q1:"クイズ:いちばん上のプロセスを答える", t2:"演習2:ps aux と grep で、正体を確かめる",
+               q2:"クイズ:あやしい点を答える", t3:"演習3:ss -tn と sudo ss -tnp で、通信相手を調べる", q3:"クイズ:通信相手を答える", q4:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- what is running on the server (made up for this lesson) ---- */
+  var PROCS = [
+    {user: "root", pid: 1, cpu: 0.0, mem: 0.1, start: "Nov23", cmd: "/sbin/init"},
+    {user: "root", pid: 2, cpu: 0.0, mem: 0.0, start: "Nov23", cmd: "[kthreadd]"},
+    {user: "root", pid: 61, cpu: 0.0, mem: 0.0, start: "Nov23", cmd: "[kswapd0]"},
+    {user: "root", pid: 412, cpu: 0.1, mem: 0.0, start: "Nov23", cmd: "/usr/sbin/cron -f"},
+    {user: "root", pid: 812, cpu: 0.0, mem: 0.2, start: "Nov23", cmd: "/usr/sbin/sshd -D"},
+    {user: "root", pid: 901, cpu: 0.0, mem: 0.3, start: "Nov23", cmd: "nginx: master process /usr/sbin/nginx"},
+    {user: "www-data", pid: 902, cpu: 0.4, mem: 0.4, start: "Nov23", cmd: "nginx: worker process"},
+    {user: "mysql", pid: 950, cpu: 0.8, mem: 4.1, start: "Nov23", cmd: "/usr/sbin/mysqld"},
+    {user: "test", pid: 4242, cpu: 97.8, mem: 12.5, start: "Dec04", cmd: "/tmp/.cache/kswapd0 -o 198.51.100.200:3333 --quiet"},
+    {user: "lee", pid: 5120, cpu: 0.0, mem: 0.1, start: "10:02", cmd: "-bash"},
+    {user: "mamoru", pid: 5301, cpu: 0.0, mem: 0.1, start: "10:10", cmd: "-bash"}
+  ];
+  var NET = {
+    listen: [
+      {local: "0.0.0.0:22", proc: "sshd", pid: 812, user: "root"}, {local: "0.0.0.0:80", proc: "nginx", pid: 901, user: "root"},
+      {local: "0.0.0.0:443", proc: "nginx", pid: 901, user: "root"}, {local: "127.0.0.1:3306", proc: "mysqld", pid: 950, user: "mysql"}
+    ],
+    estab: [
+      {local: "192.0.2.10:22", peer: "192.0.2.44:51022", proc: "sshd", pid: 5118, user: "root"},
+      {local: "192.0.2.10:22", peer: "192.0.2.81:50112", proc: "sshd", pid: 5299, user: "root"},
+      {local: "192.0.2.10:443", peer: "203.0.113.50:61001", proc: "nginx", pid: 902, user: "www-data"},
+      {local: "192.0.2.10:48210", peer: "198.51.100.200:3333", proc: "kswapd0", pid: 4242, user: "test"}
+    ]
+  };
+  var D = MockShell.dir, F = MockShell.file;
+  function server(){
+    return D({
+      home: D({ mamoru: D({ "memo.txt": F("マモル君へ\nサーバーが重い原因を探そう。  ― リー"), case1203: D({ "notes.txt": F("(調査メモ)", {mode: "600"}) }) }),
+                lee: D({}, {deny: true, mode: "700", owner: "lee", group: "lee"}), test: D({}, {deny: true, mode: "700", owner: "test", group: "test"}) }),
+      etc: D({ hostname: F("kagimaru") }),
+      tmp: D({ ".cache": D({ kswapd0: F("(プログラムなので、文字としては読めません)", {mode: "755", owner: "test", group: "test"}) }, {mode: "755", owner: "test", group: "test"}) }),
+      var: D({ log: D({ "auth.log": F("(レッスン8で使います)", {mode: "640", group: "adm"}) }) })
+    });
+  }
+  var HELP = ["使えるコマンド:", "  top                      CPUを使っている順に表示(q で終わる)", "  ps / ps aux              動いているプロセスを表示", "  ss -tn / ss -tln         通信 / 待ち受けている入口を表示(-p でプロセス名も)",
+              "  sudo コマンド            そのコマンドだけ、管理者(root)として動かす", "  A | grep 文字            パイプでしぼりこむ", "  ls -la / cd / cat … これまでのコマンド", "  clear                    画面を消す"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, groups: ["mamoru", "adm"], procs: PROCS, net: NET, help: HELP, welcome: WELCOME, fs: server()};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+  function names(i){ return (i.stages || []).map(function(s){ return s.name; }); }
+
+  function single(key, options, answer, explain, wrong, onOk){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key); if (onOk) onOk();
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1: top --- */
+  var t1 = tasks("t1Tasks", [["top", "top を打って、いちばん上を見て、q で終わる"]], function(){
+    finish("t1"); result($("t1Res"), "ok", "見つけた！ ", "いちばん上は、利用者 test の kswapd0。CPUを97.8%も使っていました。ほかのプロセスは、ほとんど力を使っていません。");
+  });
+  shell("t1", {hint: "top と打つだけ。終わるときは q。", answer: "top", after: function(i){ if (i.name === "top") t1("top"); }});
+  single("q1", ["A. nginx", "B. kswapd0", "C. mysqld"], 1,
+    "kswapd0 が、CPUを97.8%も使っていました。Webサイトが遅いのは、これが力をひとりじめしているからかもしれません。",
+    {0:"nginx(Webサーバー)は、0.4%しか使っていません。", 2:"mysqld(データベース)は、0.8%しか使っていません。"});
+
+  /* --- exercise 2: ps aux | grep --- */
+  var t2 = tasks("t2Tasks", [["aux", "ps aux で、全部のプロセスを見る"], ["grep", "ps aux | grep kswapd0 で、しぼりこむ"]], function(){
+    finish("t2"); result($("t2Res"), "ok", "2つ出てきた！ ", "[kswapd0](root、CPU 0.0%)と、/tmp/.cache/kswapd0(test、CPU 97.8%)。同じ名前なのに、ずいぶんちがいます。");
+  });
+  shell("t2", {hint: "ps aux のうしろに | grep kswapd0 をつなぐ。", answer: "ps aux | grep kswapd0",
+    after: function(i){
+      var n = names(i);
+      if (n[0] === "ps" && i.stages[0].aux && !i.pipe) t2("aux");
+      if (n[0] === "ps" && i.stages[0].aux && n.indexOf("grep") > 0 && i.stages[n.indexOf("grep")].operands[0] === "kswapd0") { t2("aux"); t2("grep"); }
+    }});
+  single("q2", ["A. ほかの利用者(test)が、/tmp のかくしディレクトリから動かしている", "B. 名前が英語と数字でできている", "C. PIDの番号が大きい"], 0,
+    "本物の kswapd0 は [ ] でかこまれていて、root(Linuxの中心部分)が動かします。もう1つは、利用者 test が、ファイル置き場の /tmp の中の、かくしディレクトリ(.cache)から動かしていました。本物の名前をまねして、かくれようとしていたのです。",
+    {1:"名前の文字だけでは、あやしいかどうかは決められません。本物も同じ名前です。", 2:"PIDは、動きはじめた順に付く番号です。大きいだけでは、あやしくありません。"});
+
+  /* --- exercise 3: ss --- */
+  var t3 = tasks("t3Tasks", [["tn", "ss -tn で、いまの通信を見る"], ["tnp", "sudo ss -tnp で、プロセス名も表示する"]], function(){
+    finish("t3"); result($("t3Res"), "ok", "つながっていた！ ", "kswapd0(PID 4242)が、外の 198.51.100.200 の3333番と、ずっと通信していました。");
+  });
+  shell("t3", {hint: "まず ss -tn。そのあと、頭に sudo を付けて、-p も足す。", answer: "sudo ss -tnp",
+    after: function(i){
+      if (i.name !== "ss" || i.listen) return;
+      t3("tn");
+      if (i.showP && i.proc) t3("tnp");
+      else if (i.showP && !done.t3) result($("t3Res"), "info", "見えない:", "ほかの利用者のプロセス名は、root でないと表示されません。頭に sudo を付けてみよう。");
+    }});
+  single("q3", ["A. 203.0.113.50 の443番", "B. 192.0.2.44 の22番", "C. 198.51.100.200 の3333番"], 2,
+    "198.51.100.200 の3333番です。Webサイトの見学者でも、社内の人でもない相手と、サーバーのほうから通信していました。",
+    {0:"203.0.113.50 は、Webサイト(443番)を見に来ている人と nginx の通信です。", 1:"192.0.2.44 は、リー先輩がサーバーにログインしている通信(22番)です。"},
+    function(){ $("t3Talk").hidden = false; });
+
+  /* --- quiz 4: match each situation to a command --- */
+  var CMDS = ["top", "ps aux", "ss -tn", "ss -tln"];
+  var SCENES = [
+    {t:"サーバーが重い。いちばん力を使っているプロセスを知りたい", a:0},
+    {t:"動いている全部のプロセスと、それを動かしている利用者を見たい", a:1},
+    {t:"サーバーが、いま外のどこと通信しているか知りたい", a:2},
+    {t:"外からの接続を待っている入口(ポート)を確かめたい", a:3}
+  ];
+  var q4 = $("q4"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q4.appendChild(row);
+  });
+  $("q4Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q4Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q4.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q4Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "重いなら top、一覧なら ps aux、通信相手なら ss -tn、待ち受けの入口なら ss -tln。3つを組み合わせると、あやしいプロセスの正体が見えてきます。");
+    finish("q4");
+  });
+})();
+</script>
+</body>
+</html>

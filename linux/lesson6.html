@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン6 だれが使える？(権限)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">はじめてのLinuxコマンド</span>
+  <h1>レッスン6 だれが使える？(権限)</h1>
+  <p class="sub">ファイルごとに決まっている「だれが、何をしていいか」を読んで、変える</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>ls -l</code> <code>chmod</code> <code>sudo</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">「Permission denied」の正体</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>これまで、/var/log に書きこもうとしたり、/etc/ssl/private をのぞこうとしたりすると、「Permission denied」って言われました。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>1台のサーバーは、たくさんの人やプログラムが一緒に使う。だから、ファイルやディレクトリごとに<strong>「だれが、何をしていいか」</strong>が決まっているんだ。これを<strong>権限</strong>という。マモル君の調査メモ、ほかの人に読まれていないか、さっそく確かめてみよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ls -l の読み方</h2></div>
+  <p><code>ls -l</code>(l は long=くわしく)で、ファイルの権限や持ち主が表示されます。</p>
+  <div class="pt-term pt-term-static" aria-label="ls -l の表示の例">
+    <div class="term-out"><div class="t-cmd">$ ls -l notes.txt</div><div>-rw-r--r-- 1 mamoru mamoru   120 Dec  3 10:00 notes.txt</div></div>
+  </div>
+  <div class="tablewrap">
+    <table class="vs pt-logline">
+      <thead><tr><th scope="col">-</th><th scope="col">rw-</th><th scope="col">r--</th><th scope="col">r--</th><th scope="col">mamoru</th><th scope="col">mamoru</th><th scope="col">notes.txt</th></tr></thead>
+      <tbody><tr><td>種類(- ファイル、d ディレクトリ)</td><td>持ち主ができること</td><td>グループの人ができること</td><td>ほかの全員ができること</td><td>持ち主</td><td>グループ</td><td>名前</td></tr></tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">文字</th><th scope="col">ファイルでは</th><th scope="col">ディレクトリでは</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>r</code></th><td>読める(read)</td><td>中に何があるか見られる</td></tr>
+        <tr><th scope="row"><code>w</code></th><td>書きかえられる(write)</td><td>中にファイルを作ったり消したりできる</td></tr>
+        <tr><th scope="row"><code>x</code></th><td>プログラムとして動かせる(execute)</td><td>中に入れる(cd できる)</td></tr>
+        <tr><th scope="row"><code>-</code></th><td colspan="2">その権限がない</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">権限(パーミッション)</span><span class="term">だれが、何をしていいかの決まり</span><span class="def">「持ち主」「グループ」「ほかの全員」の3組に、それぞれ「読む r・書く w・動かす x」を許すかどうかを決める。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:権限を読む</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">まず <code>ls -l</code> で、case1203 の中のファイルの権限を見よう。次に <code>ls -l /home</code> で、ほかの人の部屋の権限も見てみます。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:調査メモはだいじょうぶ？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">notes.txt は <code>-rw-r--r--</code> でした。このサーバーを使っている<strong>ほかの人</strong>は、notes.txt をどうできる？</p>
+    <div class="opts" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>調査メモには、あやしいIPアドレスや、パスワードが漏れていた場所まで書いてあります。だれでも読めるのは、まずいですね……。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>反対に、/home/lee は <code>drwx------</code>。わたしの部屋は、わたししか入れないようにしてある。マモル君のメモも、そうしておこう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:権限を変える(chmod)</h2></div>
+  <p><code>chmod 数字 ファイル</code> で権限を変えます(change mode の略)。数字は、<strong>r=4、w=2、x=1</strong> を足したものを、「持ち主・グループ・ほかの全員」の順に3つ並べます。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">数字</th><th scope="col">表示</th><th scope="col">意味</th><th scope="col">よく使う場面</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>600</code></th><td><code>rw-------</code></td><td>自分だけ読み書きできる</td><td>秘密のメモ、鍵のファイル</td></tr>
+        <tr><th scope="row"><code>644</code></th><td><code>rw-r--r--</code></td><td>自分は読み書き、ほかの人は読むだけ</td><td>ふつうのファイル、公開するページ</td></tr>
+        <tr><th scope="row"><code>755</code></th><td><code>rwxr-xr-x</code></td><td>自分は全部、ほかの人は読んで動かせる</td><td>ディレクトリ、みんなが使うプログラム</td></tr>
+        <tr><th scope="row"><code>700</code></th><td><code>rwx------</code></td><td>自分だけ全部できる</td><td>自分専用のディレクトリ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">6 = 4(r) + 2(w)、7 = 4 + 2 + 1、5 = 4 + 1、0 = なし、です。<code>chmod o-r ファイル</code>(ほかの全員 o から、読む r を取る)のように、文字で書く方法もあります。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">notes.txt を、自分だけが読み書きできる権限にしよう。変えたら <code>ls -l</code> で確かめます。</p>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:だれでも何でもできる</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">「うまく動かないから、とりあえず <code>chmod 777</code> にしよう」。これは、どういう意味？</p>
+    <div class="opts" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:管理者の力を借りる(sudo)</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>レッスン4で見つけた、パスワード入りの控え <code>config.php.bak</code>。だれでもダウンロードできる場所に置いたままだから、片づけよう。消してしまうと証拠がなくなるから、case1203 に<strong>動かして</strong>保管するよ。</p></div>
+  <p>Webサイトのファイルの持ち主は <code>root</code>(ルート)。サーバーの<strong>管理者</strong>で、何でもできる特別な利用者です。ふつうの利用者が管理者の作業をするときは、コマンドの前に <code>sudo</code> を付けます。そのコマンド1つだけ、root として動きます。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">まず、ふつうに <code>mv /var/www/html/config.php.bak .</code>(最後の <code>.</code> は「いまいる場所」)を打ってみよう。だめだったら、前に <code>sudo</code> を付けてもう一度。最後に <code>tail -n 1 /var/log/auth.log</code> で、記録を確かめます。</p>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+  <div id="t3Talk" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>auth.log に、ぼくが sudo で何をしたか、ちゃんと書いてありました！</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>sudo は何でもできるぶん、<strong>だれが、いつ、何をしたか</strong>が必ず記録される。sudo を使える人を少なくしぼって、記録を見張っておく。それが、管理者の力を安全に使うコツなんだ。</p></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q3"></div>
+    <div class="btns"><button class="btn" type="button" id="q3Check">答え合わせ</button></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの権限の考え方</h3>
+    <ul>
+      <li><b>必要な人に、必要なぶんだけ</b>:権限は、できるだけしぼるのが基本です(<b>最小権限</b>)。もしアカウントが乗っ取られても、できることが少なければ、被害も小さくすみます</li>
+      <li><b><code>chmod 777</code> は使わない</b>:「動かないから全部許す」は、攻撃者にも全部許すことになります。何の権限が足りないのかを、<code>ls -l</code> で確かめて、必要なものだけ足します</li>
+      <li><b>秘密のファイルは 600</b>:パスワードや鍵のファイルは、自分だけが読めるようにします。サーバーにログインするための鍵のファイルは、ほかの人が読める権限だと、使うことさえ断られます</li>
+      <li><b>sudo の記録を見張る</b>:攻撃者は、ふつうの利用者として入りこんだあと、root の力を手に入れようとします(<b>権限昇格</b>)。見覚えのない sudo の記録は、侵入のサインかもしれません</li>
+    </ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>ファイルの次は、サーバーの中で「いま動いているもの」だよ。知らないプログラムが、こっそり動いていないか確かめる方法を見ていこう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>ls -l</code></th><td>権限・持ち主・大きさなどを、くわしく表示する</td></tr>
+        <tr><th scope="row"><code>chmod 600 ファイル</code></th><td>自分だけ読み書きできるようにする</td></tr>
+        <tr><th scope="row"><code>chmod 644 ファイル</code></th><td>自分は読み書き、ほかの人は読むだけにする</td></tr>
+        <tr><th scope="row"><code>chmod o-r ファイル</code></th><td>ほかの全員(o)から、読む権限(r)を取る</td></tr>
+        <tr><th scope="row"><code>sudo コマンド</code></th><td>そのコマンドだけ、管理者(root)として動かす(記録が残る)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン6 クリア！</b>
+    <span class="note">権限の読み書きはばっちりだね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン7:いま何が動いている？ へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 6: ls -l / chmod / sudo on the case folder and the leaked backup → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 6, HOME = "/home/mamoru", CASE = HOME + "/case1203", BAK = "/var/www/html/config.php.bak";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[7] && pages[7].href){ next.href = "../" + pages[7].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン7:いま何が動いている？(準備中)";
+
+  var done = {t1:false, q1:false, t2:false, q2:false, t3:false, q3:false};
+  var STEPS = {t1:"演習1:ls -l で case1203 と /home の権限を見る", q1:"クイズ:調査メモをほかの人がどうできるか答える", t2:"演習2:chmod で notes.txt を自分だけのものにする",
+               q2:"クイズ:chmod 777 の意味を答える", t3:"演習3:sudo で控えを動かして、記録を確かめる", q3:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  var D = MockShell.dir, F = MockShell.file;
+  var NOTES = "調査メモ(12/03)\n・198.51.100.23:管理画面を探したあと、ログインを6回失敗\n・203.0.113.200:1週間で38回ログインに失敗\n・/var/www/html/config.php.bak にデータベースのパスワードが残っていた";
+  var AUTH = ["12/05 09:58:12 kagimaru sshd: Accepted publickey for lee from 192.0.2.44",
+              "12/05 10:02:40 kagimaru sudo: lee : USER=root ; COMMAND=systemctl reload nginx",
+              "12/05 10:10:03 kagimaru sshd: Accepted password for mamoru from 192.0.2.81"].join("\n");
+  function server(){
+    return D({
+      home: D({
+        mamoru: D({
+          "memo.txt": F("マモル君へ\n調査メモは、ほかの人に読まれないようにね。  ― リー"),
+          case1203: D({
+            "access-1203.log": F("(レッスン4で使った記録)"), "week.log": F("(レッスン5で使った記録)"),
+            "notes.txt": F(NOTES, {mode: "644"}), "report-draft.txt": F("12/03 夜のアクセスについて(書きかけ)")
+          })
+        }),
+        lee: D({ "todo.txt": F("") }, {deny: true, mode: "700", owner: "lee", group: "lee"})
+      }),
+      etc: D({
+        hostname: F("kagimaru"), passwd: F("root:x:0:0:root:/root:/bin/bash\nlee:x:1000:1000::/home/lee:/bin/bash\nmamoru:x:1001:1001::/home/mamoru:/bin/bash"),
+        shadow: F("root:$y$練習用のにせもの…:20000:0:99999:7:::\nlee:$y$練習用のにせもの…:20000:0:99999:7:::", {mode: "640", group: "shadow"})
+      }),
+      var: D({
+        log: D({ "auth.log": F(AUTH, {mode: "640", group: "adm"}), nginx: D({"access.log": F("(このレッスンでは使いません)")}) }),
+        www: D({ html: D({
+          "index.html": F("<h1>カギマル・セキュリティ</h1>"),
+          "config.php": F("<?php // 設定(省略) ?>", {mode: "640", group: "www-data"}),
+          "config.php.bak": F("<?php\n$db_password = \"Kuri-Yuki-2025\";  // 練習用のにせパスワード\n?>", {owner: "root", group: "root", mode: "644"})
+        }) })
+      }),
+      tmp: D({})
+    });
+  }
+  var HELP = ["使えるコマンド:", "  ls -l / ls -l 場所       権限・持ち主などをくわしく表示", "  chmod 600 ファイル       権限を変える(数字か、o-r のような文字で)",
+              "  sudo コマンド            そのコマンドだけ、管理者(root)として動かす", "  whoami                   いまの自分の名前", "  pwd / cd / cat / tail / mv / cp / grep … これまでのコマンド", "  clear                    画面を消す"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, cwd: CASE, groups: ["mamoru", "adm"], sudoLog: "/var/log/auth.log", help: HELP, welcome: WELCOME, fs: server()};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+
+  function single(key, options, answer, explain, wrong){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1: read permissions --- */
+  var t1 = tasks("t1Tasks", [["here", "ls -l で、case1203 の中を見る"], ["home", "ls -l /home で、みんなの部屋を見る"]], function(){
+    finish("t1"); result($("t1Res"), "ok", "読めた！ ", "notes.txt は -rw-r--r--(ほかの人も読める)。/home/lee は drwx------(リー先輩だけ)でした。");
+  });
+  shell("t1", {hint: "ls に -l を付ける。場所を書かなければ、いまいる場所。", answer: "ls -l",
+    after: function(i){
+      if (i.name !== "ls" || !i.long) return;
+      var target = i.operands[0] || ".";
+      if ((target === "." && i.cwd === CASE) || /case1203\/?$/.test(target)) t1("here");
+      if (/^\/home\/?$/.test(target) || (target === ".." && i.cwd === HOME)) t1("home");
+    }});
+  single("q1", ["A. 読めるけど、書きかえられない", "B. 読めないし、書きかえられない", "C. 読めるし、書きかえられる"], 0,
+    "いちばん右の r-- が「ほかの全員」の権限です。r(読む)はあるけれど、w(書く)はない。つまり、だれでも中身を読めてしまいます。",
+    {1:"右の3文字 r-- をよく見よう。r があります。", 2:"右の3文字 r-- には、w がありません。書きかえはできません。"});
+
+  /* --- exercise 2: chmod --- */
+  var sh2 = null;
+  var t2 = tasks("t2Tasks", [["chmod", "chmod で notes.txt を自分だけ読み書きできるようにする"], ["check", "ls -l で、-rw------- になったか確かめる"]], function(){
+    finish("t2"); result($("t2Res"), "ok", "守れた！ ", "notes.txt は -rw-------。もう、マモル君にしか読めません。");
+  });
+  function notesMode(){ var n = sh2 && sh2.node(CASE + "/notes.txt"); return n ? (n.mode != null ? n.mode : 420) : null; }
+  sh2 = shell("t2", {hint: "自分だけ読み書きなら 600。chmod のあとに数字、そのあとにファイル名。", answer: "chmod 600 notes.txt",
+    after: function(i){
+      var m = notesMode();
+      if (i.name === "chmod"){
+        if (m != null && (m & 63) === 0 && (m & 384) === 384) t2("chmod");
+        else if (m != null && (m & 63) !== 0 && !done.t2) result($("t2Res"), "info", "まだ:", "グループやほかの人に、まだ何かの権限が残っています(" + m.toString(8) + ")。600 にしてみよう。");
+        else if (m != null && (m & 384) !== 384 && !done.t2) result($("t2Res"), "info", "あれ？ ", "自分も読み書きできなくなってしまいました。600 にしよう。");
+      }
+      if (i.name === "ls" && i.long && m != null && (m & 63) === 0 && (m & 384) === 384) t2("check");
+    }});
+  single("q2", ["A. だれでも読めて、書きかえられて、動かせる", "B. 自分だけが、何でもできる", "C. だれも何もできない"], 0,
+    "7 = 4 + 2 + 1 で、r・w・x の全部。それを持ち主・グループ・ほかの全員に許すので、攻撃者が入りこんだら、書きかえも自由です。足りない権限だけを足しましょう。",
+    {1:"「自分だけ何でも」なら 700 です。777 は、3つとも 7 です。", 2:"だれも何もできないのは 000 です。"});
+
+  /* --- exercise 3: sudo --- */
+  var sh3 = null;
+  var t3 = tasks("t3Tasks", [["denied", "sudo なしで mv して、断られるのを確かめる"], ["sudo", "sudo mv で、控えを case1203 に動かす"], ["log", "tail -n 1 /var/log/auth.log で、sudo の記録を見る"]], function(){
+    finish("t3"); $("t3Talk").hidden = false;
+    result($("t3Res"), "ok", "片づいた！ ", "パスワード入りの控えは、だれもダウンロードできない case1203 に移りました。");
+  });
+  var triedPlain = false;
+  sh3 = shell("t3", {hint: "前のコマンドの頭に「sudo 」を付ける。↑キーで前のコマンドを呼び出せる。", answer: "sudo mv /var/www/html/config.php.bak .",
+    after: function(i, sh){
+      var moved = !sh.node(BAK) && !!sh.node(CASE + "/config.php.bak");
+      if (i.name === "mv" && i.sudo && moved){ t3("denied"); t3("sudo"); if (!done.t3) result($("t3Res"), "ok", "動かせた:", "sudo を付けたら、root として mv できました。最後に、記録を確かめよう。"); }
+      if (i.name === "tail" && (i.operands || []).some(function(o){ return /auth\.log$/.test(o); }) && (i.output || []).join("\n").indexOf("sudo: mamoru") !== -1) t3("log");
+    }});
+  /* the plain mv fails before "after" is called, so watch the terminal's own output for the refusal */
+  (function(){
+    var box = $("t3"), seen = false;
+    new MutationObserver(function(){
+      if (seen) return;
+      if (/mv: cannot (move|create)[^\n]*Permission denied/.test(box.querySelector(".term-out").textContent)){ seen = true; t3("denied"); if (!done.t3) result($("t3Res"), "info", "断られた:", "config.php.bak の持ち主は root。マモル君には、そこから動かす権限がありません。前に sudo を付けてみよう。"); }
+    }).observe(box, {childList: true, subtree: true});
+  })();
+
+  /* --- quiz 3: match each situation to a command --- */
+  var CMDS = ["ls -l", "chmod 600", "sudo"];
+  var SCENES = [
+    {t:"このファイルを、だれが読めるのか確かめたい", a:0},
+    {t:"自分の秘密のメモを、ほかの人に読まれないようにしたい", a:1},
+    {t:"root が持ち主の設定ファイルを、1回だけ書きかえたい", a:2}
+  ];
+  var q3 = $("q3"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q3.appendChild(row);
+  });
+  $("q3Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q3Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q3.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q3Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "確かめるなら ls -l、自分だけにするなら chmod 600、管理者の作業なら sudo。sudo は記録が残ることも忘れずに。");
+    finish("q3");
+  });
+})();
+</script>
+</body>
+</html>

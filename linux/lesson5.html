@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン5 つなげる(パイプ)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">はじめてのLinuxコマンド</span>
+  <h1>レッスン5 つなげる(パイプ)</h1>
+  <p class="sub">小さなコマンドをつないで、数えて、並べて、ランキングを作る</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>|</code> <code>wc</code> <code>sort</code> <code>uniq</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">ほかにも、ねらわれていない？</h2></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>夜中のIPアドレスは、ログインを6回失敗していたね。でも、ねらってきたのが1つだけとは限らない。1週間分の記録 <code>week.log</code> を、case1203 にコピーしておいたよ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>「ログインの失敗が多いIPアドレスのランキング」が作れたら、ひと目でわかりますよね。でも、grep だけじゃ無理そう……。</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そこで<strong>パイプ</strong>の出番だ。小さなコマンドを、<code>|</code> でつないでいくんだよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">パイプは、バケツリレー</h2></div>
+  <p><code>|</code>(縦の棒。キーボードでは Shift を押しながら <code>\</code> のキー)で2つのコマンドをつなぐと、<strong>前のコマンドの結果が、うしろのコマンドに手わたされます</strong>。1つ1つのコマンドは小さな仕事しかしませんが、つなげると、大きな仕事ができます。</p>
+  <div class="pt-term pt-term-static" aria-label="パイプの例">
+    <div class="term-out"><div class="t-cmd">$ grep 401 week.log | wc -l</div><div class="t-dim"># grep が取り出した「401の行」を、wc -l が受け取って数える</div></div>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">仕事</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>wc -l</code></th><td>行の数を数える(word count の略。<code>-l</code> は lines)</td></tr>
+        <tr><th scope="row"><code>sort</code></th><td>行を順番に並べかえる(<code>-n</code> 数の大きさで、<code>-r</code> 逆の順に)</td></tr>
+        <tr><th scope="row"><code>uniq -c</code></th><td>となり合った同じ行を1つにまとめて、何行あったかを前に付ける</td></tr>
+        <tr><th scope="row"><code>cut -d " " -f 3</code></th><td>空白で区切った、3番目の部分だけを取り出す(このレッスンの助っ人)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">パイプ</span><span class="term"><code>|</code> でコマンドをつなぐこと</span><span class="def">前のコマンドが画面に出すはずだった結果を、うしろのコマンドの材料にする。「1つのことを上手にやる道具を組み合わせる」のが、Linuxの考え方。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:数える</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">まず <code>wc -l week.log</code> で、1週間分の記録が何行あるか数えよう。次に、はじめてのパイプ。<code>grep 401 week.log | wc -l</code> で、ログインの失敗(401)が何回あったか数えます。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:失敗は何回？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">今週、ログインの失敗(401)は何回あった？</p>
+    <div class="opts mono" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>レッスン4の <code>grep -c</code> でも、同じ数が出せますよね？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そのとおり。でもパイプなら、<code>wc -l</code> のかわりに、どんなコマンドでもつなげられる。ここからが本番だよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:取り出して、まとめる</h2></div>
+  <p>記録の1行は、空白で区切られた5つの部分でできています。IPアドレスは<strong>3番目</strong>です。</p>
+  <div class="tablewrap">
+    <table class="vs pt-logline">
+      <thead><tr><th scope="col">12/02</th><th scope="col">03:00:01</th><th scope="col">203.0.113.200</th><th scope="col">POST</th><th scope="col">/login</th><th scope="col">401</th></tr></thead>
+      <tbody><tr><td>1番目</td><td>2番目</td><td>3番目</td><td>4番目</td><td>5番目</td><td>6番目</td></tr></tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">1段ずつ、うしろにつなげていこう。</p>
+    <ol>
+      <li><code>grep 401 week.log | cut -d " " -f 3</code> で、失敗した行のIPアドレスだけを取り出す</li>
+      <li>うしろに <code>| sort | uniq -c</code> をつないで、IPアドレスごとに何回あったかをまとめる</li>
+    </ol>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+    <p class="note">前に打ったコマンドは、入力欄で <b>↑キー</b> を押すと呼び出せます。呼び出したコマンドのうしろに書き足すと楽ちんです(スマホでは、もう一度打ちこんでね)。</p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:なぜ sort してから？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro"><code>uniq -c</code> の前に、<code>sort</code> を入れたのはなぜ？(ためしに、<code>sort</code> をぬいて打ってみてもOK)</p>
+    <div class="opts" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:ランキングにする</h2></div>
+  <p>まとめた結果を、回数の多い順に並べかえて、上位だけを表示します。<code>sort -rn</code> は「数の大きさで(<code>n</code>)、大きい順に(<code>r</code>)」並べます。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">演習2のコマンドのうしろに、<code>| sort -rn | head -n 3</code> をつないで、ログインの失敗が多いIPアドレスのベスト3を出そう。</p>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:いちばん多いのは？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">今週、ログインの失敗がいちばん多かったIPアドレスは？</p>
+    <div class="opts mono" id="q3"></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+  <div id="t3Talk" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>2位の 198.51.100.77 って、レッスン2で <code>tail -f</code> で見張ったときの、朝のIPアドレスです！ 夜中の 198.51.100.23 は3位でした。</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そして1位は、まだ気づいていなかった 203.0.113.200。1つずつ見ていたら、見のがしていたかもしれない。数えて並べると、<strong>いちばん気にするべき相手</strong>が、ひと目でわかるんだ。</p></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q4"></div>
+    <div class="btns"><button class="btn" type="button" id="q4Check">答え合わせ</button></div>
+    <p class="res" id="q4Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの仕事ではこう使う</h2></div>
+  <div class="pt-term pt-term-static" aria-label="ログ調査でよく使う形">
+    <div class="term-out"><div class="t-cmd">$ grep 手がかり 記録 | cut -d " " -f 番号 | sort | uniq -c | sort -rn | head</div><div class="t-dim"># しぼる → 取り出す → 並べる → まとめて数える → 多い順 → 上位だけ</div></div>
+  </div>
+  <div class="todo">
+    <h3>プロのつなぎ方</h3>
+    <ul>
+      <li><b>ランキングは調査の定番</b>:上の形は、ログ調査で毎日のように使います。「失敗の多いIPアドレス」「よく見られているページ」「エラーの多い時間帯」など、手がかりと番号を変えるだけで、いろいろなランキングが作れます</li>
+      <li><b>1段ずつ足していく</b>:長いパイプを一度に打つと、どこでまちがえたかわかりません。1段つないだら結果を確かめて、次の1段を足すのがコツです</li>
+      <li><b>数字は、報告の根拠になる</b>:「たくさん失敗していました」より「1週間で38回、2日に分けて失敗していました」のほうが、相手に伝わります</li>
+      <li><b>見張りの自動化にも</b>:同じパイプを毎朝自動で動かして、数がいつもより多かったら知らせる、というしくみも作れます</li>
+    </ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>ところで、ここまでの演習で、ときどき「Permission denied」って出てきたよね。次は、だれが何をしていいかを決める「権限」のしくみを見ていこう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>A | B</code></th><td>A の結果を B に手わたす(パイプ)</td></tr>
+        <tr><th scope="row"><code>wc -l ファイル</code></th><td>行の数を数える(パイプのうしろなら、受け取った行を数える)</td></tr>
+        <tr><th scope="row"><code>sort</code></th><td>行を並べかえる(<code>-n</code> 数の大きさで、<code>-r</code> 逆の順に)</td></tr>
+        <tr><th scope="row"><code>uniq -c</code></th><td>となり合った同じ行をまとめて、回数を付ける(先に <code>sort</code> しておく)</td></tr>
+        <tr><th scope="row"><code>cut -d " " -f 3</code></th><td>空白で区切った3番目の部分を取り出す</td></tr>
+        <tr><th scope="row"><code>head -n 3</code></th><td>受け取った行の、最初の3行だけを表示する</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン5 クリア！</b>
+    <span class="note">パイプを使いこなせたね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン6:だれが使える？(権限) へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 5: pipes with wc / cut / sort / uniq to rank failed logins → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 5, HOME = "/home/mamoru", CASE = HOME + "/case1203";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[6] && pages[6].href){ next.href = "../" + pages[6].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン6:だれが使える？(権限)(準備中)";
+
+  var done = {t1:false, q1:false, t2:false, q2:false, t3:false, q3:false, q4:false};
+  var STEPS = {t1:"演習1:wc -l で数えて、はじめてのパイプを打つ", q1:"クイズ:ログインの失敗の回数を答える", t2:"演習2:cut で取り出して、sort | uniq -c でまとめる",
+               q2:"クイズ:uniq の前に sort する理由を答える", t3:"演習3:sort -rn | head -n 3 でベスト3を出す", q3:"クイズ:いちばん多いIPアドレスを答える", q4:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- one week of the login page's records: the same every time (a fixed seed) ---- */
+  var ATTACKS = [ /* [ip, day, start second, count] — each burst is 1 try per second */
+    ["203.0.113.200", 2, 3 * 3600, 20], ["203.0.113.200", 5, 4 * 3600 + 120, 18],
+    ["198.51.100.77", 4, 9 * 3600 + 23, 24],
+    ["198.51.100.23", 3, 2 * 3600 + 13 * 60 + 20, 6]
+  ];
+  var USERS = ["203.0.113.50", "192.0.2.81", "203.0.113.12", "192.0.2.44", "203.0.113.91", "192.0.2.17", "203.0.113.33", "192.0.2.120", "203.0.113.77", "192.0.2.9"];
+  var TYPOS = [2, 1, 3, 1, 0, 2, 1, 1, 0, 1]; /* honest mistakes: each user mistypes a few times a week */
+  function weekLog(){
+    var seed = 20261207;
+    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    function hms(t){ function p(n){ return (n < 10 ? "0" : "") + n; } return p(Math.floor(t / 3600)) + ":" + p(Math.floor(t / 60) % 60) + ":" + p(t % 60); }
+    var ev = [];
+    for (var i = 0; i < 1400; i++){
+      var day = 1 + Math.floor(rnd() * 7), t = 6 * 3600 + Math.floor(rnd() * 17 * 3600), ip = USERS[Math.floor(rnd() * USERS.length)];
+      var r = rnd(), what = r < 0.75 ? "GET /index.html 200" : r < 0.9 ? "GET /news.html 200" : "POST /login 200";
+      ev.push({day: day, t: t, s: ip + " " + what});
+    }
+    TYPOS.forEach(function(n, u){ for (var k = 0; k < n; k++){ var day = 1 + Math.floor(rnd() * 7), t = 8 * 3600 + Math.floor(rnd() * 10 * 3600);
+      ev.push({day: day, t: t, s: USERS[u] + " POST /login 401"}); ev.push({day: day, t: t + 9, s: USERS[u] + " POST /login 200"}); } });
+    ATTACKS.forEach(function(a){ for (var k = 0; k < a[3]; k++) ev.push({day: a[1], t: a[2] + k, s: a[0] + " POST /login 401"}); });
+    /* a few ordinary visits land in the middle of the 12/05 burst, so it isn't one solid block */
+    ev.push({day: 5, t: 4 * 3600 + 129, s: "192.0.2.81 GET /index.html 200"});
+    ev.sort(function(x, y){ return x.day - y.day || x.t - y.t; });
+    return ev.map(function(e){ return "12/0" + e.day + " " + hms(e.t) + " " + e.s; });
+  }
+  var WEEK = weekLog(), N401 = WEEK.filter(function(l){ return / 401$/.test(l); }).length;
+
+  var D = MockShell.dir, F = MockShell.file;
+  function server(){
+    return D({
+      home: D({ mamoru: D({
+        "memo.txt": F("マモル君へ\n1週間分の記録を case1203/week.log にコピーしておいたよ。  ― リー"),
+        case1203: D({"week.log": F(WEEK.join("\n")), "notes.txt": F(""), "report-draft.txt": F("12/03 夜のアクセスについて(書きかけ)")})
+      }) }),
+      etc: D({ hostname: F("kagimaru") }),
+      var: D({ log: D({ nginx: D({"access.log": F("(このレッスンでは使いません)")}) }) }),
+      tmp: D({})
+    });
+  }
+  var HELP = ["使えるコマンド:", "  A | B                    A の結果を B に手わたす(パイプ)", "  wc -l ファイル           行の数を数える",
+              "  sort / sort -rn          並べかえる(-n 数の大きさで、-r 逆の順に)", "  uniq -c                  となり合った同じ行をまとめて、回数を付ける",
+              "  cut -d \" \" -f 3          空白で区切った3番目を取り出す", "  grep / head / tail / cat もパイプのうしろで使える",
+              "  pwd / ls / cd / less / find / mkdir / cp / mv / rm  これまでのコマンド", "  clear                    画面を消す"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, cwd: CASE, help: HELP, welcome: WELCOME, fs: server()};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+  /* look at the pipeline: names of the stages, and whether a given stage looks right */
+  function names(i){ return (i.stages || []).map(function(s){ return s.name; }); }
+  function has(i, name, test){ return (i.stages || []).some(function(s){ return s.name === name && (!test || test(s)); }); }
+  function grep401(s){ return s.operands[0] === "401" || s.operands[0] === " 401"; }
+  function isCut3(s){ var a = s.args, d = null, f = null; for (var k = 0; k < a.length; k++){ if (a[k] === "-d") d = a[++k]; else if (/^-d./.test(a[k])) d = a[k].slice(2); else if (a[k] === "-f") f = a[++k]; else if (/^-f./.test(a[k])) f = a[k].slice(2); } return d === " " && f === "3"; }
+
+  function single(key, options, answer, explain, wrong, onOk){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key); if (onOk) onOk();
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1: wc -l, then the first pipe --- */
+  var t1 = tasks("t1Tasks", [["wc", "wc -l week.log で、記録の行数を数える"], ["pipe", "grep 401 week.log | wc -l で、失敗の回数を数える"]], function(){ finish("t1"); });
+  shell("t1", {hint: "パイプの記号 | の前に grep、うしろに wc -l。", answer: "grep 401 week.log | wc -l",
+    after: function(i){
+      if (!i.pipe && i.name === "wc" && /week\.log$/.test(i.operands[0] || "") && t1("wc")) result($("t1Res"), "ok", "wc -l:", "1週間で " + WEEK.length + " 行。目で全部見るのは大変です。");
+      if (i.pipe && has(i, "grep", grep401) && i.name === "wc" && t1("pipe")) result($("t1Res"), "ok", "はじめてのパイプ！ ", "grep が取り出した行を、wc -l がそのまま受け取って数えました。");
+    }});
+  single("q1", [String(N401 - 12), String(N401), String(N401 + 25)], 1,
+    N401 + " 回です。この中には、ふつうの人のうち間ちがいと、攻撃が混ざっています。次の演習で、だれの失敗が多いのかを調べよう。",
+    {0:"もう一度、grep 401 week.log | wc -l の結果を見てみよう。", 2:"もう一度、grep 401 week.log | wc -l の結果を見てみよう。"});
+
+  /* --- exercise 2: cut, then sort | uniq -c --- */
+  var t2 = tasks("t2Tasks", [["cut", "grep 401 week.log | cut -d \" \" -f 3 で、IPアドレスだけを取り出す"], ["uniq", "うしろに | sort | uniq -c をつないで、IPアドレスごとにまとめる"]], function(){
+    finish("t2"); result($("t2Res"), "ok", "まとまった！ ", "IPアドレスごとに、失敗の回数が前に付きました。でも、まだ並び順がばらばらで、だれがいちばん多いかは見にくいですね。");
+  });
+  shell("t2", {hint: "cut の -d のあとには、空白1文字を \" \" でかこんで書く。-f 3 で3番目。", answer: "grep 401 week.log | cut -d \" \" -f 3",
+    after: function(i){
+      if (!i.pipe || !has(i, "grep", grep401)) return;
+      if (has(i, "cut", isCut3) && t2("cut") && !done.t2) result($("t2Res"), "ok", "取り出せた:", "IPアドレスだけが並びました。次は、うしろに | sort | uniq -c をつなごう。");
+      var n = names(i), u = n.indexOf("uniq");
+      if (u > 0 && has(i, "cut", isCut3) && has(i, "uniq", function(s){ return s.flags.join("").indexOf("c") !== -1; })){
+        if (n[u - 1] === "sort") t2("uniq");
+        else if (!done.t2) result($("t2Res"), "info", "あれ？ ", "同じIPアドレスが、何回かに分かれて出てきました。uniq の前に sort を入れてみよう。");
+      }
+    }});
+  single("q2", ["A. uniq は、となり合った同じ行しかまとめないから", "B. sort しないと、uniq が動かないから", "C. 見た目をきれいにするためだけ"], 0,
+    "uniq は、すぐ上の行と同じかどうかしか見ません。sort で同じIPアドレスをとなり同士に集めてから uniq -c すると、正しく数えられます。",
+    {1:"sort しなくても uniq は動きます。でも、結果がどうなるか試してみよう。", 2:"見た目だけではありません。sort をぬくと、同じIPアドレスが何回かに分かれて数えられてしまいます。"});
+
+  /* --- exercise 3: rank with sort -rn | head --- */
+  var t3 = tasks("t3Tasks", [["rank", "| sort -rn | head -n 3 をつないで、ベスト3を出す"]], function(){
+    finish("t3"); result($("t3Res"), "ok", "ランキング完成！ ", "回数の多い順に、上位3つだけが表示されました。");
+  });
+  shell("t3", {hint: "演習2のコマンドのうしろに、| sort -rn | head -n 3 を書き足す。", answer: "grep 401 week.log | cut -d \" \" -f 3 | sort | uniq -c | sort -rn | head -n 3",
+    after: function(i){
+      if (!i.pipe) return;
+      var n = names(i), u = n.indexOf("uniq");
+      if (u > 0 && n[u - 1] === "sort" && has(i, "cut", isCut3) && n[u + 1] === "sort" && i.stages[u + 1].flags.join("").indexOf("n") !== -1 && i.stages[u + 1].flags.join("").indexOf("r") !== -1 && n[u + 2] === "head") t3("rank");
+    }});
+  single("q3", ["A. 198.51.100.23", "B. 198.51.100.77", "C. 203.0.113.200"], 2,
+    "203.0.113.200 が38回で1位。2日に分けて、夜中にまとめて失敗していました。",
+    {0:"198.51.100.23 は6回で、3位です。", 1:"198.51.100.77 は24回で、2位です。"}, function(){ $("t3Talk").hidden = false; });
+
+  /* --- quiz 4: match each situation to a command --- */
+  var CMDS = ["wc -l", "sort", "uniq -c", "head"];
+  var SCENES = [
+    {t:"受け取った行が、全部で何行あるか知りたい", a:0},
+    {t:"同じものがとなり同士になるように、並べかえたい", a:1},
+    {t:"同じものが何回出てきたか、まとめて数えたい", a:2},
+    {t:"ランキングの上のほうだけ見たい", a:3}
+  ];
+  var q4 = $("q4"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q4.appendChild(row);
+  });
+  $("q4Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q4Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q4.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q4Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "数えるなら wc -l、並べるなら sort、まとめて数えるなら uniq -c、上だけ見るなら head。パイプでつなげば、どんな順番でも組み合わせられます。");
+    finish("q4");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>レッスン4 探す</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">はじめてのLinuxコマンド</span>
+  <h1>レッスン4 探す</h1>
+  <p class="sub">ファイルの「場所」と、ファイルの「中身」を探す</p>
+  <div class="meta"><span class="chip">所要時間 約10分</span><span class="chip">覚えるコマンド <code>find</code> <code>grep</code></span><span class="chip">スタンプ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+  <p class="caution" id="noAgree" hidden><b>まだ約束にチェックしていません。</b><a href="index.html">コースの紹介</a>で「はじめる前の約束」を読んでから進めてください。</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">2,000行から、どうやって探す？</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>作業場所はできました。でも、記録は何千行もあります。夜中のあやしいIPアドレスが何をしていたか、1行ずつ目で探すんですか？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そんなことをしていたら、日がくれちゃう。探すのは、コンピュータにまかせよう。探しものには2種類あるんだ。<strong>ファイルがどこにあるか</strong>を探すのと、<strong>ファイルの中に何が書いてあるか</strong>を探すのと。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">2つの探し方</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">探すもの</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>find</code></th><td>ファイルやディレクトリの<strong>場所</strong></td><td>図書館で、本がどの棚にあるかを探す</td></tr>
+        <tr><th scope="row"><code>grep</code></th><td>ファイルの<strong>中身</strong>(その文字がある行)</td><td>本の中から、蛍光ペンで線を引くように、その言葉がある行を見つける</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">grep</span><span class="term">「ぐれっぷ」と読む</span><span class="def">ファイルの中から、指定した文字が入っている<strong>行だけ</strong>を取り出して表示する。ログの調査で、いちばんよく使うコマンドの1つ。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:場所を探す(find)</h2></div>
+  <p><code>find 探しはじめる場所 -name 名前</code> で、その場所の中を、奥のほうまで全部探します。名前に <code>*</code> を使うと「なんでもいい」という意味になります。<code>*</code> を使うときは、<code>"*.log"</code> のように <code>"</code> でかこみます。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">Webサーバー(nginx)の設定ファイル <code>nginx.conf</code> が、<code>/etc</code> の中のどこにあるか探そう。それから、<code>/var/log</code> の中にある記録(名前が <code>.log</code> で終わるファイル)を全部探します。</p>
+    <div id="t1"></div>
+    <ul class="pt-tasks" id="t1Tasks"></ul>
+    <p class="res" id="t1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>途中に「Permission denied」って出ました。何か壊しちゃいました？</p></div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>大丈夫。マモル君には<strong>見る許可がない場所</strong>を、のぞこうとしただけだよ。そこは飛ばして、残りはちゃんと探してくれている。許可のしくみは、レッスン6でくわしく見よう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:中身を探す(grep)</h2></div>
+  <p><code>grep 探す文字 ファイル</code> で、その文字が入っている行だけが表示されます。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">レッスン3でコピーした記録 <code>access-1203.log</code> から、夜中にあやしい動きをしていた <code>198.51.100.23</code> の行だけを取り出そう。</p>
+    <div id="t2"></div>
+    <ul class="pt-tasks" id="t2Tasks"></ul>
+    <p class="res" id="t2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:そのあと、何をした？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro">198.51.100.23 は、管理画面の入口を探したあと(404がずらり)、何をしていた？ grep の結果の、下のほうを見てみよう。</p>
+    <div class="opts" id="q1"></div>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:数える・大文字小文字を気にしない</h2></div>
+  <p><code>grep</code> は、オプションを付けると、探し方を変えられます。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">オプション</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>-c</code></th><td>行を表示するかわりに、<strong>何行あったか</strong>を数える(count)</td></tr>
+        <tr><th scope="row"><code>-i</code></th><td><strong>大文字と小文字を区別しない</strong>(admin でも Admin でも ADMIN でも見つかる)</td></tr>
+        <tr><th scope="row"><code>-n</code></th><td>何行目かを、前に付けて表示する</td></tr>
+        <tr><th scope="row"><code>-v</code></th><td>その文字が<strong>ない</strong>行を表示する(反対にする)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>この演習は ~/case1203 から始まります</span></div>
+    <p class="lab-intro">「見つからない(404)」が何回あったか、<code>-c</code> で数えよう。それから、<code>admin</code> を、大文字・小文字を気にせず探します。<code>-i</code> を付けたときと付けないときで、行の数をくらべてみてね。</p>
+    <div id="t3"></div>
+    <ul class="pt-tasks" id="t3Tasks"></ul>
+    <p class="res" id="t3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:404は何回？</h3><span>まちがえた選択肢は消えていきます</span></div>
+    <p class="lab-intro"><code>grep -c 404 access-1203.log</code> の結果は、いくつだった？</p>
+    <div class="opts mono" id="q2"></div>
+    <p class="res" id="q2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習4:ディレクトリの中を、まるごと探す</h2></div>
+  <p><code>-r</code>(recursive=中まで全部)を付けて、ファイルのかわりにディレクトリを指定すると、その中の<strong>全部のファイル</strong>から探します。</p>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>ついでに、Webサイトのファイルに、パスワードがうっかり見える形で残っていないか確かめておこう。攻撃者が管理画面を探しに来たってことは、ほかの弱いところも探しているかもしれないからね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>練習用サーバー</h3><span>本物のサーバーには接続しません</span></div>
+    <p class="lab-intro">Webサイトのファイルが置いてある <code>/var/www</code> の中から、<code>password</code> という文字を探そう。</p>
+    <div id="t4"></div>
+    <ul class="pt-tasks" id="t4Tasks"></ul>
+    <p class="res" id="t4Res" aria-live="polite" hidden></p>
+  </div>
+  <div id="t4Talk" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>config.php と、config.php.bak の2つに、パスワードが書いてありました！ .bak って、レッスン3で習った「控え」ですよね？</p></div>
+    <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>そう。config.php は、サーバーの中で実行されるから、見に来た人に中身は見えない。でも <strong>.bak の控えは、ただの文字のファイル</strong>として、だれでもダウンロードできてしまうんだ。だれかが設定を変えるときに、控えを公開の場所に置いたままにしたんだね。すぐに片づけて、パスワードも変えてもらおう。</p></div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>控えを取るのは大事。でも、置き場所にも気をつけないといけないんですね。</p></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>クイズ:場面に合うコマンドは？</h3><span>答え合わせで解説が出ます</span></div>
+    <div class="accts" id="q3"></div>
+    <div class="btns"><button class="btn" type="button" id="q3Check">答え合わせ</button></div>
+    <p class="res" id="q3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">セキュリティの仕事ではこう使う</h2></div>
+  <div class="todo">
+    <h3>プロの探し方</h3>
+    <ul>
+      <li><b>まず <code>grep</code> でしぼりこむ</b>:あやしいIPアドレス、ユーザー名、時刻など、手がかりになる文字で記録をしぼりこむのが、調査の第一歩です</li>
+      <li><b><code>-i</code> で見落としを防ぐ</b>:攻撃者は、<code>/Admin</code> や <code>/ADMIN</code> のように大文字・小文字を変えて試してきます。<code>-i</code> を付けないと、見落としてしまいます</li>
+      <li><b>公開する前に <code>grep -r</code></b>:Webサイトやプログラムを公開する前に、<code>password</code> や <code>secret</code> などで全部のファイルを探して、秘密の書き忘れがないか確かめます。控えのファイルは、公開の場所に置きません</li>
+      <li><b><code>find</code> で「あるはずのないファイル」を探す</b>:画像のディレクトリにプログラムのファイルがある、見覚えのない名前のファイルがある、などは、攻撃者が置いていったものかもしれません</li>
+    </ul>
+  </div>
+  <div class="msg pt-lee"><span class="avatar"><svg aria-hidden="true"><use href="#av-lee"/></svg></span><p class="bubble"><span class="name">リー先輩</span>grep で取り出した行を、さらに数えたり、並べかえたりできたら便利だと思わない？ それが次のレッスンの「パイプ」だよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s8">
+  <div class="scene-head"><span class="scene-no">⑧</span><h2 id="s8">今日の早見表</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>find 場所 -name 名前</code></th><td>その場所の中から、名前でファイルを探す(<code>"*.log"</code> のように * も使える)</td></tr>
+        <tr><th scope="row"><code>find 場所 -type d</code></th><td>ディレクトリだけを探す(<code>f</code> ならファイルだけ)</td></tr>
+        <tr><th scope="row"><code>grep 文字 ファイル</code></th><td>その文字がある行を表示する</td></tr>
+        <tr><th scope="row"><code>grep -c 文字 ファイル</code></th><td>その文字がある行を数える</td></tr>
+        <tr><th scope="row"><code>grep -i 文字 ファイル</code></th><td>大文字・小文字を区別しないで探す</td></tr>
+        <tr><th scope="row"><code>grep -n 文字 ファイル</code></th><td>何行目かを付けて表示する</td></tr>
+        <tr><th scope="row"><code>grep -v 文字 ファイル</code></th><td>その文字が<strong>ない</strong>行を表示する</td></tr>
+        <tr><th scope="row"><code>grep -r 文字 ディレクトリ</code></th><td>ディレクトリの中の全部のファイルから探す</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag pt-stamp" id="flag" hidden>
+    <span class="pt-flag-label">スタンプ獲得</span>
+    <b class="pt-stamp-mark">レッスン4 クリア！</b>
+    <span class="note">探しものの名人だね。スタンプは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、スタンプを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">レッスン5:つなげる(パイプ) へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- lesson 4: find / grep (-c -i -r) on the copied log and the web files → stamp (saved in this browser only) ---------- */
+(function(){
+  var STAMP_KEY = "linux-stamps-v1", LESSON = 4, HOME = "/home/mamoru", CASE = HOME + "/case1203", BAD = "198.51.100.23";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readStamps(){ try { return JSON.parse(localStorage.getItem(STAMP_KEY) || "[]"); } catch(e){ return []; } }
+  function saveStamp(){ var s = readStamps(); if (s.indexOf(LESSON) === -1){ s.push(LESSON); try { localStorage.setItem(STAMP_KEY, JSON.stringify(s)); } catch(e){} } }
+  function result(box, kind, head, text){
+    box.hidden = false; box.className = "res " + kind; box.textContent = "";
+    box.appendChild(el("b", null, head)); box.appendChild(document.createTextNode(text));
+  }
+  try { if (localStorage.getItem("linux-agree-v1") !== "1") $("noAgree").hidden = false; } catch(e){}
+
+  /* lesson pages in TOC order: [intro, lesson1..8, certificate] */
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("Linuxコマンド") !== -1) pages = c.pages; });
+  var next = $("next");
+  if (pages[5] && pages[5].href){ next.href = "../" + pages[5].href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "レッスン5:つなげる(パイプ)(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {t1:false, t2:false, q1:false, t3:false, q2:false, t4:false, q3:false};
+  var STEPS = {t1:"演習1:find で nginx.conf と .log のファイルを探す", t2:"演習2:grep であやしいIPアドレスの行を取り出す", q1:"クイズ:あやしいIPアドレスが何をしたか答える",
+               t3:"演習3:grep -c で数えて、grep -i で探す", q2:"クイズ:404の数を答える", t4:"演習4:grep -r で /var/www の中を探す", q3:"クイズ:場面に合うコマンドを答え合わせする"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showStamp(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveStamp(); showStamp();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readStamps().indexOf(LESSON) !== -1) showStamp();
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li", null, d[1]); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+
+  /* ---- the copied log: the same every time (a fixed seed). 198.51.100.23 probes admin pages at 2:13, then tries to log in ---- */
+  function accessLog(){
+    var seed = 20261203;
+    function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    function pick(list){ return list[Math.floor(rnd() * list.length)]; }
+    function hms(t){ function p(n){ return (n < 10 ? "0" : "") + n; } return p(Math.floor(t / 3600)) + ":" + p(Math.floor(t / 60) % 60) + ":" + p(t % 60); }
+    var IPS = ["203.0.113.50", "192.0.2.81", "203.0.113.12", "192.0.2.44", "203.0.113.91", "192.0.2.17", "203.0.113.33", "192.0.2.120", "203.0.113.77", "192.0.2.9"];
+    var PAGES = ["/index.html", "/index.html", "/index.html", "/news.html", "/recruit.html", "/company.html", "/contact.html", "/works/house01.html", "/images/logo.png"];
+    var PROBES = ["/admin", "/Admin", "/ADMIN", "/admin.php", "/administrator", "/Administrator", "/wp-admin", "/admin/login", "/manage", "/cms"];
+    var lines = [], N = 1960, BURST = 2 * 3600 + 13 * 60 + 5, burstDone = false;
+    for (var i = 0; i < N; i++){
+      var t = Math.min(86390, Math.round((i + 1) * 86390 / (N + 1)) + Math.floor(rnd() * 15));
+      if (!burstDone && t >= BURST){
+        for (var b = 0; b < 20; b++) lines.push("12/03 " + hms(BURST + Math.floor(b / 2)) + " " + BAD + " GET " + PROBES[b % PROBES.length] + " 404");
+        for (var l = 0; l < 6; l++) lines.push("12/03 " + hms(BURST + 15 + l) + " " + BAD + " POST /login 401");
+        burstDone = true;
+      }
+      var page = pick(PAGES), code = rnd() < 0.02 ? "404" : "200";
+      if (code === "404") page = "/old/" + page.slice(1);
+      lines.push("12/03 " + hms(t) + " " + pick(IPS) + " GET " + page + " " + code);
+    }
+    lines[lines.length - 1] = "12/03 23:59:58 203.0.113.77 GET /index.html 200";
+    return lines;
+  }
+  var LOGLINES = accessLog(), LOG = LOGLINES.join("\n");
+  function countHas(s, ci){ return LOGLINES.filter(function(l){ return (ci ? l.toLowerCase() : l).indexOf(s) !== -1; }).length; }
+  var N404 = countHas("404"), NADMIN = countHas("admin"), NADMIN_I = countHas("admin", true);
+
+  var D = MockShell.dir, F = MockShell.file;
+  function server(){
+    return D({
+      home: D({ mamoru: D({
+        "memo.txt": F("マモル君へ\n調べものは、元の記録をコピーしてから始めよう。  ― リー"),
+        case1203: D({"access-1203.log": F(LOG), "notes.txt": F(""), "report-draft.txt": F("12/03 夜のアクセスについて(書きかけ)")})
+      }) }),
+      etc: D({
+        hostname: F("kagimaru"),
+        nginx: D({"nginx.conf": F("# Webサーバー(nginx)の設定\nserver {\n    listen 443 ssl;\n    root /var/www/html;\n}"), "mime.types": F("(省略)")}),
+        ssl: D({ "private": D({}, {deny: true}) })
+      }),
+      var: D({
+        log: D({
+          nginx: D({"access.log": F(LOG), "error.log": F("(このレッスンでは使いません)")}),
+          "auth.log": F("(このレッスンでは使いません)"), syslog: F("(このレッスンでは使いません)")
+        }),
+        www: D({ html: D({
+          "index.html": F("<h1>カギマル・セキュリティ</h1>"), "contact.html": F("<h1>お問い合わせ</h1>"),
+          "config.php": F("<?php\n$db_user = \"web\";\n$db_password = \"Kuri-Yuki-2026\";  // 練習用のにせパスワード\n?>"),
+          "config.php.bak": F("<?php\n$db_user = \"web\";\n$db_password = \"Kuri-Yuki-2025\";  // 練習用のにせパスワード\n?>"),
+          images: D({"logo.png": F("(画像)")})
+        }) })
+      }),
+      tmp: D({})
+    });
+  }
+  var HELP = ["使えるコマンド:", "  find 場所 -name 名前     名前でファイルを探す(\"*.log\" のように * も使える)", "  find 場所 -type f / d    ファイルだけ / ディレクトリだけ",
+              "  grep 文字 ファイル       その文字がある行を表示", "  grep のオプション        -c 数える  -i 大文字小文字を区別しない  -n 行番号  -v ない行  -r ディレクトリの中を全部",
+              "  pwd / ls / cd            場所の確認と移動(レッスン1)", "  cat / head / tail / less ファイルを読む(レッスン2)", "  mkdir / touch / cp / mv / rm  作る・動かす・消す(レッスン3)", "  clear                    画面を消す",
+              "Tabキー:ファイル名やディレクトリ名の続きを、自動で入れてくれる"];
+  var WELCOME = ["練習用サーバーです。本物のサーバーには接続しません。", "「help」で使えるコマンドを表示します。"];
+  function shell(id, extra){
+    var c = {user: "mamoru", host: "kagimaru", home: HOME, help: HELP, welcome: WELCOME, fs: server()};
+    for (var k in extra) c[k] = extra[k];
+    return MockShell(id, c);
+  }
+  function onLog(i){ return (i.targets || []).some(function(t){ return /access(-1203)?\.log$/.test(t); }); }
+
+  function single(key, options, answer, explain, wrong){
+    var box = $(key), res = $(key + "Res"), buttons = [];
+    options.forEach(function(o, i){
+      var b = el("button", "opt" + (box.classList.contains("mono") ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        if (i === answer){
+          buttons.forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok"); result(res, "ok", "正解！ ", explain);
+          finish(key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうみたい。 ", wrong[i] || "もう一度考えてみよう。");
+        }
+      });
+      buttons.push(b); box.appendChild(b);
+    });
+  }
+
+  /* --- exercise 1: find --- */
+  var t1 = tasks("t1Tasks", [["conf", "find /etc -name nginx.conf で、設定ファイルの場所を探す"], ["logs", "find /var/log -name \"*.log\" で、記録のファイルを全部探す"]], function(){
+    finish("t1"); result($("t1Res"), "ok", "見つけた！ ", "設定ファイルは /etc/nginx/nginx.conf。記録は access.log、error.log、auth.log の3つでした。");
+  });
+  shell("t1", {hint: "find のあとに「探しはじめる場所」、そのあとに -name と探す名前。", answer: "find /etc -name nginx.conf",
+    after: function(i){
+      if (i.name !== "find") return;
+      if ((i.hits || []).some(function(h){ return /\/etc\/nginx\/nginx\.conf$/.test(h); })){ if (t1("conf") && !done.t1) result($("t1Res"), "ok", "場所がわかった:", "nginx.conf は /etc/nginx の中にありました。"); }
+      if (i.pattern && i.pattern.indexOf("*") !== -1 && /\.log$/.test(i.pattern) && /^\/var\/log\/?$/.test(i.start)) t1("logs");
+    }});
+
+  /* --- exercise 2: grep an IP --- */
+  var t2 = tasks("t2Tasks", [["ip", "grep 198.51.100.23 access-1203.log で、その行だけを取り出す"]], function(){
+    finish("t2"); result($("t2Res"), "ok", "取り出せた！ ", "2,000行の中から、198.51.100.23 の行だけが表示されました。上のほうは404、下のほうは……？ クイズに答えよう。");
+  });
+  shell("t2", {cwd: CASE, hint: "grep のあとに探す文字(IPアドレス)、そのあとにファイル名。", answer: "grep 198.51.100.23 access-1203.log",
+    after: function(i){ if (i.name === "grep" && onLog(i) && i.pattern === BAD && !i.opts.v && !i.opts.c) t2("ip"); }});
+  single("q1", ["A. ログインを何回も試して、失敗していた(POST /login 401)", "B. ログインに成功した(POST /login 200)", "C. トップページを見て帰った(GET /index.html 200)"], 0,
+    "404がずらりと並んだあと、POST /login の 401(ログイン失敗)が6回続いていました。入口を探して、見つけたログイン画面で、パスワードを次々に試していたようです。",
+    {1:"ログインに成功した行(200)は、ありませんでした。すべて401(失敗)です。", 2:"grep の結果の、最後のほうの行を見てみよう。"});
+
+  /* --- exercise 3: -c and -i --- */
+  var t3 = tasks("t3Tasks", [["count", "grep -c 404 access-1203.log で、404の行を数える"], ["ci", "grep -i admin access-1203.log で、大文字・小文字を区別せずに探す"]], function(){ finish("t3"); });
+  shell("t3", {cwd: CASE, hint: "数えるなら -c、大文字・小文字を区別しないなら -i を、grep のすぐあとに付ける。", answer: "grep -c 404 access-1203.log",
+    after: function(i){
+      if (i.name !== "grep" || !onLog(i)) return;
+      if (i.opts.c && i.pattern === "404" && !i.opts.v && t3("count")) result($("t3Res"), "ok", "-c:", "404の行の数が表示されました。下のクイズで答えよう。");
+      if (i.opts.i && !i.opts.v && i.pattern.toLowerCase() === "admin" && t3("ci")) result($("t3Res"), "ok", "-i:", "-i なしだと " + NADMIN + " 行、-i ありだと " + NADMIN_I + " 行。/Admin や /ADMIN のように、大文字を混ぜて試した行まで見つかりました。");
+      else if (!i.opts.i && !i.opts.c && i.pattern === "admin" && !done.t3) result($("t3Res"), "info", "-i なし:", NADMIN + " 行が見つかりました。こんどは -i を付けて、数がどう変わるか見てみよう。");
+    }});
+  var q2opts = [N404 - 20, N404, N404 + 14].map(String);
+  single("q2", q2opts, 1,
+    N404 + " 行です。そのうち20行は、夜中の2時13分ごろの、管理画面を探すアクセスでした。",
+    {0:"もう一度、grep -c の結果を見てみよう。", 2:"もう一度、grep -c の結果を見てみよう。"});
+
+  /* --- exercise 4: grep -r --- */
+  var t4 = tasks("t4Tasks", [["r", "grep -r password /var/www で、全部のファイルから探す"]], function(){
+    finish("t4"); $("t4Talk").hidden = false;
+    result($("t4Res"), "ng", "見つかった……！ ", "config.php と config.php.bak に、データベースのパスワードが書いてありました。");
+  });
+  shell("t4", {hint: "grep に -r を付けて、ファイルのかわりにディレクトリを書く。", answer: "grep -r password /var/www",
+    after: function(i){
+      if (i.name !== "grep") return;
+      if (i.opts.r && !i.opts.v && i.pattern.toLowerCase() === "password" && i.targets.some(function(t){ return /^\/var\/www/.test(t); })) t4("r");
+      else if (!i.opts.r && i.targets.some(function(t){ return /^\/var\/www\/?(html\/?)?$/.test(t); })) result($("t4Res"), "info", "ヒント:", "ディレクトリの中を探すときは、-r を付けよう。");
+    }});
+
+  /* --- quiz 3: match each situation to a command --- */
+  var CMDS = ["find", "grep", "grep -c", "grep -r"];
+  var SCENES = [
+    {t:"設定ファイルが、どのディレクトリにあるかわからない", a:0},
+    {t:"記録の中から、あるIPアドレスの行だけを見たい", a:1},
+    {t:"ログインの失敗(401)が何回あったか知りたい", a:2},
+    {t:"Webサイトの全部のファイルから、秘密の書き忘れを探したい", a:3}
+  ];
+  var q3 = $("q3"), picks = [], marks = [];
+  SCENES.forEach(function(s, i){
+    var row = el("div", "acct");
+    row.appendChild(el("span", "nm", s.t));
+    var seg = el("div", "seg ctl"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", s.t);
+    var mark = el("span", "st"); mark.hidden = true; marks.push(mark);
+    CMDS.forEach(function(c, j){
+      var b = el("button", null, c); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ picks[i] = j; Array.prototype.forEach.call(seg.children, function(x, k){ x.setAttribute("aria-pressed", k === j ? "true" : "false"); }); });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg); row.appendChild(mark); q3.appendChild(row);
+  });
+  $("q3Check").addEventListener("click", function(){
+    var empty = SCENES.filter(function(s, i){ return picks[i] == null; }).length;
+    if (empty){ result($("q3Res"), "info", "", "まだ選んでいない場面が " + empty + " つあります。"); return; }
+    var right = 0;
+    SCENES.forEach(function(s, i){
+      var ok = picks[i] === s.a; if (ok) right++;
+      marks[i].hidden = false; marks[i].className = "st " + (ok ? "safe" : "reset");
+      marks[i].textContent = ok ? "○ 正解" : "答え:" + CMDS[s.a];
+    });
+    Array.prototype.forEach.call(q3.querySelectorAll(".seg button"), function(b){ b.disabled = true; });
+    this.disabled = true;
+    result($("q3Res"), right === SCENES.length ? "ok" : "info", SCENES.length + "問中 " + right + "問 正解。 ", "場所を探すなら find、中身を探すなら grep。数えるなら -c、ディレクトリの中を全部探すなら -r です。");
+    finish("q3");
+  });
+})();
+</script>
+</body>
+</html>
