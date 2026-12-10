@@ -1146,3 +1146,41 @@ details.chapter[open] summary{margin-bottom:6px}
 .soc-stack{display:flex;flex-direction:column;gap:16px}
 .soc-stack[hidden]{display:none}
 .vs.soc-events td:nth-child(2),.vs.soc-events td:nth-child(3){white-space:nowrap}
+/* SOC ch3: beacon timeline, packet list */
+.tl{display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px}
+.tl-cap{margin:0;font-family:var(--display);font-size:14px}
+.tl-track{position:relative;height:34px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line)}
+.tl-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--kagi)}
+.tl-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tl-list{margin:0;font-family:var(--mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ws-no{font:inherit;font-family:var(--mono);font-weight:700;min-width:40px;min-height:32px;padding:2px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--kagi);cursor:pointer}
+.ws-no:hover{border-color:var(--kagi)}
+.ws-no:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.ws-no[aria-current="true"]{background:var(--kagi);border-color:var(--kagi);color:var(--surface)}
+.vs.ws-table td:nth-child(2),.vs.ws-table td:nth-child(3),.vs.ws-table td:nth-child(4){white-space:nowrap;font-family:var(--mono);font-size:12px}
+.ws-detail{display:flex;flex-direction:column;gap:6px;margin:0 10px 10px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1.5px solid var(--kagi)}
+.ws-detail[hidden]{display:none}
+.ws-detail-head{margin:0;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ws-body{margin:0;padding:10px 12px;border-radius:10px;background:#0B0F14;color:#D7E0EA;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.ws-note{margin:0;font-size:14px}
+/* SOC ch4: Base64 try-out, CyberChef-style recipe */
+.b64-out{margin:0;font-size:15px;overflow-wrap:anywhere}
+.b64-out code{font-size:16px}
+.chef-body{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.chef-h{margin:4px 0 0;font-family:var(--display);font-size:13px;color:var(--muted)}
+.chef-in{width:100%;min-height:72px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical;overflow-wrap:anywhere}
+.chef-in:focus{outline:none;border-color:var(--kagi)}
+.chef-in:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.chef-shelf .opt{min-height:36px;padding:4px 14px;font-size:14px;font-family:var(--mono)}
+.chef-recipe{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.chef-empty{font-size:13px;color:var(--muted);padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line)}
+.chef-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:var(--warn-soft);border:1.5px solid var(--warn)}
+.chef-step-name{flex:1 1 auto;font-family:var(--mono);font-weight:700;font-size:14px}
+.chef-key{display:flex;align-items:center;gap:4px;font-family:var(--display);font-size:13px}
+.chef-key-in{width:7em;min-height:32px;padding:2px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--mono);font-size:14px}
+.chef-del{font:inherit;font-size:16px;width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.chef-del:focus-visible,.chef-key-in:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.chef-out{margin:0;min-height:60px;max-height:240px;overflow:auto;padding:10px 12px;border-radius:10px;background:#0B0F14;color:#D7E0EA;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.chef-status{margin:0;font-family:var(--display);font-size:14px;color:var(--muted)}
+.chef-status.is-ok{color:var(--ok)}
+.chef-status.is-err{color:var(--ng)}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第4章 暗号のような命令を解く|はじめてのSOC</title>
+<meta name="description" content="Base64やXORで書きかえられた命令やデータを、CyberChefを模した画面で「レシピ」を組み立てて元にもどす。エンコードと暗号のちがいを学ぶ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第4章 暗号のような命令を解く</h1>
+  <p class="sub">書きかえられた文字の列を、元の命令やデータにもどす</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">読めない文字が3つ</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>ここまでで、読めない文字の列が3つ見つかったね。</p></div>
+  <div class="tablewrap">
+    <table class="vs pt-rows">
+      <thead><tr><th scope="col">どこで見つけた？</th><th scope="col">文字の列(はじめの部分)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">① PowerShellの起動の指定(第2章)</th><td>-enc JABkACAAPQAgACIAJABlAG4Adg…</td></tr>
+        <tr><th scope="row">② サーバーからの長い返事(第3章)</th><td>eyJjbWQiOiJjb2xsZWN0IiwicGF0aCI6…</td></tr>
+        <tr><th scope="row">③ 9:03 に送り出されたデータ(第3章)</th><td>d=JVUqVHbRyKeuiNLUzryivujR…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>暗号ですよね……。鍵がないと解けないんじゃないですか？</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>暗号に見えるものの多くは、じつは<strong>書き方を変えただけ</strong>。決まった手順で、だれでも元にもどせるの。ちがいを知っておこう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">エンコードと暗号のちがい</h2></div>
+  <div class="key k1"><span class="tag">エンコード</span><span class="term">書き方を変えること</span><span class="def">データを、決まったルールで別の文字に書きかえること。秘密にするためではなく、送りやすくするためのもの。ルールを知っていれば、だれでも元にもどせます(デコード)。</span></div>
+  <div class="key k2"><span class="tag">暗号化</span><span class="term">鍵がないと読めないようにすること</span><span class="def">鍵を使ってデータを混ぜ合わせ、鍵を持つ人だけが元にもどせるようにすること。</span></div>
+  <p>攻撃者は、エンコードや、かんたんな暗号を使って、命令を<b>読みにくく</b>します(難読化)。監視の仕組みに見つかりにくくするためです。でも、手順が分かれば元にもどせます。</p>
+  <div class="key k3"><span class="tag">Base64</span><span class="term">ベースろくじゅうよん</span><span class="def">どんなデータも、英字の大文字・小文字、数字、「+」「/」の64種類の文字だけで書き表すエンコード。最後に「=」が付くことがあります。メールの添付ファイルなどでも使われる、ごくふつうの仕組みです。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>ためしてみよう:Base64</h3><span>文字を入れると、すぐ書きかわります</span></div>
+    <label for="b64In">書きかえる文字</label>
+    <input class="code-in pt-login-in b64-in" id="b64In" type="text" value="MKS-ACC-07" autocomplete="off" spellcheck="false">
+    <p class="b64-out">Base64:<code id="b64Out"></code></p>
+    <p class="note">「MKS-ACC-07」は <code>TUtTLUFDQy0wNw==</code> になります。第3章で、ビーコンが送っていた「id=」の中身と同じです。</p>
+  </div>
+  <div class="key k1"><span class="tag">XOR</span><span class="term">エックスオア。鍵で混ぜる、いちばんかんたんな暗号</span><span class="def">データと鍵を、0と1のレベルで1つずつくらべて、「同じなら0、ちがえば1」にします。同じ鍵でもう一度XORすると、元にもどります。</span></div>
+  <div class="tablewrap">
+    <table class="vs pt-rows">
+      <thead><tr><th scope="col"></th><th scope="col">0と1で書くと</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">データ「A」</th><td>0100 0001</td></tr>
+        <tr><th scope="row">鍵「K」</th><td>0100 1011</td></tr>
+        <tr><th scope="row">XORした結果</th><td>0000 1010(読めない文字)</td></tr>
+        <tr><th scope="row">もう一度、鍵「K」でXOR</th><td>0100 0001 → 「A」にもどる</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">CyberChefの「レシピ」</h2></div>
+  <p>SOCでは、こうした書きかえを元にもどすのに <b>CyberChef(サイバーシェフ)</b> という道具をよく使います。料理のように、「材料」に「操作」を順番に重ねた<b>レシピ</b>を作ると、「できあがり」が表示されます。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">この章で使う操作</th><th scope="col">すること</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">From Base64</th><td>Base64を元のデータにもどす</td></tr>
+        <tr><th scope="row">To Base64</th><td>データをBase64に書きかえる(もどすのとは逆)</td></tr>
+        <tr><th scope="row">UTF-16LE で読む</th><td>1文字を2バイトで表す書き方(Windowsでよく使う)として読む</td></tr>
+        <tr><th scope="row">XOR</th><td>鍵を使ってXORする</td></tr>
+        <tr><th scope="row">ROT13</th><td>英字を13文字ずつずらす</td></tr>
+        <tr><th scope="row">逆順</th><td>データを後ろから並べなおす</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details class="pt-think">
+    <summary>考えてみよう:見つけた文字の列を、ネットの「Base64変換サイト」に貼りつけてもいい？(考えたら開く)</summary>
+    <p>やめておきましょう。調査中のデータには、お客さまの秘密が入っていることがあります。よく知らないサイトに貼りつけると、その会社に中身を渡すことになります。CyberChef は、ブラウザの中だけで計算する道具で、ダウンロードしてネットにつながずに使うこともできます。</p>
+  </details>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:PowerShellの命令を解く</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>まずは①から。PowerShellの <code>-enc</code> は、「Base64で書いた命令を実行する」という指定だよ。操作の棚から操作を選んで、レシピに入れていこう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>①を元にもどそう</h3><span>レシピは何度でも作りなおせます</span></div>
+    <div id="chef1"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint1">ヒントを見る</button></div>
+    <p class="res info" id="hint1Text" hidden><b>ヒント:</b>まず <code>From Base64</code>。すると、1文字ごとに「·」がはさまった文字が出てくるはず。これは、1文字を2バイトで書く「UTF-16LE」のしるしだよ。次に <code>UTF-16LE で読む</code> を足そう。</p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>読めました！ フォルダを作って、syncsvc.exe を書き出して、起動して、自動起動に登録……。第2章のSysmonの記録と、順番までぴったり同じです！</p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q1</span><code>$b</code> に入っている、<code>TVqQ</code> で始まるBase64の中身は、何だと考えられる？</p><div class="opts" id="qa" role="group" aria-label="Q1の答え"></div><p class="fb" id="qaFb" hidden></p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:攻撃者の指示を解く</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>②を元にもどそう</h3><span>レシピは何度でも作りなおせます</span></div>
+    <div id="chef2"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint2">ヒントを見る</button></div>
+    <p class="res info" id="hint2Text" hidden><b>ヒント:</b><code>eyJ</code> で始まるBase64は、もどすと <code>{"</code> で始まることが多いよ。<code>From Base64</code> だけで読めるはず。</p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="q"><p class="q-text"><span class="q-no">Q2</span>攻撃者のサーバーは、何を指示していた？</p><div class="opts" id="qb" role="group" aria-label="Q2の答え"></div><p class="fb" id="qbFb" hidden></p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習3:送り出されたデータを解く</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>指示の中に <code>"key":"K4G1"</code> があったね。③は、Base64をもどしても読めないはず。その鍵の出番だよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>③を元にもどそう</h3><span>レシピは何度でも作りなおせます</span></div>
+    <div id="chef3"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint3">ヒントを見る</button></div>
+    <p class="res info" id="hint3Text" hidden><b>ヒント:</b><code>From Base64</code> のあとに <code>XOR</code> を足して、鍵の欄に <code>K4G1</code> と入れよう。順番を逆にすると、うまくいかないよ。</p>
+  </div>
+  <div class="soc-stack" id="after3" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>「取引先口座一覧.xlsx」……。取引先の口座の一覧が、外に送られていたんだ。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>第2章では「まだ確かめていない推測」だったことが、これで<strong>記録で確かめた事実</strong>になった。すぐに丸山課長に知らせよう。</p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q3</span>丸山課長に、まず伝えるべきことは？</p><div class="opts" id="qc" role="group" aria-label="Q3の答え"></div><p class="fb" id="qcFb" hidden></p></div>
+  </div>
+  <div class="soc-stack" id="reply" hidden>
+    <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>取引先の口座の一覧ですか……。すぐに経理部長と相談して、取引先へのお知らせと、振込先の変更を装った詐欺への注意を検討します。知らせてくれて、ありがとうございます。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>暗号に見えるものの多くは、エンコード(書き方を変えただけ)。手順が分かれば、鍵がなくても元にもどせる</li>
+      <li>見た目に手がかりがある:最後の <code>=</code>(Base64)、<code>eyJ</code>(<code>{"</code> のBase64)、<code>TVqQ</code>(Windowsのプログラム)、1文字おきの空き(UTF-16LE)</li>
+      <li>攻撃者が使う「暗号」は、守る側にとっては安心材料ではない。鍵は攻撃者が持っている</li>
+      <li>調査中のデータは、よく知らない変換サイトに貼りつけない</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">CyberChef</th><td>イギリスの政府機関(GCHQ)が無料で公開している道具。Base64やXORなど、数百種類の操作をレシピとして組み合わせられる。ブラウザの中だけで動き、ダウンロードしてネットにつながずに使うこともできる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>メール、Word、PowerShell、自動起動、ビーコン、持ち出し……。分かったことがたくさんあって、頭がこんがらがってきたでしょ？ 次の章では、攻撃の流れを1枚の地図にまとめるよ。</p></div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">BASE64_UNWRAPPED</code>
+    <span class="note">第4章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第5章 攻撃を地図にする へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 4: CyberChef-style recipe (From Base64, UTF-16LE, XOR …) on three captured strings → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "BASE64_UNWRAPPED";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+
+  var next = $("next"), c5 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c5 = c.pages[5]; });
+  if (c5 && c5.href){ next.href = "../" + c5.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第5章 攻撃を地図にする(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {e1:false, q1:false, e2:false, q2:false, e3:false, q3:false};
+  var STEPS = {e1:"演習1:PowerShellの命令を元にもどす", q1:"クイズ:TVqQ で始まるデータの正体を答える", e2:"演習2:攻撃者の指示を元にもどす", q2:"クイズ:指示の内容を答える",
+               e3:"演習3:送り出されたデータを元にもどす", q3:"クイズ:丸山課長に伝えることを選ぶ"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- bytes helpers ---- */
+  var enc = new TextEncoder(), dec = new TextDecoder("utf-8");
+  function b64encode(bytes){ var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+  function b64decode(text){
+    var t = text.replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(t)) throw new Error("Base64 に使わない文字がまざっています。");
+    while (t.length % 4) t += "=";
+    var s = atob(t), out = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  function show(bytes){
+    return dec.decode(bytes).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "·");
+  }
+
+  /* mini converter */
+  function upd(){ $("b64Out").textContent = b64encode(enc.encode($("b64In").value)) || "(空)"; }
+  $("b64In").addEventListener("input", upd); upd();
+
+  /* ---- recipe operations: each takes and returns bytes ---- */
+  var OPS = {
+    from64: {label: "From Base64", run: function(b){ return b64decode(dec.decode(b)); }},
+    to64: {label: "To Base64", run: function(b){ return enc.encode(b64encode(b)); }},
+    utf16: {label: "UTF-16LE で読む", run: function(b){ return enc.encode(new TextDecoder("utf-16le").decode(b)); }},
+    xor: {label: "XOR", key: true, run: function(b, key){
+      var k = enc.encode(key || ""); if (!k.length) throw new Error("XOR の鍵の欄が空です。");
+      var out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b[i] ^ k[i % k.length]; return out; }},
+    rot13: {label: "ROT13", run: function(b){
+      return enc.encode(dec.decode(b).replace(/[A-Za-z]/g, function(c){ var base = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base); })); }},
+    rev: {label: "逆順", run: function(b){ return new Uint8Array(Array.prototype.slice.call(b).reverse()); }}
+  };
+  var ORDER = ["from64", "to64", "utf16", "xor", "rot13", "rev"];
+
+  /* one chef screen: input (material) → recipe → output; onSolved() once the output equals goal */
+  function Chef(rootId, material, goal, onSolved){
+    var root = $(rootId), recipe = [], solved = false;
+    var box = el("div", "soc-console chef");
+    var bar = el("div", "soc-bar"); bar.appendChild(el("b", "soc-brand", "CYBERCHEF")); bar.appendChild(el("span", "soc-target", "ブラウザの中だけで計算します")); box.appendChild(bar);
+    var body = el("div", "chef-body");
+
+    var inLab = el("label", "chef-h", "材料(Input)"); inLab.htmlFor = rootId + "In";
+    var input = el("textarea", "chef-in"); input.id = rootId + "In"; input.rows = 3; input.value = material; input.spellcheck = false;
+    body.appendChild(inLab); body.appendChild(input);
+
+    body.appendChild(el("p", "chef-h", "操作の棚(押すとレシピに入る)"));
+    var shelf = el("div", "opts chef-shelf");
+    ORDER.forEach(function(k){
+      var b = el("button", "opt", OPS[k].label); b.type = "button";
+      b.addEventListener("click", function(){ if (recipe.length < 6){ recipe.push({op: k, key: ""}); renderRecipe(); compute(); } });
+      shelf.appendChild(b);
+    });
+    body.appendChild(shelf);
+
+    body.appendChild(el("p", "chef-h", "レシピ(Recipe)"));
+    var list = el("ol", "chef-recipe"); body.appendChild(list);
+
+    body.appendChild(el("p", "chef-h", "できあがり(Output)"));
+    var out = el("pre", "chef-out"); out.setAttribute("aria-live", "polite"); body.appendChild(out);
+    var status = el("p", "chef-status"); body.appendChild(status);
+    box.appendChild(body); root.appendChild(box);
+
+    function renderRecipe(){
+      list.textContent = "";
+      if (!recipe.length){ list.appendChild(el("li", "chef-empty", "まだ空です。上の棚から操作を選んでね。")); return; }
+      recipe.forEach(function(r, i){
+        var li = el("li", "chef-step");
+        li.appendChild(el("span", "chef-step-name", (i + 1) + ". " + OPS[r.op].label));
+        if (OPS[r.op].key){
+          var kl = el("label", "chef-key"); kl.appendChild(document.createTextNode("鍵 "));
+          var ki = el("input", "chef-key-in"); ki.type = "text"; ki.value = r.key; ki.setAttribute("autocomplete", "off"); ki.spellcheck = false;
+          ki.setAttribute("aria-label", (i + 1) + "番目の XOR の鍵");
+          ki.addEventListener("input", function(){ r.key = ki.value; compute(); });
+          kl.appendChild(ki); li.appendChild(kl);
+        }
+        var x = el("button", "chef-del", "×"); x.type = "button"; x.setAttribute("aria-label", (i + 1) + "番目の " + OPS[r.op].label + " をレシピから外す");
+        x.addEventListener("click", function(){ recipe.splice(i, 1); renderRecipe(); compute(); });
+        li.appendChild(x);
+        list.appendChild(li);
+      });
+    }
+    function compute(){
+      var b = enc.encode(input.value), err = null;
+      for (var i = 0; i < recipe.length; i++){
+        try { b = OPS[recipe[i].op].run(b, recipe[i].key); }
+        catch(e){ err = (i + 1) + "番目の " + OPS[recipe[i].op].label + ":" + e.message; break; }
+      }
+      out.textContent = err ? "" : show(b);
+      if (err){ status.className = "chef-status is-err"; status.textContent = err; return; }
+      if (dec.decode(b) === goal){
+        status.className = "chef-status is-ok"; status.textContent = "読めるようになりました！";
+        if (!solved){ solved = true; onSolved(); }
+      } else {
+        status.className = "chef-status"; status.textContent = recipe.length ? "まだ読めません。レシピを工夫してみよう。" : "材料のままです。";
+      }
+    }
+    input.addEventListener("input", compute);
+    renderRecipe(); compute();
+  }
+
+  function quiz(boxId, opts, ans, why, after){
+    var box = $(boxId), fb = $(boxId + "Fb");
+    opts.forEach(function(o, i){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = i === ans;
+        box.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === ans) x.classList.add("is-ok"); });
+        if (!ok) b.classList.add("is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[ans] + "」。 "));
+        fb.appendChild(document.createTextNode(why));
+        after();
+      });
+      box.appendChild(b);
+    });
+  }
+  function hint(btn, box){ $(btn).addEventListener("click", function(){ $(box).hidden = false; }); }
+  hint("hint1", "hint1Text"); hint("hint2", "hint2Text"); hint("hint3", "hint3Text");
+
+  /* ---- the three materials (fictional). Goals are what a correct recipe produces ---- */
+  var PS = "JABkACAAPQAgACIAJABlAG4AdgA6AEEAUABQAEQAQQBUAEEAXABTAHkAbgBjAFMAdgBjACIACgBOAGUAdwAtAEkAdABlAG0AIAAtAEkAdABlAG0AVAB5AHAAZQAgAEQAaQByAGUAYwB0AG8AcgB5ACAALQBQAGEAdABoACAAJABkACAALQBGAG8AcgBjAGUAIAB8ACAATwB1AHQALQBOAHUAbABsAAoAIwAgACxnaXJvMAEwUzBTMGsw1zDtMLAw6TDgMGhRU09MMHBlB06HZVdbZDBlME8wKABTMG4wWWVQZ2cwbzDtd08wVzBmMEQwfjBZMCkACgAkAGIAIAA9ACAAIgBUAFYAcQBRAEEAQQBNAEEAQQBBAEEARQBBAEEAQQBBAC8ALwA4AEEAQQBMAGcAQQBBAEEAQQBBAEEAQQBBAEEAUQBBAEEAQQBBAEEAQQBBAEEAQQBBAEEAQQBBAEEAQQBBAEEAQQBBAEEAQQBBAEEAIgAKAFsASQBPAC4ARgBpAGwAZQBdADoAOgBXAHIAaQB0AGUAQQBsAGwAQgB5AHQAZQBzACgAIgAkAGQAXABzAHkAbgBjAHMAdgBjAC4AZQB4AGUAIgAsACAAWwBDAG8AbgB2AGUAcgB0AF0AOgA6AEYAcgBvAG0AQgBhAHMAZQA2ADQAUwB0AHIAaQBuAGcAKAAkAGIAKQApAAoAUwB0AGEAcgB0AC0AUAByAG8AYwBlAHMAcwAgACIAJABkAFwAcwB5AG4AYwBzAHYAYwAuAGUAeABlACIACgBTAGUAdAAtAEkAdABlAG0AUAByAG8AcABlAHIAdAB5ACAALQBQAGEAdABoACAAIgBIAEsAQwBVADoAXABTAG8AZgB0AHcAYQByAGUAXABNAGkAYwByAG8AcwBvAGYAdABcAFcAaQBuAGQAbwB3AHMAXABDAHUAcgByAGUAbgB0AFYAZQByAHMAaQBvAG4AXABSAHUAbgAiACAALQBOAGEAbQBlACAAIgBTAHkAbgBjAFMAdgBjACIAIAAtAFYAYQBsAHUAZQAgACIAJABkAFwAcwB5AG4AYwBzAHYAYwAuAGUAeABlACIA";
+  var PS_GOAL = [
+    '$d = "$env:APPDATA\\SyncSvc"',
+    'New-Item -ItemType Directory -Path $d -Force | Out-Null',
+    '# 本物は、ここにプログラム全体が数万文字つづく(この教材では短くしています)',
+    '$b = "TVqQAAMAAAAEAAAA//8AALgAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAA"',
+    '[IO.File]::WriteAllBytes("$d\\syncsvc.exe", [Convert]::FromBase64String($b))',
+    'Start-Process "$d\\syncsvc.exe"',
+    'Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" -Name "SyncSvc" -Value "$d\\syncsvc.exe"'
+  ].join("\n");
+  var CMD = "eyJjbWQiOiJjb2xsZWN0IiwicGF0aCI6IkM6XFxVc2Vyc1xccy50YW5ha2FcXERvY3VtZW50c1xcKuWPo+W6pyoiLCJrZXkiOiJLNEcxIn0=";
+  var CMD_GOAL = JSON.stringify({cmd: "collect", path: "C:\\Users\\s.tanaka\\Documents\\*口座*", key: "K4G1"});
+  var UP = "JVUqVHbRyKeuiNLUzryivujR/ZavjMfZ7ZNpSSdHPzs4XT1UdgB/A3oHTVUqQCYMHnE0dQl2FnAJUwZ4CnUGcAJlBVh8RHZeE1MCcAp+BnQKdQZlCnUgchwECUcpWhVdKVoVVx18K0YRbAlVB1ovRSl3BFgJdQ5eJHUGcg==";
+  var UP_GOAL = "name=取引先口座一覧.xlsx\nsize=48213\ndata=UEsDBBQABgAIAAAAIQBi7p1oXgEAAJAEAAATAAgCW0NvbnRlbnRfVHlwZXNdLnhtbCCiBAIooAAC";
+
+  Chef("chef1", PS, PS_GOAL, function(){ $("after1").hidden = false; finish("e1"); });
+  Chef("chef2", CMD, CMD_GOAL, function(){ $("after2").hidden = false; finish("e2"); });
+  Chef("chef3", UP, UP_GOAL, function(){ $("after3").hidden = false; finish("e3"); });
+
+  quiz("qa", ["写真などの画像", "Windowsのプログラム(exe)", "Wordの文書"], 1,
+    "Windowsのプログラムは、必ず「MZ」という2文字から始まります。それをBase64にすると「TVqQ」になります。TVqQ を見かけたら、「プログラムがまるごと埋めこまれている」と考えましょう。これが syncsvc.exe の正体です。",
+    function(){ finish("q1"); });
+  quiz("qb", [
+    "しばらく何もしないで待て",
+    "田中さんのドキュメントフォルダから、名前に「口座」をふくむファイルを集めて送れ(鍵は K4G1)",
+    "PCの中のファイルを、すべて消せ"
+  ], 1,
+    "cmd が collect(集めろ)、path が「Documents の中の *口座*」です。* は「どんな文字でもよい」の意味でしたね(第1章)。いつもの返事 eyJjbWQiOiJzbGVlcCJ9 は、もどすと {\"cmd\":\"sleep\"}(待て)です。",
+    function(){ finish("q2"); });
+  quiz("qc", [
+    "データはXORで暗号化されて送られたので、読まれる心配はない",
+    "「取引先口座一覧.xlsx」が外部に送り出されたこと。取引先への影響と、連絡の要否を検討してほしいこと",
+    "犯人は、取引先の口座をねらう海外の詐欺グループであること"
+  ], 1,
+    "XORの鍵は、攻撃者が自分で決めて指示したものです。攻撃者は当然、元にもどせます。それに、どの攻撃者かを示す記録は、まだありません。確かめた事実と、お客さまにしてほしい判断を伝えます。",
+    function(){ $("reply").hidden = false; finish("q3"); });
+})();
+</script>
+</body>
+</html>
