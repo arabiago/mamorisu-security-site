@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第5章 攻撃を地図にする|はじめてのSOC</title>
+<meta name="description" content="調べて分かった事実を、世界共通の攻撃の地図「MITRE ATT&CK」に当てはめ、攻撃の流れと守りの穴を1枚にまとめる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第5章 攻撃を地図にする</h1>
+  <p class="sub">ばらばらの事実を、世界共通の「攻撃の地図」にならべる</p>
+  <div class="meta"><span class="chip">所要時間 約15分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">社長に、どう説明する？</h2></div>
+  <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>午後に、社長と役員に今回のことを説明することになりました。でも、メールだの、PowerShellだの、ビーコンだの……。どう話せば伝わるのか、正直わからなくて。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>たしかに、分かったことがたくさんありすぎて、ぼくも頭がこんがらがっています……。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>そういうときは、<strong>攻撃の地図</strong>にならべるの。世界中のセキュリティの人が使っている「ATT&amp;CK(アタック)」という地図があってね。これに当てはめると、何が起きたのか、どこが守れていなかったのかが、1枚で見えるようになるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ATT&amp;CKってなに？</h2></div>
+  <div class="key k1"><span class="tag">MITRE ATT&amp;CK</span><span class="term">マイター・アタック</span><span class="def">アメリカの非営利団体 MITRE(マイター)が、実際の攻撃を調べてまとめ、無料で公開している「攻撃者の手口の一覧表」。世界中のSOCが、同じ言葉で攻撃を説明するのに使っています。</span></div>
+  <p>ATT&amp;CKは、攻撃を2つの軸で整理します。空き巣にたとえると、こうなります。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">軸</th><th scope="col">意味</th><th scope="col">空き巣にたとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">戦術(タクティク)</th><td>攻撃者の<strong>目的</strong>。「なぜ」それをしたか</td><td>家に入る、居すわる、物を集める、持ち出す</td></tr>
+        <tr><th scope="row">技術(テクニック)</th><td>目的をはたす<strong>手口</strong>。「どうやって」したか</td><td>窓を割る、合鍵を作る、裏口から運び出す</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>技術には、<code>T1059.001</code> のような番号(ID)が付いています。番号で言えば、国や会社がちがっても、同じ手口の話だと分かります。</p>
+  <p>今回の攻撃で関係するのは、ATT&amp;CKの戦術のうち、次の7つです(全部で14あります)。</p>
+  <div class="tablewrap">
+    <table class="vs pt-missions">
+      <thead><tr><th scope="col">戦術</th><th scope="col">英語の名前</th><th scope="col">攻撃者の目的</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">初期アクセス</th><td>Initial Access</td><td>会社の中に入りこむ</td></tr>
+        <tr><th scope="row">実行</th><td>Execution</td><td>自分のプログラムや命令を動かす</td></tr>
+        <tr><th scope="row">永続化</th><td>Persistence</td><td>再起動しても、居すわり続ける</td></tr>
+        <tr><th scope="row">防御回避</th><td>Defense Evasion</td><td>見張りに見つからないようにする</td></tr>
+        <tr><th scope="row">収集</th><td>Collection</td><td>ほしいデータを集める</td></tr>
+        <tr><th scope="row">指令と制御(C2)</th><td>Command and Control</td><td>乗っ取ったPCに、外から指示を出す</td></tr>
+        <tr><th scope="row">持ち出し</th><td>Exfiltration</td><td>集めたデータを外へ運び出す</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:事実を「目的」で分ける</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>まずは、これまでに確かめた事実を、攻撃者の<strong>目的</strong>ごとに分けてみよう。「攻撃者は、何のためにこれをした？」と考えるのがコツだよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>それぞれの事実の「戦術」を選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <div class="facts" id="facts"></div>
+    <div class="btns"><button class="btn" type="button" id="ex1Check">答え合わせ</button></div>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:地図に色をぬる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>次は「手口」。ATT&amp;CKの表から、今回使われた技術を選んで色をぬろう。本物の SOC では、「ATT&amp;CK Navigator」という道具で、こんなふうに色をぬるんだよ。使われていない技術もまざっているから、気をつけてね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>使われた技術をすべて選ぼう</h3><span>押すと色がつきます。3回まちがえると答えが出ます</span></div>
+    <div class="mtx" id="mtx"></div>
+    <div class="btns"><button class="btn" type="button" id="ex2Check">答え合わせ</button></div>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:地図から守りの穴を見つける</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>地図のもう1つの使い方は、<strong>守りの穴さがし</strong>。今回、アラートが出た技術に印をつけてみたよ。</p></div>
+  <div class="lab" id="gapLab">
+    <div class="lab-head"><h3>アラートが出た技術</h3><span>色がついているのが、今回使われた技術</span></div>
+    <div class="mtx is-gap" id="gap"></div>
+    <p class="note">🔔 は、アラートが出た技術です。8:52 の「WordからPowerShellが起動」(実行)と、9:05 の「見慣れないドメインへの定期的な通信」(指令と制御)の2つでした(第0章)。</p>
+    <fieldset class="pt-choices" id="ex3">
+      <legend class="lab-intro">アラートが<b>1つも出なかった</b>戦術を、すべて選ぼう。</legend>
+    </fieldset>
+    <div class="btns"><button class="btn" type="button" id="ex3Check">答え合わせ</button></div>
+    <p class="res" id="ex3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after3" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>7つの戦術のうち、5つも気づけていなかったんですね……。とくに、居すわる仕掛け(永続化)に気づけないと、PCを再起動しても攻撃が続いてしまいます。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>そう。穴が分かれば、ふさぎ方を考えられる。次の章では、見張りのルールを自分で書いて、穴をふさいでいくよ。</p></div>
+    <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>この地図なら、社長にも「どこから入られて、何をされて、どこが守れていなかったか」を説明できそうです！</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>ATT&amp;CKは、攻撃者の「目的(戦術)」と「手口(技術)」を整理した、世界共通の一覧表</li>
+      <li>事実を地図にならべると、攻撃の流れを、専門家でない人にも1枚で説明できる</li>
+      <li>技術のID(例:<code>T1547.001</code>)を使えば、ほかの会社や国の人とも、同じ手口の話ができる</li>
+      <li>アラートが出た技術と重ねると、守りの穴(気づけなかった段階)が見える</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">MITRE ATT&amp;CK</th><td>実際の攻撃から作られた、攻撃者の手口の一覧。Webサイトで無料で読める。技術ごとに、実際に使った攻撃グループの例や、見つけ方・防ぎ方が書かれている</td></tr>
+        <tr><th scope="row">ATT&amp;CK Navigator</th><td>ATT&amp;CKの表に色をぬって、「使われた技術」「見張れている技術」などを重ねて見られる、無料の道具</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">この章の戦術・技術の日本語の名前は、分かりやすく言いかえたものです。正式な名前は英語です。</p>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">MAPPED_THE_ATTACK</code>
+    <span class="note">第5章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第6章 検知ルールを書く へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 5: facts → tactics, paint the ATT&CK matrix, find detection gaps → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "MAPPED_THE_ATTACK";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  var next = $("next"), c6 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c6 = c.pages[6]; });
+  if (c6 && c6.href){ next.href = "../" + c6.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第6章 検知ルールを書く(準備中)";
+
+  var done = {e1:false, e2:false, e3:false};
+  var STEPS = {e1:"演習1:事実を戦術に分ける", e2:"演習2:使われた技術に色をぬる", e3:"演習3:アラートが出なかった戦術を見つける"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  var TACTICS = ["初期アクセス", "実行", "永続化", "防御回避", "収集", "指令と制御(C2)", "持ち出し"];
+
+  /* ---- exercise 1: facts → tactic (select boxes) ---- */
+  var FACTS = [
+    {t: "請求書を装ったメールで、マクロ付きの添付ファイルが届いた", src: "第1章", a: 0},
+    {t: "田中さんが添付ファイルを開き、WordからPowerShellが起動した", src: "第2章", a: 1},
+    {t: "PowerShellの命令が、Base64で読めないように書きかえられていた", src: "第4章", a: 3},
+    {t: "syncsvc.exe が、ログインのたびに動くよう Run に登録された", src: "第2章", a: 2},
+    {t: "5分おきに cdn-update-sync[.]net へ「指示はありますか？」と問い合わせた", src: "第3章", a: 5},
+    {t: "HTTPSのふりをして、443番ポートでふつうのHTTPを使った", src: "第3章", a: 5},
+    {t: "ドキュメントフォルダから、名前に「口座」をふくむファイルを集めた", src: "第4章", a: 4},
+    {t: "集めたファイルを、問い合わせと同じ通信で外へ送った", src: "第3・4章", a: 6}
+  ];
+  var factBox = $("facts"), sels = [];
+  FACTS.forEach(function(f, i){
+    var row = el("div", "fact");
+    var lab = el("label", "fact-text"); lab.htmlFor = "fact" + i;
+    lab.appendChild(el("span", "fact-src", f.src)); lab.appendChild(document.createTextNode(f.t));
+    var s = el("select", "fact-sel"); s.id = "fact" + i;
+    s.appendChild(el("option", null, "えらぶ")).value = "";
+    TACTICS.forEach(function(t, j){ var o = el("option", null, t); o.value = String(j); s.appendChild(o); });
+    row.appendChild(lab); row.appendChild(s); factBox.appendChild(row); sels.push(s);
+  });
+  var miss1 = 0;
+  function end1(kind, head){
+    sels.forEach(function(s, i){ s.value = String(FACTS[i].a); s.disabled = true; s.parentNode.className = "fact is-ok"; });
+    $("ex1Check").disabled = true;
+    result($("ex1Res"), kind, head, "同じ「通信」でも、指示を受けるためなら「指令と制御」、データを運び出すためなら「持ち出し」。何をしたかではなく、何のためにしたかで分けます。");
+    finish("e1");
+  }
+  $("ex1Check").addEventListener("click", function(){
+    var empty = sels.filter(function(s){ return !s.value; }).length;
+    if (empty){ result($("ex1Res"), "info", "まだ選んでいない事実があります。 ", "あと " + empty + " つ、戦術を選んでね。"); return; }
+    var wrong = 0;
+    sels.forEach(function(s, i){ var ok = +s.value === FACTS[i].a; s.parentNode.className = "fact " + (ok ? "is-ok" : "is-ng"); if (!ok) wrong++; });
+    if (!wrong){ end1("ok", "全部正解！ "); return; }
+    if (++miss1 >= 3){ end1("ng", "答えを表示します。 "); return; }
+    result($("ex1Res"), "ng", "おしい！ ", "赤い枠の " + wrong + " つを見なおそう。「攻撃者は、何のためにこれをした？」と考えてね。(あと " + (3 - miss1) + " 回まちがえると、答えが出ます)");
+  });
+
+  /* ---- exercise 2: the matrix. used = part of this attack; alert = an alert fired (chapter 0) ---- */
+  var MATRIX = [
+    [{id: "T1566.001", n: "フィッシング:添付ファイル", used: true}, {id: "T1190", n: "公開サーバーの弱点を突く"}, {id: "T1078", n: "正規のアカウントを使う"}],
+    [{id: "T1204.002", n: "利用者に悪いファイルを開かせる", used: true}, {id: "T1059.001", n: "PowerShellで命令する", used: true, alert: true}, {id: "T1053", n: "予定した作業(タスク)で動かす"}],
+    [{id: "T1547.001", n: "Runキー・スタートアップに登録", used: true}, {id: "T1136", n: "新しいアカウントを作る"}],
+    [{id: "T1027", n: "命令やファイルを読みにくくする", used: true}, {id: "T1070", n: "記録(ログ)を消す"}],
+    [{id: "T1005", n: "PCの中のデータを集める", used: true}, {id: "T1113", n: "画面を撮る"}, {id: "T1056", n: "キー入力を盗み見る"}],
+    [{id: "T1071.001", n: "Webの通信を使う", used: true, alert: true}, {id: "T1571", n: "ふつうでないポートを使う", used: true}, {id: "T1132", n: "通信の中身をエンコードする", used: true}],
+    [{id: "T1041", n: "C2の通信路で持ち出す", used: true}, {id: "T1567", n: "Webサービスに持ち出す"}]
+  ];
+  var cells = [];
+  function drawMatrix(box, mode){
+    box.textContent = "";
+    MATRIX.forEach(function(col, ti){
+      var c = el("div", "mtx-col");
+      c.appendChild(el("p", "mtx-head", TACTICS[ti]));
+      col.forEach(function(t){
+        if (mode === "gap"){
+          var d = el("div", "mtx-cell" + (t.used ? " is-on" : " is-dim"));
+          d.appendChild(el("span", "mtx-id", t.id + (t.alert ? " 🔔" : "")));
+          d.appendChild(el("span", "mtx-name", t.n));
+          if (t.alert) d.setAttribute("aria-label", t.id + " " + t.n + "(アラートが出た)");
+          c.appendChild(d); return;
+        }
+        var b = el("button", "mtx-cell"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.appendChild(el("span", "mtx-id", t.id)); b.appendChild(el("span", "mtx-name", t.n));
+        b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+        cells.push({b: b, t: t}); c.appendChild(b);
+      });
+      box.appendChild(c);
+    });
+  }
+  drawMatrix($("mtx"), "pick");
+  var miss2 = 0, USED = cells.filter(function(c){ return c.t.used; }).length;
+  function end2(kind, head){
+    cells.forEach(function(c){ c.b.setAttribute("aria-pressed", c.t.used ? "true" : "false"); c.b.disabled = true; c.b.classList.remove("is-ng", "is-miss"); });
+    $("ex2Check").disabled = true;
+    result($("ex2Res"), kind, head, "今回の攻撃で使われた技術は " + USED + " 個。7つの戦術すべてに色がつきました。「入る → 動かす → 居すわる・隠れる → 集める → 指示を受ける → 持ち出す」という、攻撃の流れの全体が見えます。");
+    drawMatrix($("gap"), "gap"); $("gapLab").hidden = false;
+    finish("e2");
+  }
+  $("ex2Check").addEventListener("click", function(){
+    var wrong = 0, missing = 0;
+    cells.forEach(function(c){
+      var on = c.b.getAttribute("aria-pressed") === "true";
+      c.b.classList.remove("is-ng", "is-miss");
+      if (on && !c.t.used){ wrong++; c.b.classList.add("is-ng"); }
+      if (!on && c.t.used) missing++;
+    });
+    if (!wrong && !missing){ end2("ok", "全部正解！ "); return; }
+    if (++miss2 >= 3){ end2("ng", "答えを表示します。 "); return; }
+    var msg = (wrong ? "今回は使われていない技術が " + wrong + " つ入っています(赤い枠)。" : "") + (missing ? "使われた技術が、あと " + missing + " つあります。" : "");
+    result($("ex2Res"), "ng", "おしい！ ", msg + "指令と制御(C2)には、使われた技術が3つあるよ。(あと " + (3 - miss2) + " 回まちがえると、答えが出ます)");
+  });
+
+  /* ---- exercise 3: tactics without any alert ---- */
+  $("gapLab").hidden = true;
+  var box3 = $("ex3");
+  TACTICS.forEach(function(t, i){
+    var lab = el("label"), inp = document.createElement("input"); inp.type = "checkbox"; inp.value = String(i);
+    lab.appendChild(inp); lab.appendChild(el("span", null, t)); box3.appendChild(lab);
+  });
+  var boxes = Array.prototype.slice.call(box3.querySelectorAll("input"));
+  var GAP = [0, 2, 3, 4, 6], miss3 = 0;
+  function end3(kind, head){
+    boxes.forEach(function(b){ var g = GAP.indexOf(+b.value) !== -1; b.checked = g; b.disabled = true; b.parentNode.classList.add(g ? "is-ok" : "is-off"); });
+    $("ex3Check").disabled = true;
+    result($("ex3Res"), kind, head, "アラートが出たのは「実行」と「指令と制御」だけ。入りこまれたとき、居すわられたとき、隠れられたとき、集められたとき、持ち出されたときには、だれも気づけませんでした。");
+    $("after3").hidden = false; finish("e3");
+  }
+  $("ex3Check").addEventListener("click", function(){
+    var picked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    if (!picked.length){ result($("ex3Res"), "info", "まだ選ばれていません。 ", "アラートが出なかった戦術に、すべてチェックを入れてね。"); return; }
+    var wrong = picked.filter(function(i){ return GAP.indexOf(i) === -1; }).length, right = picked.length - wrong;
+    if (!wrong && right === GAP.length){ end3("ok", "正解！ "); return; }
+    if (++miss3 >= 3){ end3("ng", "答えを表示します。 "); return; }
+    result($("ex3Res"), "ng", "おしい！ ", (wrong ? "🔔 が付いている戦術が入っています。" : "") + (right < GAP.length ? "アラートが出なかった戦術が、あと " + (GAP.length - right) + " つあります。" : "") + "(あと " + (3 - miss3) + " 回まちがえると、答えが出ます)");
+  });
+})();
+</script>
+</body>
+</html>

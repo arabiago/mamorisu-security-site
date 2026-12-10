@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第8章 案件にまとめる|はじめてのSOC</title>
+<meta name="description" content="調べたことを1つの案件として記録し、攻撃の痕跡(IOC)を選び分け、共有の範囲(TLP)を守って、ほかの組織と安全に分かち合う。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第8章 案件にまとめる</h1>
+  <p class="sub">調べたことを記録に残し、ほかの組織と安全に分かち合う</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">情報が、ばらばら</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>調べたことが、チャットに、メモに、画面のスクリーンショットに……。もう、どこに何を書いたか分かりません。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>SOCは交代制だから、今夜は別の人がこの事件を引きつぐんだよ。そのとき、チャットをさかのぼって読んでもらうわけにはいかないよね。だから、事件ごとに<strong>案件</strong>を作って、分かったこと、やること、攻撃の痕跡を、全部そこにまとめるの。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>それに、winupd.exe は、ほかの会社でも見つかっていました。この攻撃者のこと、ほかの会社にも教えてあげたいです。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>いい心がけだね。ただし、<strong>何を、だれにまで伝えていいか</strong>には、決まりがあるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">案件と、攻撃の痕跡</h2></div>
+  <div class="key k1"><span class="tag">案件(ケース)</span><span class="term">1つの事件の、調査ノート</span><span class="def">事件ごとに作る記録。分かった事実、やることの一覧(タスク)、だれが何をしたか、攻撃の痕跡を1か所にまとめます。交代しても、あとから読み返しても、続きから調べられます。</span></div>
+  <div class="case-card">
+    <div class="case-top"><b class="case-id">#2026-1209-01</b><span class="case-tag case-sev">重要度:高</span><span class="case-tag tlp-amber">TLP:AMBER</span><span class="case-tag">対応中</span></div>
+    <p class="case-title">マモリス建設:マクロ付き添付ファイルからの侵入と、取引先口座一覧の持ち出し</p>
+    <ul class="case-tasks">
+      <li class="done">アラートの振り分けと、お客さまへの第一報(第0章)</li>
+      <li class="done">SIEMで広がりを確認(第1章)</li>
+      <li class="done">PCの中・通信・命令の調査(第2〜4章)</li>
+      <li class="done">ATT&amp;CKで整理し、検知ルールを追加(第5〜6章)</li>
+      <li class="done">ハンティングで2台目を発見、メモリ調査(第7章)</li>
+      <li>攻撃の痕跡を登録し、共有する(この章)</li>
+    </ul>
+  </div>
+  <div class="key k2"><span class="tag">IOC</span><span class="term">アイ・オー・シー。侵害の痕跡</span><span class="def">攻撃者が使ったドメイン、IPアドレス、メールアドレス、ファイルのハッシュなど、「これがあったら、同じ攻撃者が来ている」という目印。ほかの組織と共有すると、みんなで同じ攻撃を見つけたり、ふせいだりできます。</span></div>
+  <div class="key k3"><span class="tag">ハッシュ</span><span class="term">ファイルの指紋</span><span class="def">ファイルの中身から計算する、決まった長さの文字の列。中身が1文字でもちがえば、まったく別の値になります。ファイル名を変えられても、ハッシュが同じなら同じファイルだと分かります。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:攻撃の痕跡を案件に登録する</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>マモル君のメモから、値を拾い出しておいたよ。それぞれ、何の種類のIOCかを選ぼう。攻撃者のものでない値は、「IOCではない」にしてね。登録すると、案件管理の道具(TheHive)が、ほかの案件と同じ値がないかも調べてくれるの。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>値の種類を選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <div class="facts" id="obs"></div>
+    <div class="btns"><button class="btn" type="button" id="ex1Check">答え合わせ</button></div>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:共有の範囲を決める(TLP)</h2></div>
+  <div class="key k1"><span class="tag">TLP</span><span class="term">トラフィック・ライト・プロトコル。信号の色で決める、共有の範囲</span><span class="def">情報を渡すときに付ける、「この情報を、だれにまで伝えてよいか」の目印。世界中のセキュリティの組織が使っている共通の決まりです。</span></div>
+  <div class="tablewrap">
+    <table class="vs tlp-table">
+      <thead><tr><th scope="col">TLP</th><th scope="col">伝えてよい範囲</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="tlp tlp-red">TLP:RED</span></th><td>その場にいる、受け取った本人だけ。ほかの人には伝えない</td></tr>
+        <tr><th scope="row"><span class="tlp tlp-amber">TLP:AMBER+STRICT</span></th><td>受け取った組織の中だけ</td></tr>
+        <tr><th scope="row"><span class="tlp tlp-amber">TLP:AMBER</span></th><td>受け取った組織の中と、その組織が守るために必要な取引先・お客さままで</td></tr>
+        <tr><th scope="row"><span class="tlp tlp-green">TLP:GREEN</span></th><td>同じ分野の仲間(コミュニティ)まで。だれでも見られる場所には出さない</td></tr>
+        <tr><th scope="row"><span class="tlp tlp-clear">TLP:CLEAR</span></th><td>制限なし。公開してよい</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>それぞれの場面に合うTLPを選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <div class="facts" id="tlp"></div>
+    <div class="btns"><button class="btn" type="button" id="ex2Check">答え合わせ</button></div>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:仲間に共有する(MISP)</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>建設業の会社どうしで情報を分かち合う仲間があって、MISP という道具でつながっているの。<span class="tlp tlp-green">TLP:GREEN</span> で、今回の攻撃の情報を共有しよう。仲間の役に立つ情報は入れて、<strong>マモリス建設さんや社員の人が分かってしまう情報</strong>は外すこと。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>共有する情報を選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <fieldset class="pt-choices" id="share"><legend class="sr-only">共有する情報</legend></fieldset>
+    <div class="btns"><button class="btn" type="button" id="ex3Check">共有する</button></div>
+    <p class="res" id="ex3Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="corr" hidden>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">MISP</b><span class="soc-target">建設業の情報共有グループ / TLP:GREEN</span></div>
+      <div class="misp-body">
+        <p class="misp-head">共有しました。同じ値をふくむイベントが 2 件 見つかりました(相関)。</p>
+        <div class="tablewrap">
+          <table class="vs pt-rows">
+            <thead><tr><th scope="col">ほかのイベント</th><th scope="col">一致した値</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">設計会社A(11月28日)</th><td>winupd.exe のハッシュ、img-cache-cdn[.]net</td></tr>
+              <tr><th scope="row">建材商社B(12月5日)</th><td>billing@mks-invoice[.]net と同じドメインの送り主、/api/v2/sync の通信</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>同じ攻撃者が、建設業の会社を次々にねらっていたんですね。ぼくたちの共有で、まだ気づいていない会社も見つけられるかもしれません。</p></div>
+    <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>うちの名前を出さずに、ほかの会社の役に立てるんですね。それなら、ぜひお願いします。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>ところで、今回、同じ作業を何回もくり返したと思わない？ アラートを開いて、値を調べて、案件に登録して……。次の章では、そういう作業を自動にするよ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>事件ごとに案件を作り、事実・タスク・攻撃の痕跡を1か所にまとめる。交代しても続きから調べられる</li>
+      <li>IOCは、攻撃者が使ったもの。社内の機器や、ふつうのサイトは入れない</li>
+      <li>情報を渡すときは、TLPで「だれにまで伝えてよいか」を決めて、守る</li>
+      <li>共有するのは攻撃者の情報。被害者が分かる情報は外す</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">TheHive</th><td>SOCの案件を管理する、オープンソースの道具。案件ごとにタスクや観測値(IOCなど)を記録し、チームで分担できる</td></tr>
+        <tr><th scope="row">Cortex</th><td>TheHive といっしょに使う分析の道具。登録した値を、たくさんの調査サービスでまとめて調べてくれる</td></tr>
+        <tr><th scope="row">MISP</th><td>脅威の情報を、組織どうしで共有するための、無料のオープンソースの道具。同じ値をふくむ情報を、自動で結びつけて見せてくれる</td></tr>
+        <tr><th scope="row">OpenCTI</th><td>集めた脅威の情報を、攻撃者・手口・IOCなどのつながりとして整理して見られる、オープンソースの道具</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">TLPは、国際的なセキュリティの組織の集まり(FIRST)が定めた決まりです。この章では、2022年に改訂された TLP 2.0 の5段階を使っています。</p>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">SHARE_WITH_TLP</code>
+    <span class="note">第8章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第9章 自動化する へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 8: register observables, pick TLP, share safely to MISP → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "SHARE_WITH_TLP";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  var next = $("next"), c9 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c9 = c.pages[9]; });
+  if (c9 && c9.href){ next.href = "../" + c9.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第9章 自動化する(準備中)";
+
+  var done = {e1:false, e2:false, e3:false};
+  var STEPS = {e1:"演習1:値の種類を選んで、IOCを登録する", e2:"演習2:場面に合うTLPを選ぶ", e3:"演習3:仲間に安全に共有する"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* a list of rows with a select each, checked together; 3 misses show the answer */
+  function selectDrill(opt){
+    var box = $(opt.box), sels = [], miss = 0;
+    opt.items.forEach(function(it, i){
+      var row = el("div", "fact");
+      var lab = el("label", "fact-text"); lab.htmlFor = opt.box + i;
+      if (it.code) lab.appendChild(el("code", "obs-val", it.t)); else lab.appendChild(document.createTextNode(it.t));
+      if (it.note) lab.appendChild(el("span", "obs-note", it.note));
+      var s = el("select", "fact-sel"); s.id = opt.box + i;
+      var o0 = el("option", null, "えらぶ"); o0.value = ""; s.appendChild(o0);
+      opt.choices.forEach(function(c, j){ var o = el("option", null, c); o.value = String(j); s.appendChild(o); });
+      row.appendChild(lab); row.appendChild(s); box.appendChild(row); sels.push(s);
+    });
+    function end(kind, head){
+      sels.forEach(function(s, i){ s.value = String(opt.items[i].a); s.disabled = true; s.parentNode.className = "fact is-ok"; });
+      $(opt.btn).disabled = true;
+      result($(opt.res), kind, head, opt.why);
+      opt.after();
+    }
+    $(opt.btn).addEventListener("click", function(){
+      var empty = sels.filter(function(s){ return !s.value; }).length;
+      if (empty){ result($(opt.res), "info", "まだ選んでいないものがあります。 ", "あと " + empty + " つ選んでね。"); return; }
+      var wrong = 0;
+      sels.forEach(function(s, i){ var ok = +s.value === opt.items[i].a; s.parentNode.className = "fact " + (ok ? "is-ok" : "is-ng"); if (!ok) wrong++; });
+      if (!wrong){ end("ok", "全部正解！ "); return; }
+      if (++miss >= 3){ end("ng", "答えを表示します。 "); return; }
+      result($(opt.res), "ng", "おしい！ ", "赤い枠の " + wrong + " つを見なおそう。" + opt.hint + "(あと " + (3 - miss) + " 回まちがえると、答えが出ます)");
+    });
+  }
+
+  /* ---- exercise 1: observables ---- */
+  var H1 = "771d8f4af258e77d45fd7a59bb4aeadd914ba3872be77419b22deac42dee7bec";
+  var H2 = "7c7cae167f9719aa27d29e1fbe5f7232b7fd815e36feaf1c28d86538526a5e92";
+  selectDrill({
+    box: "obs", btn: "ex1Check", res: "ex1Res",
+    choices: ["ドメイン", "IPアドレス", "メールアドレス", "ファイルのハッシュ", "IOCではない"],
+    items: [
+      {t: "cdn-update-sync[.]net", code: true, a: 0},
+      {t: "203.0.113.45", code: true, a: 1},
+      {t: "billing@mks-invoice[.]net", code: true, a: 2},
+      {t: "intranet.mamorisu.local", code: true, note: "マモリス建設の社内掲示板", a: 4},
+      {t: H1.slice(0, 16) + "…", code: true, note: "syncsvc.exe の SHA-256", a: 3},
+      {t: "198.51.100.66", code: true, note: "メモリで見つかった予備の連絡先", a: 1},
+      {t: "10.20.0.10", code: true, note: "社内のDNSサーバー", a: 4},
+      {t: "img-cache-cdn[.]net", code: true, a: 0},
+      {t: H2.slice(0, 16) + "…", code: true, note: "winupd.exe の SHA-256", a: 3},
+      {t: "www.example.com", code: true, note: "田中さんが見ていたニュースサイト", a: 4}
+    ],
+    hint: "攻撃者が用意したものだけがIOCです。",
+    why: "IOCは7つ。社内の掲示板やDNSサーバー、ふつうのニュースサイトは、攻撃のあいだにも出てきましたが、攻撃者のものではありません。IOCとして共有すると、ほかの会社で誤検知を起こしてしまいます。",
+    after: function(){ finish("e1"); }
+  });
+
+  /* ---- exercise 2: TLP (2.0) ---- */
+  selectDrill({
+    box: "tlp", btn: "ex2Check", res: "ex2Res",
+    choices: ["TLP:RED", "TLP:AMBER+STRICT", "TLP:AMBER", "TLP:GREEN", "TLP:CLEAR"],
+    items: [
+      {t: "カギマル・セキュリティの公式ブログで、「請求書を装ったマクロ付きメールに注意」と、だれにでも呼びかける", a: 4},
+      {t: "建設業の会社どうしの情報共有グループに、攻撃者のドメインやIPアドレスを伝える", a: 3},
+      {t: "マモリス建設の社内だけで、全社員に「同じようなメールが来たら開かないで」と注意する(社外には出さない)", a: 1},
+      {t: "マモリス建設と、対応を手伝う弁護士や、振込の確認をお願いする取引先に、被害の内容を伝える", a: 2},
+      {t: "丸山課長と社長だけの会議で、田中さん・鈴木さんの名前も入った、くわしい経緯を話す", a: 0}
+    ],
+    hint: "情報が広まったら、だれが困るかを考えよう。",
+    why: "広く知られてもだれも困らない注意の呼びかけは CLEAR。攻撃者の情報は、業界の仲間までの GREEN。社内だけなら AMBER+STRICT、守るために必要な社外の相手までなら AMBER。社員の名前が入るような、とくに慎重にあつかう話は RED です。",
+    after: function(){ finish("e2"); }
+  });
+
+  /* ---- exercise 3: what goes into the TLP:GREEN share ---- */
+  var SHARE = [
+    {t: "攻撃者のドメイン:cdn-update-sync[.]net、img-cache-cdn[.]net", ok: true},
+    {t: "攻撃者のIPアドレス:203.0.113.45、198.51.100.66", ok: true},
+    {t: "送り主のメールアドレスと件名:billing@mks-invoice[.]net「【至急】請求書のご確認」", ok: true},
+    {t: "syncsvc.exe と winupd.exe のハッシュ", ok: true},
+    {t: "第6章で作ったSigmaルールとYARAルール", ok: true},
+    {t: "被害にあった社員の名前(田中さん、鈴木さん)", ok: false, why: "社員の名前は、仲間の守りの役に立たず、本人を傷つけるおそれがあります。"},
+    {t: "被害にあったPCの名前(MKS-ACC-07、MKS-ACC-05)", ok: false, why: "PC名から、会社が分かってしまうことがあります。"},
+    {t: "持ち出されたファイルの名前「取引先口座一覧.xlsx」", ok: false, why: "何が持ち出されたかは、被害を受けた会社とその取引先の問題です。"},
+    {t: "被害にあった会社の名前「マモリス建設」", ok: false, why: "会社名を出すかどうかは、マモリス建設が決めることです。"}
+  ];
+  var box3 = $("share");
+  SHARE.forEach(function(s, i){
+    var lab = el("label"), inp = document.createElement("input"); inp.type = "checkbox"; inp.value = String(i);
+    lab.appendChild(inp); lab.appendChild(el("span", null, s.t)); box3.appendChild(lab);
+  });
+  var boxes = Array.prototype.slice.call(box3.querySelectorAll("input")), miss3 = 0;
+  var NEED = SHARE.filter(function(s){ return s.ok; }).length;
+  function end3(kind, head){
+    boxes.forEach(function(b){ var ok = SHARE[+b.value].ok; b.checked = ok; b.disabled = true; b.parentNode.classList.add(ok ? "is-ok" : "is-off"); });
+    $("ex3Check").disabled = true;
+    result($("ex3Res"), kind, head, "共有するのは、攻撃者についての情報と、見つけるためのルールだけ。被害者が分かる情報は入れません。");
+    $("corr").hidden = false; finish("e3");
+  }
+  $("ex3Check").addEventListener("click", function(){
+    var picked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    if (!picked.length){ result($("ex3Res"), "info", "まだ選ばれていません。 ", "共有する情報に、すべてチェックを入れてね。"); return; }
+    var wrong = picked.filter(function(i){ return !SHARE[i].ok; }), right = picked.length - wrong.length;
+    if (!wrong.length && right === NEED){ end3("ok", "正解！ 仲間の役に立ち、被害者を守る共有になりました。 "); return; }
+    if (++miss3 >= 3){ end3("ng", "答えを表示します。 "); return; }
+    result($("ex3Res"), "ng", "おしい！ ", (wrong.length ? SHARE[wrong[0]].why + " " : "") + (right < NEED ? "仲間の役に立つ情報が、あと " + (NEED - right) + " つあります。" : "") + "(あと " + (3 - miss3) + " 回まちがえると、答えが出ます)");
+  });
+})();
+</script>
+</body>
+</html>

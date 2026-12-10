@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第6章 検知ルールを書く|はじめてのSOC</title>
+<meta name="description" content="記録を見張るSigmaルールと、ファイルを見分けるYARAルールを組み立て、見のがしと誤検知が出ないように調整する。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第6章 検知ルールを書く</h1>
+  <p class="sub">同じ手口を、次は自動で見つけられるようにする</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">穴をふさごう</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>前の章で、気づけなかった段階がたくさんあると分かったね。今日はそのうち2つをふさぐよ。1つは、<strong>自動起動への登録(永続化)</strong>。もう1つは、<strong>syncsvc.exe というファイルそのもの</strong>を見分けること。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>見張りのルールを、自分で書くんですか！ むずかしそう……。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>ルールは、「こういうものを見つけたら知らせて」というお願いを、決まった形で書いたものにすぎないよ。大事なのは、<strong>本物は見のがさず、ふつうのものでは鳴らさない</strong>こと。書いたら、実際の記録やファイルでためしてみよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">2種類のルール</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">ルール</th><th scope="col">見張るもの</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sigma(シグマ)</th><td><strong>記録(ログ)</strong>。「こういう動きが記録されたら知らせる」</td><td>防犯カメラの映像に、「夜中に裏口を開けた人がいたら知らせて」と頼む</td></tr>
+        <tr><th scope="row">YARA(ヤラ)</th><td><strong>ファイルの中身</strong>。「こういう特徴のファイルがあったら知らせる」</td><td>手配書の人相書き。特徴が合う人を見つける</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">見のがし</span><span class="term">鳴るべきなのに鳴らない</span><span class="def">本物の攻撃なのに、ルールに引っかからないこと。ルールの条件がきびしすぎると起こります。</span></div>
+  <div class="key k3"><span class="tag">誤検知</span><span class="term">鳴らなくていいのに鳴る</span><span class="def">ふつうの動きなのに、ルールに引っかかること。条件がゆるすぎると起こり、SOCの人の時間をうばいます(第0章の「空振り」です)。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">Sigmaルールの形</h2></div>
+  <p>Sigmaルールは、項目名と値をならべた、かんたんな文字の形(YAML)で書きます。たとえば、第0章でアラートを出した「WordからPowerShellが起動」は、こう書けます。</p>
+  <pre class="rule-code">title: WordからPowerShellが起動
+logsource:
+  product: windows
+  category: process_creation      # プロセスの起動の記録(Sysmon のイベントID 1)
+detection:
+  selection:
+    ParentImage|endswith: '\WINWORD.EXE'
+    Image|endswith: '\powershell.exe'
+  condition: selection
+level: high</pre>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">部分</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>logsource</code></th><td>どの記録を見張るか</td></tr>
+        <tr><th scope="row"><code>selection</code></th><td>見つけたい条件。ならべた条件は、<strong>すべて</strong>に当てはまるものだけを選ぶ</td></tr>
+        <tr><th scope="row"><code>|endswith</code></th><td>「〜で終わる」。<code>|contains</code> は「〜をふくむ」、何も付けなければ「完全に同じ」</td></tr>
+        <tr><th scope="row"><code>level</code></th><td>アラートの重要度(low・medium・high・critical)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Sigmaルールは、決まった道具でSIEMの検索の書き方に<b>変換</b>できます。1つ書けば、Splunkでも、Elasticでも、同じ見張りができるのです。</p>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:「居すわり」を見張るSigmaルール</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>見張るのは、レジストリの値の設定の記録(Sysmon のイベントID 13)。会社全体の、きのうの記録から5件を取り出しておいたよ。Runへの登録は、ふつうのアプリもするから、それだけだと鳴りすぎるはず。<strong>今回の1件だけ</strong>が引っかかるように、条件を組み合わせてね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>条件を組み立てよう</h3><span>条件を変えると、すぐにためされます</span></div>
+    <div class="tablewrap">
+      <table class="vs pt-rows sg-events">
+        <thead><tr><th scope="col">PC</th><th scope="col">Image(設定したプログラム)</th><th scope="col">TargetObject(設定した場所)</th><th scope="col">Details(設定した値)</th></tr></thead>
+        <tbody id="sgEvents"></tbody>
+      </table>
+    </div>
+    <div class="sg-rows" id="sgRows"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="sgAdd">条件を1つ足す</button><button class="btn ghost" type="button" id="hint1">ヒントを見る</button></div>
+    <p class="res info" id="hint1Text" hidden><b>ヒント:</b>1つ目は「TargetObject が <code>\CurrentVersion\Run\</code> をふくむ」。2つ目は、ふつうのアプリとのちがいを探そう。Runに登録したのは、だれ(Image)？</p>
+    <div class="rule-split">
+      <div><p class="chef-h">できたSigmaルール</p><pre class="rule-code" id="sgYaml"></pre></div>
+      <div><p class="chef-h">SIEMの検索に変換すると(第1章の書き方)</p><pre class="rule-code" id="sgQuery"></pre></div>
+    </div>
+    <p class="chef-h">ためした結果</p>
+    <ul class="rule-results" id="sgRes" aria-live="polite"></ul>
+    <p class="res" id="sgSum" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">YARAルールの形</h2></div>
+  <p>YARAルールは、「ファイルの中に、この文字がふくまれていたら」という特徴を書きます。</p>
+  <pre class="rule-code">rule SyncSvc_Example
+{
+  strings:
+    $a = "cdn-update-sync.net"
+    $b = "/api/v2/sync"
+  condition:
+    uint16(0) == 0x5A4D and all of them
+}</pre>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">部分</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>strings</code></th><td>探す文字に、<code>$a</code> のような名前を付けてならべる</td></tr>
+        <tr><th scope="row"><code>all of them</code></th><td>ならべた文字が<strong>全部</strong>ふくまれていたら。<code>any of them</code> なら、<strong>どれか1つ</strong>でも</td></tr>
+        <tr><th scope="row"><code>uint16(0) == 0x5A4D</code></th><td>ファイルが「MZ」で始まる、つまりWindowsのプログラムである(第4章の <code>TVqQ</code> の正体)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習2:syncsvc.exe と仲間を見分けるYARAルール</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>syncsvc.exe の中から、文字を取り出しておいたよ。ためす相手は6つのファイル。ほかの会社で見つかった <strong>syncsvc.exe の仲間</strong>(通信先のドメインを変えたもの)も入れてある。仲間も見つけられて、ふつうのファイルでは鳴らないルールを作ろう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>特徴になる文字を選ぼう</h3><span>選ぶと、すぐにためされます</span></div>
+    <fieldset class="pt-choices yr-strings" id="yrStr"><legend class="chef-h">syncsvc.exe から取り出した文字</legend></fieldset>
+    <div class="yr-cond">
+      <label class="yr-check"><input type="checkbox" id="yrMz"> <span>Windowsのプログラムだけ(<code>uint16(0) == 0x5A4D</code>)</span></label>
+      <label for="yrOf" class="chef-h">選んだ文字が</label>
+      <select class="fact-sel" id="yrOf"><option value="all">全部ふくまれていたら(all of them)</option><option value="any">どれか1つでも(any of them)</option></select>
+    </div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint2">ヒントを見る</button></div>
+    <p class="res info" id="hint2Text" hidden><b>ヒント:</b>どのプログラムにも入っている文字や、ふつうの英単語は、ふつうのファイルでも鳴ってしまう。ドメインは、仲間では変えられている。仲間と共通で、syncsvc らしい文字を選ぼう。テキストファイルで鳴るなら、「Windowsのプログラムだけ」にチェック。</p>
+    <p class="chef-h">できたYARAルール</p>
+    <pre class="rule-code" id="yrRule"></pre>
+    <p class="chef-h">ためした結果</p>
+    <ul class="rule-results" id="yrRes" aria-live="polite"></ul>
+    <p class="res" id="yrSum" aria-live="polite"></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>ドメインで見分けると、仲間を見のがしちゃうんですね。攻撃者が変えにくいところを選ぶのが大事なんだ。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>そのとおり。ドメインやIPアドレスはすぐ変えられるけど、プログラムの作りや通信の決まりごとは、変えるのに手間がかかる。さて、このYARAルールがあれば、会社のほかのPCに syncsvc.exe の仲間がひそんでいないか、まとめて調べられるね。次の章で、深掘り調査をしよう。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>Sigmaは記録を、YARAはファイルの中身を見張るルール</li>
+      <li>ルールは書いたら、本物と、ふつうのものの両方でためす。見のがしも誤検知も0件をめざす</li>
+      <li>1つの条件だけだと鳴りすぎる。「どこに」「だれが」のように組み合わせて、しぼりこむ</li>
+      <li>攻撃者がすぐ変えられるもの(ドメインやIPアドレス)より、変えにくい特徴をねらう</li>
+    </ul>
+  </div>
+  <details class="pt-think">
+    <summary>考えてみよう:誤検知が0件になるまで、条件をどんどんきびしくすればいい？(考えたら開く)</summary>
+    <p>きびしくしすぎると、攻撃者が少し手口を変えただけで、見のがすようになります。たとえば演習1で、Details を「SyncSvc\syncsvc.exe で終わる」にすれば誤検知は0件ですが、名前を変えた仲間は見のがします。見のがしと誤検知は、片方を減らすと、もう片方が増えやすい関係です。どちらをどれだけ許すかは、見張る相手の大切さで決めます。</p>
+  </details>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sigma</th><td>記録を見張るルールの、共通の書き方。世界中の人が書いたルールが、オープンソースで数千件公開されている。専用の道具で、いろいろなSIEMの検索に変換できる。第2章の Hayabusa も、Sigmaルールを使って記録を調べている</td></tr>
+        <tr><th scope="row">YARA</th><td>ファイルの特徴を書いて見分ける道具。ウイルス対策の会社や研究者のあいだで広く使われ、ルールの共有もさかん</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">RULE_WRITER</code>
+    <span class="note">第6章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第7章 深掘り調査 へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 6: build a Sigma rule (registry Run key) and a YARA rule (syncsvc family), test them live → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "RULE_WRITER";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  var next = $("next"), c7 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c7 = c.pages[7]; });
+  if (c7 && c7.href){ next.href = "../" + c7.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第7章 深掘り調査(準備中)";
+
+  var done = {sg:false, yr:false};
+  var STEPS = {sg:"演習1:今回の1件だけに鳴るSigmaルールを作る", yr:"演習2:syncsvc.exe と仲間だけに鳴るYARAルールを作る"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* a verdict list shared by both exercises: bad = should be caught */
+  function verdicts(list, items){
+    list.textContent = ""; var miss = 0, fp = 0, hit = 0;
+    items.forEach(function(it){
+      var kind = it.bad ? (it.hit ? "ok" : "miss") : (it.hit ? "fp" : "quiet");
+      if (kind === "miss") miss++; if (kind === "fp") fp++; if (kind === "ok") hit++;
+      var li = el("li", "rr rr-" + kind);
+      li.appendChild(el("span", "rr-tag", {ok: "検知 ✓", miss: "見のがし", fp: "誤検知", quiet: "鳴らない ✓"}[kind]));
+      li.appendChild(el("span", "rr-name", it.name));
+      list.appendChild(li);
+    });
+    return {miss: miss, fp: fp, hit: hit};
+  }
+
+  /* ---- exercise 1: Sigma (registry_set). Only ACC-07's PowerShell-made Run entry is bad ---- */
+  var HKU = "HKU\\S-1-5-21-…\\Software\\Microsoft\\Windows\\CurrentVersion\\";
+  var EVS = [
+    {pc: "MKS-ACC-07", Image: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", TargetObject: HKU + "Run\\SyncSvc", Details: "C:\\Users\\s.tanaka\\AppData\\Roaming\\SyncSvc\\syncsvc.exe", bad: true},
+    {pc: "MKS-PC-112", Image: "C:\\Users\\h.yamada\\AppData\\Local\\Microsoft\\OneDrive\\OneDriveSetup.exe", TargetObject: HKU + "Run\\OneDrive", Details: "C:\\Users\\h.yamada\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe /background"},
+    {pc: "MKS-IT-01", Image: "C:\\Program Files\\CompanyChat\\setup.exe", TargetObject: "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\CompanyChat", Details: "C:\\Program Files\\CompanyChat\\chat.exe --minimized"},
+    {pc: "MKS-ACC-02", Image: "C:\\Windows\\explorer.exe", TargetObject: HKU + "Explorer\\RecentDocs\\.xlsx", Details: "12月_経費一覧.xlsx"},
+    {pc: "MKS-ACC-05", Image: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", TargetObject: "HKLM\\SOFTWARE\\Policies\\Mamorisu\\PrinterSetup", Details: "\\\\print01\\3F-Color"}
+  ];
+  var tb = $("sgEvents");
+  EVS.forEach(function(e){
+    var r = el("tr"); r.appendChild(el("th", null, e.pc));
+    [e.Image, e.TargetObject, e.Details].forEach(function(v){ r.appendChild(el("td", null, v)); });
+    tb.appendChild(r);
+  });
+  var FIELDS = ["TargetObject", "Image", "Details"], MODS = [["contains", "|contains(ふくむ)"], ["endswith", "|endswith(で終わる)"], ["equals", "(完全に同じ)"]];
+  var rows = [];
+  function addRow(f, m, v){
+    var row = {f: f || "TargetObject", m: m || "contains", v: v || ""};
+    rows.push(row); renderRows(); test1();
+  }
+  function renderRows(){
+    var box = $("sgRows"); box.textContent = "";
+    rows.forEach(function(row, i){
+      var d = el("div", "sg-row");
+      var fs = el("select", "fact-sel"); fs.setAttribute("aria-label", "条件" + (i + 1) + " の項目");
+      FIELDS.forEach(function(f){ var o = el("option", null, f); o.value = f; fs.appendChild(o); }); fs.value = row.f;
+      var ms = el("select", "fact-sel"); ms.setAttribute("aria-label", "条件" + (i + 1) + " のくらべ方");
+      MODS.forEach(function(m){ var o = el("option", null, m[1]); o.value = m[0]; ms.appendChild(o); }); ms.value = row.m;
+      var vi = el("input", "chef-key-in sg-val"); vi.type = "text"; vi.value = row.v; vi.spellcheck = false; vi.setAttribute("autocomplete", "off");
+      vi.setAttribute("aria-label", "条件" + (i + 1) + " の値"); vi.placeholder = "例:\\CurrentVersion\\Run\\";
+      var x = el("button", "chef-del", "×"); x.type = "button"; x.setAttribute("aria-label", "条件" + (i + 1) + " を消す");
+      fs.addEventListener("change", function(){ row.f = fs.value; test1(); });
+      ms.addEventListener("change", function(){ row.m = ms.value; test1(); });
+      vi.addEventListener("input", function(){ row.v = vi.value; test1(); });
+      x.addEventListener("click", function(){ rows.splice(i, 1); renderRows(); test1(); });
+      d.appendChild(fs); d.appendChild(ms); d.appendChild(vi); d.appendChild(x); box.appendChild(d);
+    });
+  }
+  function match(row, e){
+    var a = String(e[row.f]).toLowerCase(), v = row.v.toLowerCase();
+    if (row.m === "contains") return a.indexOf(v) !== -1;
+    if (row.m === "endswith") return a.slice(-v.length) === v;
+    return a === v;
+  }
+  function test1(){
+    var live = rows.filter(function(r){ return r.v; });
+    var yaml = "title: Runキーへの、あやしい登録\nlogsource:\n  product: windows\n  category: registry_set      # レジストリの値の設定(Sysmon のイベントID 13)\ndetection:\n  selection:\n";
+    if (!live.length) yaml += "    (まだ条件がありません)\n";
+    live.forEach(function(r){ yaml += "    " + r.f + (r.m === "equals" ? "" : "|" + r.m) + ": '" + r.v + "'\n"; });
+    yaml += "  condition: selection\nlevel: high";
+    $("sgYaml").textContent = yaml;
+    var MAP = {TargetObject: "target", Image: "process", Details: "details"};
+    $("sgQuery").textContent = live.length ? live.map(function(r){
+      var v = r.m === "contains" ? "*" + r.v + "*" : r.m === "endswith" ? "*" + r.v : r.v;
+      return MAP[r.f] + "=" + v;
+    }).join(" ") : "(まだ条件がありません)";
+    var s = verdicts($("sgRes"), EVS.map(function(e){
+      return {name: e.pc + ":" + e.TargetObject.split("\\").pop() + "(" + e.Image.split("\\").pop() + ")", bad: e.bad, hit: live.length > 0 && live.every(function(r){ return match(r, e); })};
+    }));
+    var sum = $("sgSum");
+    if (!live.length){ result(sum, "info", "条件を入れてね。 ", "値の欄が空の条件は、ためしに使いません。"); return; }
+    if (!s.miss && !s.fp){
+      result(sum, "ok", "完成！ ", "今回の1件だけに鳴るルールになりました。OneDrive や社内チャットのような、ふつうのアプリの登録では鳴りません。");
+      finish("sg"); return;
+    }
+    result(sum, "ng", (s.miss ? "見のがし " + s.miss + " 件" : "") + (s.miss && s.fp ? "、" : "") + (s.fp ? "誤検知 " + s.fp + " 件" : "") + "。 ",
+      s.miss ? "本物の登録に鳴っていません。条件がきびしすぎるか、値がまちがっているかも。" : "ふつうの動きでも鳴っています。条件を足して、しぼりこもう。");
+  }
+  $("sgAdd").addEventListener("click", function(){ if (rows.length < 4) addRow("Image", "endswith", ""); });
+  addRow("TargetObject", "contains", "");
+  $("hint1").addEventListener("click", function(){ $("hint1Text").hidden = false; });
+
+  /* ---- exercise 2: YARA. syncsvc_v2 changes the domain and name but keeps the protocol strings ---- */
+  var STR = [
+    "This program cannot be run in DOS mode",
+    "kernel32.dll",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "cdn-update-sync.net",
+    "/api/v2/sync",
+    "{\"cmd\":",
+    "collect",
+    "SyncSvc"
+  ];
+  var FILES = [
+    {name: "syncsvc.exe(MKS-ACC-07 で見つかったもの)", mz: true, has: [0, 1, 2, 3, 4, 5, 6, 7], bad: true},
+    {name: "winupd.exe(ほかの会社で見つかった仲間)", mz: true, has: [0, 1, 2, 4, 5, 6], bad: true},
+    {name: "notepad.exe(メモ帳)", mz: true, has: [0, 1]},
+    {name: "msedge.exe(Webブラウザ)", mz: true, has: [0, 1, 2, 6]},
+    {name: "OneDrive.exe", mz: true, has: [0, 1, 2]},
+    {name: "調査メモ.txt(マモル君のメモ)", mz: false, has: [3, 4, 5, 6, 7]}
+  ];
+  var box2 = $("yrStr");
+  STR.forEach(function(s, i){
+    var lab = el("label"), inp = document.createElement("input"); inp.type = "checkbox"; inp.value = String(i);
+    lab.appendChild(inp); lab.appendChild(el("code", null, "$s" + (i + 1) + " = \"" + s.replace(/"/g, "\\\"") + "\""));
+    inp.addEventListener("change", test2); box2.appendChild(lab);
+  });
+  $("yrMz").addEventListener("change", test2); $("yrOf").addEventListener("change", test2);
+  function test2(){
+    var picked = Array.prototype.slice.call(box2.querySelectorAll("input")).filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    var mz = $("yrMz").checked, all = $("yrOf").value === "all";
+    var rule = "rule SyncSvc_Family\n{\n  strings:\n";
+    if (!picked.length) rule += "    (まだ文字を選んでいません)\n";
+    picked.forEach(function(i){ rule += "    $s" + (i + 1) + " = \"" + STR[i].replace(/"/g, "\\\"") + "\"\n"; });
+    rule += "  condition:\n    " + (mz ? "uint16(0) == 0x5A4D and " : "") + (all ? "all" : "any") + " of them\n}";
+    $("yrRule").textContent = rule;
+    var s = verdicts($("yrRes"), FILES.map(function(f){
+      var n = picked.filter(function(i){ return f.has.indexOf(i) !== -1; }).length;
+      var hit = picked.length > 0 && (all ? n === picked.length : n > 0) && (!mz || f.mz);
+      return {name: f.name, bad: f.bad, hit: hit};
+    }));
+    var sum = $("yrSum");
+    if (!picked.length){ result(sum, "info", "文字を選んでね。 ", "選んだ文字が、ためす相手のファイルの中にあるかを調べます。"); return; }
+    if (!s.miss && !s.fp){
+      result(sum, "ok", "完成！ ", "syncsvc.exe と、ドメインを変えた仲間の両方に鳴り、ふつうのプログラムやメモでは鳴らないルールになりました。");
+      $("after2").hidden = false; finish("yr"); return;
+    }
+    var why = [];
+    if (s.miss) why.push("見のがし " + s.miss + " 件:選んだ文字の中に、仲間には入っていないものがあるかも");
+    if (s.fp) why.push("誤検知 " + s.fp + " 件:ふつうのファイルにも入っている文字が条件になっているかも");
+    result(sum, "ng", "まだ調整が必要です。 ", why.join("。") + "。");
+  }
+  test2();
+  $("hint2").addEventListener("click", function(){ $("hint2Text").hidden = false; });
+})();
+</script>
+</body>
+</html>

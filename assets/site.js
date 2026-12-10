@@ -107,12 +107,12 @@ var TOC = [
     { title: "第2章 PCの中を見る", href: "soc/chapter2.html", lab: true },
     { title: "第3章 通信を読む", href: "soc/chapter3.html", lab: true },
     { title: "第4章 暗号のような命令を解く", href: "soc/chapter4.html", lab: true },
-    { title: "第5章 攻撃を地図にする", href: null, lab: true },
-    { title: "第6章 検知ルールを書く", href: null, lab: true },
-    { title: "第7章 深掘り調査", href: null, lab: true },
-    { title: "第8章 案件にまとめる", href: null, lab: true },
-    { title: "第9章 自動化する", href: null, lab: true },
-    { title: "第10章 総合演習", href: null, lab: true }
+    { title: "第5章 攻撃を地図にする", href: "soc/chapter5.html", lab: true },
+    { title: "第6章 検知ルールを書く", href: "soc/chapter6.html", lab: true },
+    { title: "第7章 深掘り調査", href: "soc/chapter7.html", lab: true },
+    { title: "第8章 案件にまとめる", href: "soc/chapter8.html", lab: true },
+    { title: "第9章 自動化する", href: "soc/chapter9.html", lab: true },
+    { title: "第10章 総合演習", href: "soc/chapter10.html", lab: true }
   ]}
 ];
 

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>修了証</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="cert-page">
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>修了証</h1>
+  <p class="sub">11個のフラグを入れて、修了証を受け取ろう</p>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">フラグを入れよう</h2></div>
+  <p>各章(第0〜10章)の最後で獲得したフラグを入れてください。このブラウザで獲得したフラグは、はじめから入っています。別のパソコンやスマホで進めた人は、メモしたフラグを入力してください。</p>
+  <div class="lab">
+    <div class="lab-head"><h3>フラグの提出</h3><span>大文字・小文字は気にしなくてOK</span></div>
+    <div class="pt-flagin" id="flagIn"></div>
+    <p class="res" id="flagRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s2" id="nameSec" hidden>
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">名前を入れよう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>修了証に入れる名前</h3><span>入力した名前は、このページの外に送られません</span></div>
+    <form class="pt-nameform" id="nameForm">
+      <label for="who">お名前</label>
+      <input class="pw" id="who" type="text" maxlength="30" autocomplete="name" placeholder="例:山本 さくら">
+      <span class="note">SNSでシェアするなら、本名ではなくニックネームでもOK。インターネットに出した情報は、消してもどこかに残ることがあります。</span>
+      <button class="btn" type="submit">修了証を表示する</button>
+    </form>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3" id="certSec" hidden>
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">あなたの修了証</h2></div>
+  <div class="cert-print" id="certPrint">
+    <div class="cert-paper">
+      <div class="cert-inner">
+        <span class="cert-eyebrow">CERTIFICATE OF COMPLETION</span>
+        <b class="cert-title">修 了 証</b>
+        <p class="cert-name"><span id="certName"></span> <small>殿</small></p>
+        <p class="cert-body">あなたは「はじめてのSOC」の11の章をすべてクリアし、届いたアラートを見きわめ、ばらばらの記録をつなげて攻撃の全体像を明らかにし、守りを強くする力を身につけたことを、ここに証します。</p>
+        <p class="cert-sharebadge">🚩 11 / 11 フラグ獲得</p>
+        <div class="cert-foot">
+          <div class="cert-chars">
+            <span class="cert-av"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span>
+            <span class="cert-av"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span>
+            <p class="cert-msg">「あわてず、つなげて、見きわめる。今夜から、あなたもSOCの一員だよ！」<br><small>― SOC分析担当 ヒカリ</small></p>
+          </div>
+          <div class="cert-sign">
+            <span class="cert-date" id="certDate"></span>
+            <span class="cert-issuer">カギマル・セキュリティ株式会社<br>セキュリティ監視センター(SOC)</span>
+            <span class="cert-seal" aria-hidden="true">カギ<br>マル</span>
+          </div>
+        </div>
+        <p class="cert-note">※この修了証は、「まもリスとカギまるのセキュリティ教室」での学習の記念として発行したものです。登場する会社や人物はすべて架空です。</p>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn" type="button" id="printBtn">印刷する / PDFで保存</button>
+    <button class="btn ghost" type="button" id="renameBtn">名前を直す</button>
+  </div>
+  <p class="note">印刷の画面で「送信先」を「PDFに保存」にすると、PDFファイルとして保存できます。</p>
+
+  <div class="pt-share" id="share">
+    <h3>SNSでシェアする</h3>
+    <p>修了をみんなに知らせよう。投稿には、コースの紹介と、このサイトのURLが入ります(名前やフラグは入りません)。</p>
+    <div class="btns">
+      <a class="btn pt-sns" id="shX" target="_blank" rel="noopener">X でシェア</a>
+      <a class="btn pt-sns" id="shFb" target="_blank" rel="noopener">Facebook でシェア</a>
+      <a class="btn pt-sns" id="shLine" target="_blank" rel="noopener">LINE でシェア</a>
+      <button class="btn ghost" type="button" id="shNative" hidden>ほかのアプリで共有</button>
+    </div>
+    <h3>修了証を画像にする</h3>
+    <p>上の修了証を、そのまま画像にして投稿にそえられます。名前が入っているので、出してよいか確かめてから使おう(<button class="pt-linklike" type="button" id="renameBtn2">名前を直す</button>)。</p>
+    <div class="btns">
+      <button class="btn" type="button" id="imgSave">画像を保存する</button>
+      <button class="btn ghost" type="button" id="imgShare" hidden>画像を共有する</button>
+    </div>
+    <p class="res" id="imgRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC certificate: eleven chapter flags in (auto-filled from this browser) → name → printable certificate ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", NAME_KEY = "soc-cert-name-v1";
+  var FLAGS = ["TRIAGE_FIRST", "SEARCH_EVERYWHERE", "FOLLOW_THE_PARENT", "BEACON_FOUND", "BASE64_UNWRAPPED", "MAPPED_THE_ATTACK", "RULE_WRITER", "DEEP_DIVE", "SHARE_WITH_TLP", "PLAYBOOK_READY", "SOC_GRADUATE"];
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlags(list){ try { localStorage.setItem(FLAG_KEY, JSON.stringify(list)); } catch(e){} }
+  function norm(v){ return v.trim().toUpperCase().replace(/^FLAG\{(.*)\}$/, "$1"); }
+
+  /* chapter links come from the TOC: [ch0..ch10, certificate], so chapter n is pages[n] */
+  var pages = [];
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) pages = c.pages; });
+
+  var got = readFlags(), inputs = [], marks = [];
+  var box = $("flagIn");
+  FLAGS.forEach(function(f, i){
+    var row = el("div", "pt-flagrow");
+    var lab = el("label", null, "第" + i + "章"); lab.htmlFor = "flag" + i;
+    var input = el("input", "code-in pt-login-in"); input.id = "flag" + i; input.type = "text";
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "characters"); input.setAttribute("spellcheck", "false");
+    if (got.indexOf(f) !== -1) input.value = f;
+    var mark = el("span", "pt-flagmark");
+    row.appendChild(lab); row.appendChild(input); row.appendChild(mark);
+    box.appendChild(row);
+    inputs.push(input); marks.push(mark);
+    input.addEventListener("input", check);
+  });
+
+  function check(){
+    var ok = 0, list = readFlags(), changed = false;
+    FLAGS.forEach(function(f, i){
+      var v = norm(inputs[i].value), right = v === f;
+      marks[i].textContent = !v ? "" : right ? "🚩 OK" : "ちがうみたい";
+      marks[i].className = "pt-flagmark" + (!v ? "" : right ? " ok" : " ng");
+      inputs[i].classList.toggle("is-ok", right);
+      if (right){ ok++; if (list.indexOf(f) === -1){ list.push(f); changed = true; } }
+    });
+    if (changed) saveFlags(list);
+    var res = $("flagRes");
+    res.hidden = false; res.textContent = "";
+    if (ok === FLAGS.length){
+      res.className = "res ok"; res.appendChild(el("b", null, "11個全部そろいました！ ")); res.appendChild(document.createTextNode("下で名前を入れて、修了証を受け取ろう。"));
+      $("nameSec").hidden = false;
+    } else {
+      res.className = "res info"; res.appendChild(el("b", null, "いま " + ok + " / 11 個。 "));
+      var miss = [];
+      FLAGS.forEach(function(f, i){ if (norm(inputs[i].value) !== f) miss.push(i); });
+      res.appendChild(document.createTextNode("まだの章:"));
+      miss.forEach(function(n, k){
+        var p = pages[n];
+        if (k) res.appendChild(document.createTextNode("、"));
+        if (p && p.href){ var a = el("a", null, "第" + n + "章"); a.href = "../" + p.href; res.appendChild(a); }
+        else res.appendChild(document.createTextNode("第" + n + "章"));
+      });
+      $("nameSec").hidden = true; $("certSec").hidden = true;
+    }
+  }
+
+  /* --- certificate --- */
+  function today(){ var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  function showCert(name){
+    $("certName").textContent = name;
+    $("certDate").textContent = today();
+    $("certSec").hidden = false;
+    if (window.Site) Site.markDone();
+    makeImage(); /* draw the image ahead of time, so save/share respond instantly */
+  }
+  try { $("who").value = localStorage.getItem(NAME_KEY) || ""; } catch(e){}
+  $("nameForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = $("who").value.trim();
+    if (!name){ $("who").focus(); return; }
+    try { localStorage.setItem(NAME_KEY, name); } catch(e){}
+    showCert(name);
+    $("certSec").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+
+  /* --- SNS share: intent links only (nothing is sent until the person posts it themselves) --- */
+  if (typeof SHOW_SHARE !== "undefined" && !SHOW_SHARE) $("share").hidden = true;
+  var COURSE_URL = new URL("index.html", location.href).href;
+  var SHARE_TEXT = "「はじめてのSOC」の11の章をクリアして、修了証をもらいました！ #まもリスとカギまるのセキュリティ教室";
+  $("shX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(SHARE_TEXT) + "&url=" + encodeURIComponent(COURSE_URL);
+  $("shFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(COURSE_URL);
+  $("shLine").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(COURSE_URL) + "&text=" + encodeURIComponent(SHARE_TEXT);
+  if (navigator.share){
+    $("shNative").hidden = false;
+    $("shNative").addEventListener("click", function(){ navigator.share({title: "はじめてのSOC", text: SHARE_TEXT, url: COURSE_URL}).catch(function(){}); });
+  }
+
+  /* --- certificate image: the shown certificate as a PNG, drawn by html2canvas (loaded only once a certificate is shown) --- */
+  var H2C = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", h2cLoading = null;
+  var FILE_NAME = "kagimaru-soc-certificate.png", imgJob = null;
+  function loadH2C(){
+    if (window.html2canvas) return Promise.resolve();
+    if (!h2cLoading) h2cLoading = new Promise(function(ok, ng){ var s = document.createElement("script"); s.src = H2C; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
+    return h2cLoading;
+  }
+  /* html2canvas can't follow <use href="#…">, so copy each character's drawing into its own <svg> */
+  function inlineSprites(root){
+    Array.prototype.forEach.call(root.querySelectorAll("svg use"), function(u){
+      var sym = document.querySelector(u.getAttribute("href")), svg = u.parentNode;
+      if (!sym) return;
+      svg.setAttribute("viewBox", sym.getAttribute("viewBox"));
+      svg.removeChild(u);
+      Array.prototype.forEach.call(sym.childNodes, function(n){ svg.appendChild(n.cloneNode(true)); });
+    });
+  }
+  /* draw an off-screen copy at a fixed width, so the image looks the same on phones and PCs */
+  function makeImage(){
+    imgJob = loadH2C().then(function(){
+      var stage = el("div", "pt-stage"), copy = document.querySelector(".cert-paper").cloneNode(true);
+      Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function(n){ n.removeAttribute("id"); });
+      inlineSprites(copy);
+      stage.appendChild(copy); document.body.appendChild(stage);
+      return html2canvas(copy, {scale: 2, backgroundColor: null, logging: false}).then(function(canvas){
+        document.body.removeChild(stage);
+        return new Promise(function(ok){ canvas.toBlob(ok, "image/png"); });
+      }, function(e){ document.body.removeChild(stage); throw e; });
+    });
+    imgJob.catch(function(){});
+    return imgJob;
+  }
+  function imgMsg(kind, text){ var r = $("imgRes"); r.hidden = false; r.className = "res " + kind; r.textContent = text; }
+  function fail(){ imgJob = null; imgMsg("ng", "画像を作れませんでした。インターネットにつながっているか確かめて、もう一度ためしてください。"); }
+  function withImage(use){
+    if (!imgJob) makeImage();
+    imgMsg("info", "画像を用意しています…");
+    imgJob.then(function(blob){ $("imgRes").hidden = true; use(blob); }, fail);
+  }
+  $("imgSave").addEventListener("click", function(){
+    withImage(function(blob){
+      var url = URL.createObjectURL(blob), a = el("a");
+      a.href = url; a.download = FILE_NAME; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+      imgMsg("ok", "画像を保存しました。投稿にそえて使ってください。");
+    });
+  });
+  var probe = typeof File === "function" ? new File([""], FILE_NAME, {type: "image/png"}) : null;
+  if (probe && navigator.canShare && navigator.canShare({files: [probe]})){
+    $("imgShare").hidden = false;
+    $("imgShare").addEventListener("click", function(){
+      withImage(function(blob){
+        navigator.share({files: [new File([blob], FILE_NAME, {type: "image/png"})], text: SHARE_TEXT, url: COURSE_URL}).catch(function(e){
+          /* if drawing took too long, the browser may refuse; the image is ready now, so a second tap works */
+          if (e && e.name === "NotAllowedError") imgMsg("info", "画像の準備ができました。もう一度「画像を共有する」を押してください。");
+        });
+      });
+    });
+  }
+  function toName(){ $("who").focus(); $("nameSec").scrollIntoView({behavior: "smooth", block: "start"}); }
+  $("renameBtn").addEventListener("click", toName);
+  $("renameBtn2").addEventListener("click", toName);
+
+  check();
+})();
+</script>
+</body>
+</html>

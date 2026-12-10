@@ -170,7 +170,7 @@
 (function(){
   var FLAG_KEY = "soc-flags-v1", FLAG = "TRIAGE_FIRST";
   /* one slot per chapter (0–10); a name is filled in once that chapter exists */
-  var FLAGS = ["TRIAGE_FIRST", "SEARCH_EVERYWHERE", "FOLLOW_THE_PARENT", "BEACON_FOUND", "BASE64_UNWRAPPED", null, null, null, null, null, null];
+  var FLAGS = ["TRIAGE_FIRST", "SEARCH_EVERYWHERE", "FOLLOW_THE_PARENT", "BEACON_FOUND", "BASE64_UNWRAPPED", "MAPPED_THE_ATTACK", "RULE_WRITER", "DEEP_DIVE", "SHARE_WITH_TLP", "PLAYBOOK_READY", "SOC_GRADUATE"];
   function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
   function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

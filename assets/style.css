@@ -1184,3 +1184,86 @@ details.chapter[open] summary{margin-bottom:6px}
 .chef-status{margin:0;font-family:var(--display);font-size:14px;color:var(--muted)}
 .chef-status.is-ok{color:var(--ok)}
 .chef-status.is-err{color:var(--ng)}
+/* SOC ch5: facts → tactics, ATT&CK matrix */
+.facts{display:flex;flex-direction:column;gap:8px}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) 11em;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.fact.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.fact.is-ng{border-color:var(--ng);background:var(--ng-soft)}
+.fact-text{font-size:15px}
+.fact-src{display:inline-block;margin-right:6px;padding:0 8px;border-radius:999px;font-family:var(--display);font-size:11px;background:var(--track);color:var(--muted)}
+.fact-sel{font:inherit;font-family:var(--display);font-size:14px;min-height:40px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.fact-sel:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+@media (max-width:560px){.fact{grid-template-columns:1fr}}
+.mtx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 8px}
+.mtx-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mtx-head{margin:0;padding:6px 4px;border-radius:8px;background:#0B0F14;color:#D7E0EA;font-family:var(--display);font-size:12px;text-align:center}
+.mtx-cell{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.mtx-cell:focus-visible{outline:3px solid var(--kagi);outline-offset:2px}
+.mtx-cell[aria-pressed="true"],.mtx-cell.is-on{background:var(--ng-soft);border-color:var(--ng)}
+.mtx-cell.is-ng{outline:3px solid var(--ng);outline-offset:1px}
+.mtx-cell.is-dim{opacity:.5;cursor:default}
+.mtx-cell[disabled]{cursor:default}
+.mtx-id{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted)}
+.mtx-name{font-size:12px;line-height:1.4}
+/* SOC ch6: rule builders */
+.rule-code{margin:0;padding:12px 14px;border-radius:12px;background:#0B0F14;color:#D7E0EA;font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.rule-split{display:grid;grid-template-columns:1fr;gap:12px}
+.sg-rows{display:flex;flex-direction:column;gap:6px}
+.sg-row{display:grid;grid-template-columns:9em 12em minmax(0,1fr) 32px;gap:6px;align-items:center}
+.sg-val{width:100%}
+@media (max-width:640px){.sg-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}.sg-row .sg-val{grid-column:1/3}}
+.vs.sg-events td{font-size:11px;overflow-wrap:anywhere}
+.vs.sg-events tbody th{white-space:nowrap;font-size:13px}
+.rule-results{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.rr{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:var(--bg);font-size:14px}
+.rr-tag{flex:0 0 7.5em;white-space:nowrap;text-align:center;padding:1px 8px;border-radius:999px;font-family:var(--display);font-size:12px}
+.rr-name{min-width:0;overflow-wrap:anywhere}
+.rr-ok .rr-tag{background:var(--ok-soft);color:var(--ok)}
+.rr-quiet .rr-tag{background:var(--track);color:var(--muted)}
+.rr-miss,.rr-fp{background:var(--ng-soft)}
+.rr-miss .rr-tag,.rr-fp .rr-tag{background:var(--ng);color:var(--surface)}
+.yr-strings code{font-size:13px;overflow-wrap:anywhere}
+.yr-cond{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.yr-check{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+/* SOC ch7: hunt progress, marked rows */
+.hunt-go{display:flex;align-items:center;gap:12px;padding:10px 14px 0}
+.hunt-bar{flex:1 1 auto;height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.hunt-bar span{display:block;width:0;height:100%;background:var(--kagi);transition:width .15s}
+@media (prefers-reduced-motion:reduce){.hunt-bar span{transition:none}}
+.vs.siem-table tr.is-mark th,.vs.siem-table tr.is-mark td{background:var(--ng-soft);color:var(--ng);font-weight:700}
+/* SOC ch8: case card, observables, TLP, MISP */
+.case-card{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line)}
+.case-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.case-id{font-family:var(--mono);font-size:14px;margin-right:4px}
+.case-tag{font-family:var(--display);font-size:12px;padding:1px 10px;border-radius:999px;background:var(--track);color:var(--muted)}
+.case-tag.case-sev{background:var(--ng-soft);color:var(--ng)}
+.case-title{margin:0;font-family:var(--display);font-weight:800;font-size:16px}
+.case-tasks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.case-tasks li::before{content:"□";display:inline-block;width:1.4em;color:var(--muted)}
+.case-tasks li.done{color:var(--muted)}
+.case-tasks li.done::before{content:"✓";color:var(--ok);font-weight:800}
+.obs-val{font-size:14px;overflow-wrap:anywhere}
+.obs-note{display:block;font-size:12px;color:var(--muted)}
+.tlp{display:inline-block;padding:1px 8px;border-radius:6px;font-family:var(--mono);font-weight:700;font-size:12px;white-space:nowrap;background:#000}
+.tlp-red{color:#FF2B2B}
+.tlp-amber{color:#FFC000}
+.tlp-green{color:#33FF00}
+.tlp-clear{color:#FFFFFF}
+.case-tag.tlp-amber{background:#000}
+.vs.tlp-table th:first-child{white-space:nowrap}
+.misp-body{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px}
+.misp-head{margin:0;font-family:var(--display);font-weight:800;color:var(--ok)}
+/* SOC ch9: playbook blocks, replay log */
+.pb{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.pb-item{display:grid;grid-template-columns:28px minmax(0,1fr) 32px 32px;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font-size:15px}
+.pb-no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;background:var(--kagi-soft);color:var(--kagi)}
+.chef-del[disabled]{opacity:.35;cursor:default}
+.sim-log{margin:0;min-height:120px;max-height:320px;overflow:auto;padding:12px 14px;background:#0B0F14;color:#D7E0EA;font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.sim-ask{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--warn-soft);border-top:2px solid var(--warn)}
+.sim-ask[hidden]{display:none}
+.sim-ask-head,.sim-ask-ctx{margin:0;font-size:15px}
+.sim-ask-head{font-family:var(--display)}
+/* SOC ch10: alert card, score */
+.alert-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px}
+.alert-top{margin:0;display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:16px}
+.score-bar{margin:0;align-self:flex-start;padding:4px 14px;border-radius:999px;background:var(--kagi-soft);color:var(--kagi);font-family:var(--display);font-size:14px}

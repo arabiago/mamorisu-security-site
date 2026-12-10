@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第9章 自動化する|はじめてのSOC</title>
+<meta name="description" content="くり返しの作業をプレイブックにまとめて自動化する。自動にしてよいことと、人が決めるべきことを分け、過去のアラートで試運転する。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第9章 自動化する</h1>
+  <p class="sub">決まった作業は機械に、大事な判断は人に</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">同じ作業の、くり返し</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>今回の事件で、アラートを開いて、ドメインやIPアドレスを取り出して、MISPで調べて、案件に書きこんで……を、何十回もやりました。夜勤でアラートが100件来たら、とても追いつきません。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>毎回同じ手順なら、機械にまかせられるよ。そのための仕組みが「SOAR(ソア)」。でも、全部をまかせていいわけじゃない。<strong>何を機械にまかせて、何を人が決めるか</strong>を考えるのが、今日のテーマだよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">SOARとプレイブック</h2></div>
+  <div class="key k1"><span class="tag">SOAR</span><span class="term">ソア。セキュリティの作業を自動でつなぐ仕組み</span><span class="def">SIEM、EDR、MISP、案件管理など、別々の道具を自動でつないで、決まった手順を実行する仕組み。人が何分もかける作業を、数秒で終わらせます。</span></div>
+  <div class="key k2"><span class="tag">プレイブック</span><span class="term">自動で動く手順書</span><span class="def">「こういうアラートが来たら、これとこれを、この順でやる」と決めた手順書。条件によって分かれ道を作ったり、途中で人の承認を待ったりできます。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">まかせ方</th><th scope="col">向いている作業</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">自動</th><td>まちがえても困らない、調べるだけの作業。情報を集める、照らし合わせる、記録する</td></tr>
+        <tr><th scope="row">人が承認してから自動</th><td>手順は決まっているが、まちがえると業務が止まる作業。PCの切り離し、アカウントの停止など</td></tr>
+        <tr><th scope="row">人が決める</th><td>状況を見て判断することや、人に伝えること。本物の攻撃かどうかの最終判断、お客さまへの報告</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:作業を3つに分ける</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>今回マモル君がやった作業を、「まちがえたら、だれが困る？」と考えながら分けてみよう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>まかせ方を選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <div class="facts" id="jobs"></div>
+    <div class="btns"><button class="btn" type="button" id="ex1Check">答え合わせ</button></div>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:プレイブックを組み立てる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>「あやしい通信のアラート」が来たときのプレイブックを作ろう。部品はそろえてあるけど、順番がばらばら。↑↓で動かして、正しい順にならべてね。「前の部品の結果がないと、できないこと」に気をつけて。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>部品をならべよう</h3><span>何度でもためせます</span></div>
+    <ol class="pb" id="pb"></ol>
+    <div class="btns"><button class="btn" type="button" id="ex2Check">ためしに動かす</button></div>
+    <pre class="rule-code" id="pbLog" hidden></pre>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:過去のアラートで試運転</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>作ったプレイブックを、いきなり本番で動かすのはこわいよね。まずは、12月9日のアラートを流しこんで試運転しよう。承認を求められたら、マモル君が「承認」か「却下」を決めてね。</p></div>
+  <div class="lab" id="simLab">
+    <div class="lab-head"><h3>試運転</h3><span>演習2を終えると動かせます</span></div>
+    <div class="btns"><button class="btn" type="button" id="simGo" disabled>試運転を始める</button></div>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">PLAYBOOK RUN</b><span class="soc-target">あやしい通信のアラート / 過去の記録で試運転</span></div>
+      <pre class="sim-log" id="simLog" aria-live="polite">(まだ動かしていません)</pre>
+      <div class="sim-ask" id="simAsk" hidden>
+        <p class="sim-ask-head">承認をお願いします:<b id="simTarget"></b> をネットワークから切り離しますか？</p>
+        <p class="sim-ask-ctx" id="simCtx"></p>
+        <div class="btns"><button class="btn" type="button" id="simYes">承認(切り離す)</button><button class="btn ghost" type="button" id="simNo">却下(切り離さない)</button></div>
+      </div>
+    </div>
+    <p class="res" id="simRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after3" hidden>
+    <div class="q"><p class="q-text"><span class="q-no">Q</span>もし、このプレイブックが<b>承認を待たずに</b>切り離していたら、何が起きていた？</p><div class="opts" id="qa" role="group" aria-label="答え"></div><p class="fb" id="qaFb" hidden></p></div>
+  </div>
+  <div class="soc-stack" id="after4" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>だれかがまちがえて、社内のDNSサーバーをIOCに登録していたなんて……。機械は、まちがったIOCでも、言われたとおりに動いちゃうんですね。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>そう。自動化すると速くなるけど、まちがいも速く広がる。だから、影響の大きい作業には人の承認を入れて、IOCの登録はていねいに。次はいよいよ最後の章。マモル君ひとりで、事件を最後まで調べてもらうよ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>くり返しの作業は、プレイブックにして自動にする。人は判断に時間を使う</li>
+      <li>調べるだけの作業は自動に。業務を止める作業は、人の承認をはさむ。最終判断と報告は人が</li>
+      <li>部品は、「前の結果がないとできないこと」の順にならべる</li>
+      <li>本番の前に、過去の記録で試運転する。自動化すると、まちがいも速く広がる</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Shuffle</th><td>オープンソースのSOAR。部品を画面の上でつないで、プレイブックを作れる。TheHive や MISP など、多くの道具とつなげられる</td></tr>
+        <tr><th scope="row">StackStorm</th><td>「このできごとが起きたら、この作業をする」というルールで、いろいろな作業を自動でつなぐ、オープンソースの道具</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">PLAYBOOK_READY</code>
+    <span class="note">第9章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第10章 総合演習 へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 9: sort jobs, order a playbook, replay past alerts with approvals → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "PLAYBOOK_READY";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var next = $("next"), c10 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c10 = c.pages[10]; });
+  if (c10 && c10.href){ next.href = "../" + c10.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第10章 総合演習(準備中)";
+
+  var done = {e1:false, e2:false, e3:false, q:false};
+  var STEPS = {e1:"演習1:作業のまかせ方を分ける", e2:"演習2:プレイブックを正しい順にならべる", e3:"演習3:試運転で、4件のアラートを正しく承認・却下する", q:"クイズ:承認がなかったら何が起きたかを答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1 ---- */
+  var CH = ["自動", "人が承認してから自動", "人が決める"];
+  var JOBS = [
+    {t: "アラートが来たら、案件を作る", a: 0},
+    {t: "アラートから、ドメインやIPアドレスを取り出して、MISPで照らし合わせる", a: 0},
+    {t: "同じドメインと通信したPCがほかにないか、SIEMで検索する", a: 0},
+    {t: "あやしいPCを、ネットワークから切り離す", a: 1},
+    {t: "乗っ取られたかもしれない社員のアカウントを、止める", a: 1},
+    {t: "本物の攻撃か、誤検知かを、最後に決める", a: 2},
+    {t: "お客さまの責任者に、何が起きたかを報告する", a: 2}
+  ];
+  var sels = [], miss1 = 0;
+  JOBS.forEach(function(j, i){
+    var row = el("div", "fact"), lab = el("label", "fact-text", j.t); lab.htmlFor = "job" + i;
+    var s = el("select", "fact-sel"); s.id = "job" + i;
+    var o0 = el("option", null, "えらぶ"); o0.value = ""; s.appendChild(o0);
+    CH.forEach(function(c, k){ var o = el("option", null, c); o.value = String(k); s.appendChild(o); });
+    row.appendChild(lab); row.appendChild(s); $("jobs").appendChild(row); sels.push(s);
+  });
+  function end1(kind, head){
+    sels.forEach(function(s, i){ s.value = String(JOBS[i].a); s.disabled = true; s.parentNode.className = "fact is-ok"; });
+    $("ex1Check").disabled = true;
+    result($("ex1Res"), kind, head, "調べる・照らし合わせる・記録するだけなら、まちがえても困る人はいません。切り離しやアカウントの停止は、まちがえると仕事が止まるので、人の承認をはさみます。最終判断と報告は、状況を見て人が行います。");
+    finish("e1");
+  }
+  $("ex1Check").addEventListener("click", function(){
+    var empty = sels.filter(function(s){ return !s.value; }).length;
+    if (empty){ result($("ex1Res"), "info", "まだ選んでいない作業があります。 ", "あと " + empty + " つ選んでね。"); return; }
+    var wrong = 0;
+    sels.forEach(function(s, i){ var ok = +s.value === JOBS[i].a; s.parentNode.className = "fact " + (ok ? "is-ok" : "is-ng"); if (!ok) wrong++; });
+    if (!wrong){ end1("ok", "全部正解！ "); return; }
+    if (++miss1 >= 3){ end1("ng", "答えを表示します。 "); return; }
+    result($("ex1Res"), "ng", "おしい！ ", "赤い枠の " + wrong + " つを見なおそう。「まちがえたら、だれが困る？」(あと " + (3 - miss1) + " 回まちがえると、答えが出ます)");
+  });
+
+  /* ---- exercise 2: order the blocks. Any order that respects "needs" passes ---- */
+  var BLOCKS = {
+    A: {t: "きっかけ:あやしい通信のアラートを受け取る", needs: [], first: true},
+    B: {t: "案件を作る(TheHive)", needs: ["A"]},
+    C: {t: "アラートから、ドメイン・IPアドレスを取り出す", needs: ["A"]},
+    D: {t: "取り出した値を、MISPで照らし合わせる", needs: ["C"]},
+    E: {t: "一致したら、担当者のチャットに知らせて、承認を待つ", needs: ["D", "B"]},
+    F: {t: "承認されたら、EDRでPCを切り離す", needs: ["E"]},
+    G: {t: "やったことと結果を、案件に書きこむ", needs: ["F", "B"]}
+  };
+  var NEEDWHY = {
+    "B": "案件は、アラートを受け取らないと作れません。",
+    "C": "値は、アラートを受け取らないと取り出せません。",
+    "D": "照らし合わせるには、先に値を取り出す必要があります。",
+    "E": "知らせるには、照らし合わせた結果と、知らせる先の案件が必要です。",
+    "F": "切り離すのは、承認されてからです。",
+    "G": "書きこむのは、案件を作って、切り離しまで終わってからです。"
+  };
+  var order = ["D", "G", "B", "F", "A", "E", "C"], locked = false;
+  function renderPb(){
+    var ol = $("pb"); ol.textContent = "";
+    order.forEach(function(k, i){
+      var li = el("li", "pb-item");
+      li.appendChild(el("span", "pb-no", String(i + 1)));
+      li.appendChild(el("span", "pb-text", BLOCKS[k].t));
+      var up = el("button", "chef-del", "↑"), dn = el("button", "chef-del", "↓");
+      up.type = dn.type = "button";
+      up.setAttribute("aria-label", BLOCKS[k].t + " を上へ"); dn.setAttribute("aria-label", BLOCKS[k].t + " を下へ");
+      up.disabled = locked || i === 0; dn.disabled = locked || i === order.length - 1;
+      up.addEventListener("click", function(){ var t = order[i - 1]; order[i - 1] = order[i]; order[i] = t; renderPb(); ol.children[i - 1].querySelector("button").focus(); });
+      dn.addEventListener("click", function(){ var t = order[i + 1]; order[i + 1] = order[i]; order[i] = t; renderPb(); ol.children[i + 1].querySelectorAll("button")[1].focus(); });
+      li.appendChild(up); li.appendChild(dn); ol.appendChild(li);
+    });
+  }
+  renderPb();
+  $("ex2Check").addEventListener("click", function(){
+    var log = [], seen = {}, bad = null;
+    for (var i = 0; i < order.length; i++){
+      var k = order[i], b = BLOCKS[k];
+      if (b.first && i !== 0){ bad = {i: i, why: "きっかけ(アラートを受け取る)は、いちばん最初です。"}; }
+      else if (!b.first && i === 0){ bad = {i: i, why: "プレイブックは、きっかけ(アラートを受け取る)から始まります。"}; }
+      else { var miss = b.needs.filter(function(n){ return !seen[n]; }); if (miss.length) bad = {i: i, why: NEEDWHY[k]}; }
+      if (bad){ log.push("✕ " + (i + 1) + ". " + b.t + "  ← ここで止まりました"); break; }
+      log.push("✓ " + (i + 1) + ". " + b.t); seen[k] = true;
+    }
+    var p = $("pbLog"); p.hidden = false; p.textContent = log.join("\n");
+    if (bad){ result($("ex2Res"), "ng", (bad.i + 1) + "番目で止まりました。 ", bad.why); return; }
+    result($("ex2Res"), "ok", "最後まで動きました！ ", "案件づくりと値の取り出しは、どちらが先でもかまいません。でも、照らし合わせは取り出しのあと、切り離しは承認のあと、です。");
+    locked = true; renderPb(); $("ex2Check").disabled = true; $("simGo").disabled = false;
+    finish("e2");
+  });
+
+  /* ---- exercise 3: replay past alerts. One "IOC" is the company's own DNS server (a bad entry) ---- */
+  var ALERTS = [
+    {time: "12/09 03:00", name: "社内サーバーから社内全体へのポートスキャン", ioc: null},
+    {time: "12/09 08:46", name: "MKS-ACC-02(木村さん)に、IOCと同じ送り主のメール", ioc: "billing@mks-invoice[.]net", target: "MKS-ACC-02",
+      ctx: "メールは受信箱にあるが、開かれていない。PCでは、あやしいプログラムは動いていない。", ans: false,
+      why: "メールは開かれておらず、PCでは何も動いていません。切り離す必要はなく、メールを消してもらえば十分です。"},
+    {time: "12/09 09:05", name: "MKS-ACC-07(田中さん)から、見慣れないドメインへの定期的な通信", ioc: "cdn-update-sync[.]net", target: "MKS-ACC-07",
+      ctx: "Wordから PowerShell が起動した直後から、5分おきに通信が続いている。", ans: true,
+      why: "攻撃者と通信が続いているPCです。切り離すのが正解でした(第0章で、実際にお願いした対応です)。"},
+    {time: "12/09 09:20", name: "MKS-DNS-01 が、IOCリストのIPアドレスと一致", ioc: "10.20.0.10", target: "MKS-DNS-01(社内のDNSサーバー)",
+      ctx: "10.20.0.10 は、マモリス建設の社内のDNSサーバー自身。IOCリストに、だれかがまちがえて登録していた。切り離すと、全社でWebもメールも使えなくなる。", ans: false,
+      why: "まちがって登録されたIOCでした。却下して、IOCリストから 10.20.0.10 を外します(第8章で、社内のDNSサーバーは「IOCではない」と分けましたね)。"}
+  ];
+  var simLog = $("simLog"), ai = 0, right = 0;
+  function line(t){ simLog.textContent += (simLog.textContent ? "\n" : "") + t; simLog.scrollTop = simLog.scrollHeight; }
+  function later(fn){ setTimeout(fn, reduce ? 0 : 350); }
+  function runOne(){
+    if (ai >= ALERTS.length){ endSim(); return; }
+    var a = ALERTS[ai];
+    line("▶ " + a.time + "  " + a.name);
+    later(function(){
+      line("   案件を作成 / 値を取り出し / MISPで照合 …");
+      later(function(){
+        if (!a.ioc){ line("   一致なし → 朝の担当者の確認待ちとして、案件に記録して終わり"); ai++; later(runOne); return; }
+        line("   一致あり:" + a.ioc + " → 担当者に承認を依頼");
+        $("simTarget").textContent = a.target; $("simCtx").textContent = "状況:" + a.ctx;
+        $("simAsk").hidden = false; $("simYes").focus();
+      });
+    });
+  }
+  function decide(yes){
+    var a = ALERTS[ai]; $("simAsk").hidden = true;
+    var ok = yes === a.ans; if (ok) right++;
+    line("   " + (yes ? "承認 → 切り離しを実行" : "却下 → 切り離さない") + "  " + (ok ? "(○ 正しい判断)" : "(× 判断ミス)"));
+    line("   " + a.why);
+    ai++; later(runOne);
+  }
+  $("simYes").addEventListener("click", function(){ decide(true); });
+  $("simNo").addEventListener("click", function(){ decide(false); });
+  function endSim(){
+    line("■ 試運転 終了");
+    var n = ALERTS.filter(function(a){ return a.ioc; }).length;
+    if (right === n){ result($("simRes"), "ok", "3件とも正しく判断できました！ ", "機械が「一致した」と言っても、切り離すかどうかは状況を見て決めます。"); }
+    else { result($("simRes"), "info", n + "件中 " + right + "件 正しく判断できました。 ", "記録の中の説明を読んで、どこで判断が分かれたか確かめよう。もう一度試運転することもできます。"); }
+    $("simGo").disabled = false; $("simGo").textContent = "もう一度、試運転する";
+    if (right === n){ finish("e3"); $("after3").hidden = false; }
+  }
+  $("simGo").addEventListener("click", function(){
+    $("simGo").disabled = true; simLog.textContent = ""; ai = 0; right = 0; $("simRes").hidden = true; runOne();
+  });
+
+  var qBox = $("qa"), qFb = $("qaFb");
+  var QO = ["とくに何も起きなかった", "社内のDNSサーバーが切り離され、全社でWebもメールも使えなくなっていた", "攻撃者に、切り離したことを知られていた"];
+  QO.forEach(function(o, i){
+    var b = el("button", "opt", o); b.type = "button";
+    b.addEventListener("click", function(){
+      var ok = i === 1;
+      qBox.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === 1) x.classList.add("is-ok"); });
+      if (!ok) b.classList.add("is-ng");
+      qFb.hidden = false; qFb.className = "fb " + (ok ? "ok" : "ng"); qFb.textContent = "";
+      qFb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + QO[1] + "」。 "));
+      qFb.appendChild(document.createTextNode("まちがったIOCが1つあるだけで、自動の切り離しは会社全体を止めてしまいます。それに、メールを開いていないだけの木村さんのPCまで、切り離されていました。"));
+      $("after4").hidden = false; finish("q");
+    });
+    qBox.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

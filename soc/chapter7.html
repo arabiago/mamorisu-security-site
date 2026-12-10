@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第7章 深掘り調査|はじめてのSOC</title>
+<meta name="description" content="会社じゅうのPCを一度に調べるハンティング、1台の痕跡を集めて時系列にならべる調査、メモリの中を調べる調査を体験する。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第7章 深掘り調査</h1>
+  <p class="sub">本当に1台だけ？ 会社じゅうのPCと、メモリの中まで調べる</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">本当に1台だけ？</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>第1章のSIEMで、あやしい通信は経理部のPC1台だけでした。だから、被害はあのPCだけですよね？</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>あのとき探したのは、<strong>cdn-update-sync[.]net</strong> という1つのドメインだけだったよね。もし、ちがうドメインに、たまにしか通信しない仲間がいたら？</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>あっ……。第6章で、ドメインを変えた仲間もいるって分かったんでした。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>だから、アラートを待つんじゃなくて、こちらから<strong>探しに行く</strong>の。これを「ハンティング」というよ。会社の200台全部を、一度に調べてみよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">深掘りの3つの方法</h2></div>
+  <div class="key k1"><span class="tag">脅威ハンティング</span><span class="term">こちらから探しに行く調査</span><span class="def">アラートが出るのを待つのではなく、「こんな手口がひそんでいるかも」と仮説を立てて、たくさんのPCをまとめて調べること。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">方法</th><th scope="col">すること</th><th scope="col">もとになった道具</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">広く調べる</th><td>会社じゅうのPCに、同じ質問を一度に投げる</td><td>Velociraptor(ヴェロキラプター)</td></tr>
+        <tr><th scope="row">1台をくわしく</th><td>あやしいPCから、調査に大事な痕跡をすばやく集めて、時系列にならべる</td><td>KAPE(ケイプ)</td></tr>
+        <tr><th scope="row">メモリを見る</th><td>電源が入ったPCのメモリを写し取り、その中で動いていたものを調べる</td><td>Volatility(ヴォラティリティ)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k2"><span class="tag">痕跡(アーティファクト)</span><span class="term">PCに残る、使ったあと</span><span class="def">プログラムを動かした記録、自動起動の設定、ファイルの作成日時など、PCの中に自然に残るあと。攻撃者が記録を消しても、別の場所の痕跡から分かることがあります。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:200台を一度に調べる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>マモリス建設さんのPCには、Velociraptor の見張り役が入っているの。調べたいこと(アーティファクト)を選んで「ハント開始」を押すと、全部のPCが答えを返してくれるよ。3つとも調べてみよう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>ハントを実行しよう</h3><span>何度でも実行できます</span></div>
+    <ul class="pt-tasks" id="tasks1"></ul>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">VELOCIRAPTOR</b><span class="soc-target">マモリス建設の全PC(200台)</span></div>
+      <div class="opts soc-filter" id="arts" role="group" aria-label="調べること(アーティファクト)を選ぶ"></div>
+      <div class="hunt-go"><button class="btn" type="button" id="huntGo">ハント開始</button><span class="hunt-bar" aria-hidden="true"><span id="huntBar"></span></span></div>
+      <p class="siem-meta" id="huntMeta" aria-live="polite">調べることを選んで、「ハント開始」を押してください。</p>
+      <div class="siem-out" id="huntOut"></div>
+    </div>
+    <p class="note">アーティファクトの名前は、本物の道具の名前をもとにした例です。</p>
+  </div>
+  <div class="lab" id="q1Box" hidden>
+    <div class="lab-head"><h3>クイズ:分かったこと</h3><span>ハントの結果から答えよう</span></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q1</span>新しく見つかった、あやしいPCは？</p><div class="opts" id="qa" role="group" aria-label="Q1の答え"></div><p class="fb" id="qaFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q2</span>自動起動やプロセスの一覧で、あやしいものを見つけるコツは？</p><div class="opts" id="qb" role="group" aria-label="Q2の答え"></div><p class="fb" id="qbFb" hidden></p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:痕跡を集めて、時系列にならべる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>鈴木さんのPC「MKS-ACC-05」も切り離してもらって、KAPE で痕跡を集めたよ。プログラムを動かした記録(Prefetch)、ファイルの作成日時(MFT)、自動起動の設定、メールの記録などを、時刻順にならべたのがこれ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>MKS-ACC-05 の時系列</h3><span>KAPEで集めた痕跡から作成</span></div>
+    <div class="tablewrap">
+      <table class="vs pt-rows">
+        <thead><tr><th scope="col">日時</th><th scope="col">痕跡の場所</th><th scope="col">分かったこと</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">12/02 10:14</th><td>メールの記録</td><td>sales@mks-partner[.]com から「お見積りのご依頼」。添付ファイル 見積依頼書.docm</td></tr>
+          <tr><th scope="row">12/02 10:15</th><td>Prefetch</td><td>WINWORD.EXE を実行</td></tr>
+          <tr><th scope="row">12/02 10:15</th><td>Prefetch</td><td>POWERSHELL.EXE を実行</td></tr>
+          <tr><th scope="row">12/02 10:15</th><td>MFT</td><td>C:\Users\m.suzuki\AppData\Roaming\WinUpd\winupd.exe を作成</td></tr>
+          <tr><th scope="row">12/02 10:15</th><td>レジストリ</td><td>Run に WinUpdSvc を登録</td></tr>
+          <tr><th scope="row">12/02 10:16</th><td>Prefetch</td><td>WINUPD.EXE をはじめて実行</td></tr>
+          <tr><th scope="row">12/03〜12/09</th><td>通信量の記録(SRUM)</td><td>winupd.exe が、毎日1回、img-cache-cdn[.]net と通信</td></tr>
+          <tr><th scope="row">12/09 08:46</th><td>メールの記録</td><td>billing@mks-invoice[.]net から「【至急】請求書のご確認」(開いていない)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="q"><p class="q-text"><span class="q-no">Q3</span>マモリス建設に、攻撃者が<b>最初に</b>入りこんだのはいつ？</p><div class="opts" id="qc" role="group" aria-label="Q3の答え"></div><p class="fb" id="qcFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q4</span>第1章のSIEMの検索で、このPCが見つからなかったのはなぜ？</p><div class="opts" id="qd" role="group" aria-label="Q4の答え"></div><p class="fb" id="qdFb" hidden></p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習3:メモリの中を見る</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>最後は、経理部のPC「MKS-ACC-07」。第0章で「電源は切らないで」とお願いしたのを覚えてる？ おかげで、<strong>メモリ</strong>を写し取れたの。メモリには、ディスクにも記録にも残らない「いまの様子」が入っている。Volatility で調べてみよう。</p></div>
+  <div class="key k3"><span class="tag">メモリ</span><span class="term">PCが作業中に使う、机の上</span><span class="def">動いているプログラムや、通信の相手などが、一時的に置かれる場所。電源を切ると消えてしまいます。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">コマンド</th><th scope="col">分かること</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>vol -f mem.raw windows.pslist</code></th><td>メモリの中で動いていたプロセスの一覧</td></tr>
+        <tr><th scope="row"><code>vol -f mem.raw windows.pstree</code></th><td>プロセスの親子(家系図)</td></tr>
+        <tr><th scope="row"><code>vol -f mem.raw windows.netscan</code></th><td>通信のあと(つながっていた・つなごうとしていた相手)</td></tr>
+        <tr><th scope="row"><code>vol -f mem.raw windows.cmdline</code></th><td>プロセスを起動したときの指定</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>Volatilityで調べよう</h3><span>help で使い方を表示します</span></div>
+    <ul class="pt-tasks" id="tasks3"></ul>
+    <div id="term"></div>
+  </div>
+  <div class="soc-stack" id="q5Box" hidden>
+    <div class="q"><p class="q-text"><span class="q-no">Q5</span>メモリを調べて、<b>はじめて</b>分かったことは？</p><div class="opts" id="qe" role="group" aria-label="Q5の答え"></div><p class="fb" id="qeFb" hidden></p></div>
+  </div>
+  <div class="soc-stack" id="after" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>被害は2台。始まりは1週間前。それに、予備の連絡先まで……。1台だけだと思いこんでいたら、大事なことを見のがすところでした。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>調べることが増えるほど、情報はばらばらになりがち。次の章では、ここまでのことを1つの「案件」にまとめて、ほかの会社とも安全に分かち合う方法を学ぼう。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>アラートを待つだけでなく、仮説を立てて探しに行く(ハンティング)</li>
+      <li>1つのドメインやIPアドレスだけで探すと、仲間を見のがす。ファイルの特徴や、ふるまいでも探す</li>
+      <li>たくさんのPCの結果は、数えてならべる。「1台にしかないもの」に注目する</li>
+      <li>痕跡を時系列にならべると、本当の始まりが見えてくる</li>
+      <li>電源を切らずに残したメモリから、どこにも記録されていないことが分かる</li>
+    </ul>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Velociraptor</th><td>たくさんのPCに見張り役を入れておき、調べたいことを一度に問い合わせられる、無料のオープンソースの道具。YARAルールでのファイル探しもできる</td></tr>
+        <tr><th scope="row">KAPE</th><td>1台のPCから、調査に大事な痕跡だけをすばやく集めて、読みやすい形にする道具</td></tr>
+        <tr><th scope="row">Volatility</th><td>写し取ったメモリを調べる、無料のオープンソースの道具。動いていたプロセスや通信のあとなどを取り出せる</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">DEEP_DIVE</code>
+    <span class="note">第7章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第8章 案件にまとめる へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- SOC chapter 7: Velociraptor-style hunts, KAPE timeline, Volatility memory → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "DEEP_DIVE";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var next = $("next"), c8 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c8 = c.pages[8]; });
+  if (c8 && c8.href){ next.href = "../" + c8.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第8章 案件にまとめる(準備中)";
+
+  var done = {e1:false, e2:false, e3:false};
+  var STEPS = {e1:"演習1:3つのハントを実行して、クイズに答える", e2:"演習2:時系列から、最初の侵入と見のがした理由を答える", e3:"演習3:メモリを調べて、新しく分かったことを答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li"); d[1].split("`").forEach(function(s, i){ li.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s)); }); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+  function quiz(boxId, opts, ans, why, after){
+    var box = $(boxId), fb = $(boxId + "Fb");
+    opts.forEach(function(o, i){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = i === ans;
+        box.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === ans) x.classList.add("is-ok"); });
+        if (!ok) b.classList.add("is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[ans] + "」。 "));
+        fb.appendChild(document.createTextNode(why));
+        after();
+      });
+      box.appendChild(b);
+    });
+  }
+  function table(head, rows, cls){
+    var wrap = el("div", "tablewrap"), t = el("table", "vs siem-table " + (cls || "")), th = el("thead"), tr = el("tr"), tb = el("tbody");
+    head.forEach(function(h){ var c = el("th", null, h); c.scope = "col"; tr.appendChild(c); });
+    th.appendChild(tr); t.appendChild(th);
+    rows.forEach(function(r){ var row = el("tr", r.mark ? "is-mark" : ""); r.cells.forEach(function(v, i){ row.appendChild(el(i ? "td" : "th", null, v)); }); tb.appendChild(row); });
+    t.appendChild(tb); wrap.appendChild(t); return wrap;
+  }
+
+  /* ---- exercise 1: hunts. ACC-07 is isolated, so 199 of 200 answer ---- */
+  var ARTS = [
+    {key: "yara", name: "Generic.Detection.Yara.Glob", desc: "第6章のYARAルールで、PCの中のファイルを調べる",
+      head: ["PC", "一致したファイル", "ルール"],
+      rows: [{cells: ["MKS-ACC-05", "C:\\Users\\m.suzuki\\AppData\\Roaming\\WinUpd\\winupd.exe", "SyncSvc_Family"], mark: true}],
+      sum: "199台が応答し、1台で一致しました(MKS-ACC-07 は切り離し中のため応答なし)。"},
+    {key: "run", name: "Windows.Sys.StartupItems", desc: "自動起動の設定を集めて、名前ごとに数える",
+      head: ["自動起動の名前", "登録されていたPCの数"],
+      rows: [{cells: ["SecurityHealth", "199"]}, {cells: ["OneDrive", "186"]}, {cells: ["CompanyChat", "41"]}, {cells: ["PrinterHelper", "12"]}, {cells: ["WinUpdSvc", "1(MKS-ACC-05)"], mark: true}],
+      sum: "199台が応答しました。自動起動の名前を、登録されていたPCの数でならべています。"},
+    {key: "ps", name: "Windows.System.Pslist", desc: "動いているプロセスを集めて、名前ごとに数える",
+      head: ["プロセスの名前", "動いていたPCの数"],
+      rows: [{cells: ["svchost.exe", "199"]}, {cells: ["explorer.exe", "199"]}, {cells: ["MsMpEng.exe", "199"]}, {cells: ["msedge.exe", "154"]}, {cells: ["OUTLOOK.EXE", "131"]}, {cells: ["chat.exe", "41"]}, {cells: ["winupd.exe", "1(MKS-ACC-05)"], mark: true}],
+      sum: "199台が応答しました。プロセスの名前を、動いていたPCの数でならべています。"}
+  ];
+  var t1 = tasks("tasks1", ARTS.map(function(a){ return [a.key, "`" + a.name + "`:" + a.desc]; }), function(){ $("q1Box").hidden = false; });
+  var cur = ARTS[0], running = false, arts = $("arts");
+  ARTS.forEach(function(a, i){
+    var b = el("button", "opt", a.name); b.type = "button"; b.setAttribute("aria-pressed", i ? "false" : "true");
+    b.addEventListener("click", function(){ if (running) return; cur = a; arts.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); });
+    arts.appendChild(b);
+  });
+  $("huntGo").addEventListener("click", function(){
+    if (running) return; running = true;
+    var a = cur, bar = $("huntBar"), meta = $("huntMeta"), out = $("huntOut"), n = 0;
+    out.textContent = ""; $("huntGo").disabled = true;
+    function step(){
+      n = Math.min(199, n + 37); bar.style.width = (n / 200 * 100) + "%";
+      meta.textContent = a.name + " を実行中…… " + n + " / 200 台が応答";
+      if (n < 199){ setTimeout(step, reduce ? 0 : 160); return; }
+      meta.textContent = a.sum; out.appendChild(table(a.head, a.rows));
+      running = false; $("huntGo").disabled = false; t1(a.key);
+    }
+    step();
+  });
+  var e1 = 0;
+  quiz("qa", ["MKS-ACC-02(木村さん)", "MKS-ACC-05(鈴木さん)", "MKS-IT-01(情報システム課)"], 1,
+    "YARAルールにも、自動起動にも、プロセスにも、MKS-ACC-05 の winupd.exe が引っかかりました。第6章で「ほかの会社で見つかった仲間」と呼んでいた winupd.exe が、マモリス建設の中にもいたのです。",
+    function(){ if (++e1 === 2) finish("e1"); });
+  quiz("qb", ["数がいちばん多いものから調べる", "1台にしかないような、数が少ないものに注目する", "名前が英語でないものだけを調べる"], 1,
+    "ふつうのアプリは、たくさんのPCに同じように入っています。会社に1台しかない自動起動やプロセスは、特別な事情があるか、攻撃者が置いたものです。数えてならべて少ないものを見る方法を、「スタッキング」とよびます。",
+    function(){ if (++e1 === 2) finish("e1"); });
+
+  /* ---- exercise 2: timeline questions ---- */
+  var e2 = 0;
+  quiz("qc", ["12月9日 8:46(田中さんにメールが届いた)", "12月2日 10:15(鈴木さんが添付ファイルを開いた)", "12月9日 8:52(PowerShellが起動した)"], 1,
+    "本当の始まりは、経理部のPCの1週間前でした。鈴木さんのPCは、12月2日から1週間、だれにも気づかれずに乗っ取られていたことになります。",
+    function(){ if (++e2 === 2) finish("e2"); });
+  quiz("qd", [
+    "鈴木さんのPCは、SIEMに記録を送っていなかったから",
+    "通信先のドメインがちがい、しかも1日1回しか通信しなかったから",
+    "鈴木さんのPCは、ウイルス対策ソフトが止まっていたから"
+  ], 1,
+    "第1章では cdn-update-sync[.]net だけを探しました。winupd.exe の相手は img-cache-cdn[.]net で、1日1回の目立たない通信でした。第1章の結論は、あの検索の範囲では正しかったのです。でも、探し方を変えると、見えていなかったものが見つかります。",
+    function(){ if (++e2 === 2) finish("e2"); });
+
+  /* ---- exercise 3: Volatility on ACC-07's memory. The fallback C2 198.51.100.66 is only in memory ---- */
+  var t3 = tasks("tasks3", [
+    ["pstree", "`windows.pstree` で、プロセスの家系図を見る"],
+    ["netscan", "`windows.netscan` で、通信のあとを見る"]
+  ], function(){ $("q5Box").hidden = false; });
+  function pad(s, n){ s = String(s); while (s.length < n) s += " "; return s; }
+  function rowsOut(head, rows, w){
+    var out = [[head.map(function(h, i){ return pad(h, w[i]); }).join(" "), "t-open", 0]];
+    rows.forEach(function(r){ out.push([r.cells.map(function(c, i){ return pad(c, w[i]); }).join(" "), r.mark ? "t-note" : null, 0]); });
+    return out;
+  }
+  var PS = [
+    ["4", "0", "System"], ["780", "640", "services.exe"], ["2210", "780", "svchost.exe"], ["3550", "780", "MsMpEng.exe"],
+    ["4012", "3880", "explorer.exe"], ["5012", "4012", "OUTLOOK.EXE"], ["5480", "5012", "WINWORD.EXE"], ["6680", "4012", "msedge.exe"], ["7344", "6120", "syncsvc.exe"]
+  ];
+  var VOL = {
+    pslist: function(){ return rowsOut(["PID", "PPID", "ImageFileName"], PS.map(function(p){ return {cells: p, mark: p[2] === "syncsvc.exe"}; }), [6, 6, 16]); },
+    pstree: function(){
+      return [["PID    PPID   ImageFileName", "t-open", 0], ["4      0      System", null, 0], ["* 780  640    services.exe", null, 0], ["** 2210 780   svchost.exe", null, 0], ["** 3550 780   MsMpEng.exe", null, 0],
+        ["4012   3880   explorer.exe", null, 0], ["* 5012 4012   OUTLOOK.EXE", null, 0], ["** 5480 5012  WINWORD.EXE", null, 0], ["* 6680 4012   msedge.exe", null, 0],
+        ["7344   6120   syncsvc.exe", "t-note", 0], ["(親の PID 6120 はもう終わっているので、syncsvc.exe は一番上にならぶ)", "t-dim", 0]];
+    },
+    cmdline: function(){
+      return rowsOut(["PID", "Process", "Args"], [
+        {cells: ["4012", "explorer.exe", "C:\\Windows\\Explorer.EXE"]}, {cells: ["5480", "WINWORD.EXE", "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\" /n \"…\\請求書_1209.docm\""]},
+        {cells: ["7344", "syncsvc.exe", "\"C:\\Users\\s.tanaka\\AppData\\Roaming\\SyncSvc\\syncsvc.exe\""], mark: true}], [6, 14, 40]);
+    },
+    netscan: function(){
+      return rowsOut(["Proto", "LocalAddr", "ForeignAddr", "State", "PID", "Owner", "Created"], [
+        {cells: ["TCPv4", "10.20.3.107:49702", "10.20.0.25:443", "CLOSED", "5012", "OUTLOOK.EXE", "2026-12-09 09:14:30"]},
+        {cells: ["TCPv4", "10.20.3.107:52311", "203.0.113.45:443", "CLOSED", "7344", "syncsvc.exe", "2026-12-09 09:13:04"], mark: true},
+        {cells: ["TCPv4", "10.20.3.107:52390", "198.51.100.66:443", "SYN_SENT", "7344", "syncsvc.exe", "2026-12-09 10:31:10"], mark: true}
+      ], [6, 18, 19, 9, 5, 12, 20]);
+    }
+  };
+  MockTerm("term", {
+    prompt: "soc@kagimaru:~/case1209$",
+    welcome: ["Volatility の模擬画面です。mem.raw は、MKS-ACC-07 から写し取ったメモリです。", "help で使い方を表示します。"],
+    help: ["ls                                  ファイルの一覧", "vol -f mem.raw windows.pslist       プロセスの一覧", "vol -f mem.raw windows.pstree       プロセスの家系図",
+           "vol -f mem.raw windows.netscan      通信のあと", "vol -f mem.raw windows.cmdline      起動したときの指定"],
+    hint: "windows.netscan で、つなごうとしていた相手を見よう。",
+    answer: "vol -f mem.raw windows.netscan",
+    run: function(cmd){
+      if (cmd === "ls") return {lines: [["mem.raw", null]]};
+      var m = /^vol(?:\.py)?(?:\s+-f\s+(\S+))?\s+windows\.(\w+)$/i.exec(cmd);
+      if (!/^vol/i.test(cmd)) return null;
+      if (!m) return {miss: true, lines: [["書き方の例:vol -f mem.raw windows.pslist", "t-err"]]};
+      if (!m[1]) return {miss: true, lines: [["調べるメモリのファイルを -f で指定してね(例:vol -f mem.raw windows.pslist)", "t-err"]]};
+      if (m[1] !== "mem.raw") return {miss: true, lines: [["ファイルが見つかりません: " + m[1], "t-err"]]};
+      var p = m[2].toLowerCase();
+      if (!VOL[p]) return {miss: true, lines: [["この模擬画面で使えるのは pslist・pstree・netscan・cmdline です。", "t-err"]]};
+      var lines = [["Volatility 3 Framework  Progress: 100.00  PDB scanning finished", "t-dim", 300]].concat(VOL[p]());
+      if (p === "netscan") lines.push(["198.51.100.66 は、これまでのどの記録にも出てこなかった相手です。", "t-note", 0]);
+      return {lines: lines, done: function(){ t3(p); }};
+    }
+  });
+  quiz("qe", [
+    "syncsvc.exe が、いまもメモリの中で動いていた",
+    "cdn-update-sync[.]net につながらなくなったあと、予備の連絡先 198.51.100.66 につなごうとしていた",
+    "田中さんが、添付ファイルを開いていた"
+  ], 1,
+    "ケーブルを抜いたあと、syncsvc.exe は 203.0.113.45 につながらなくなり、10:31 に予備の連絡先へ切りかえようとしていました。ネットにつながっていないので、この通信はどの記録にも残っていません。電源を切らずにメモリを残したからこそ分かったことです。ほかの2つは、これまでの章ですでに分かっていました。",
+    function(){ $("after").hidden = false; finish("e3"); });
+})();
+</script>
+</body>
+</html>

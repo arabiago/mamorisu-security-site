@@ -137,18 +137,19 @@
       <li>1台で見つけたら、会社全体で「ほかにもないか」を探す。数えると、広がりが一目で分かる</li>
     </ul>
   </div>
-  <p>今回の模擬SIEMは、次のような本物の道具をもとにしています。</p>
+  <p>SIEMは、いろいろな会社が製品として出しています。今回の模擬SIEMは、次のような本物の道具をもとにしています。特定の製品をすすめるものではなく、現場でよく名前を聞く代表例です。</p>
   <div class="tablewrap">
     <table class="vs">
-      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <thead><tr><th scope="col">道具</th><th scope="col">つくっている会社</th><th scope="col">特徴</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Splunk</th><td>企業で広く使われている有料の製品。SPLという検索の言葉で、<code>| stats count by host</code> のように集計する</td></tr>
-        <tr><th scope="row">Elastic(Elasticsearch・Kibana)</th><td>大量の記録をすばやく検索する仕組みと、それを画面で見る道具の組み合わせ。無料で使える版もある</td></tr>
-        <tr><th scope="row">Wazuh</th><td>無料で使えるオープンソースの監視の仕組み。PCに入れた見張り役から記録を集め、ルールに当てはまるとアラートを出す</td></tr>
-        <tr><th scope="row">Graylog</th><td>記録を集めて検索することが得意な道具。無料で使える版がある</td></tr>
+        <tr><th scope="row">Splunk</th><td>Splunk社(アメリカ。いまはCiscoのグループ)</td><td>企業で広く使われている有料の製品。SPLという検索の言葉で、<code>| stats count by host</code> のように集計する</td></tr>
+        <tr><th scope="row">Microsoft Sentinel</th><td>Microsoft(アメリカ)</td><td>Microsoftのクラウド(Azure)の上で動くSIEM。KQLという検索の言葉を使う。Microsoftの製品をたくさん使う会社でよく選ばれる</td></tr>
+        <tr><th scope="row">Elastic(Elasticsearch・Kibana)</th><td>Elastic社(アメリカ・オランダ)</td><td>大量の記録をすばやく検索する仕組みと、それを画面で見る道具の組み合わせ。無料で使える版もある</td></tr>
+        <tr><th scope="row">Wazuh</th><td>Wazuh社(オープンソースとして公開)</td><td>無料で使える監視の仕組み。PCに入れた見張り役から記録を集め、ルールに当てはまるとアラートを出す。自分のPCで試しやすい</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="note">ほかにも、Graylog や Google Security Operations など多くの製品があります。名前や検索の言葉はちがっても、「記録を集める・まとめて探す・あやしいものを知らせる」という仕組みはどれも同じです。この章で身につけた考え方は、どの製品でもそのまま使えます。</p>
   <div class="pt-flag" id="flag" hidden>
     <span class="pt-flag-label">フラグ獲得</span>
     <code class="pt-flag-code">SEARCH_EVERYWHERE</code>
