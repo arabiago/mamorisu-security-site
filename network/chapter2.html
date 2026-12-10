@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第2章 住所を決める|はじめてのネットワーク</title>
+<meta name="description" content="新しいオフィスの機器に割り当てる住所(IPアドレス)を計画しながら、2進数、ネットワーク部とホスト部、サブネット、プライベートアドレスを学ぶ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第2章 住所を決める</h1>
+  <p class="sub">将来50人になっても困らない、IPアドレスの計画を立てる</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと25日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">30台分の住所</h2></div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>図、見せてもらったよ！ じゃあ次は、PC30台分の住所だね。この前も言ったけど、来年は50人くらいになるかもしれないから、そのときに困らないようにしてね！</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>住所って、PCに番地をつけるんですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そう。ネットワークの住所は<b>IPアドレス</b>。マモル君のPCにも、もうついているよ。本社の席で、ちょっと調べてみよう。</p></div>
+  <div class="key k1"><span class="tag">IPアドレス</span><span class="term">ネットワーク上の住所</span><span class="def">ネットワークにつながる機器1台1台につける番号。いま広く使われているIPv4(アイピー・ブイフォー)では、0〜255の数を4つ、点(.)で区切って書きます。例:<code>192.168.10.25</code></span></div>
+  <p>Windowsでは、コマンドプロンプトで <code>ipconfig</code> と入力すると、自分のPCのIPアドレスが分かります(下は、本社にあるマモル君のPCの例です)。</p>
+  <div class="pt-term pt-term-static" aria-label="ipconfig の実行例">
+    <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; ipconfig</div><div>イーサネット アダプター イーサネット:</div><div>   IPv4 アドレス . . . . . . . . . . . : 192.168.10.25</div><div>   サブネット マスク . . . . . . . . . : 255.255.255.0</div><div>   デフォルト ゲートウェイ . . . . . . : 192.168.10.1</div></div>
+  </div>
+  <p>Linuxでは <code>ip addr</code> で調べます。表示は少しちがいますが、同じことが書いてあります。</p>
+  <div class="pt-term pt-term-static" aria-label="ip addr の実行例">
+    <div class="term-out"><div class="t-cmd">$ ip -4 addr show</div><div>2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; ...</div><div>    inet 192.168.10.25/24 brd 192.168.10.255 scope global eth0</div></div>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>192.168.10.25……。でも、どうして数は 0〜255 までなんですか？ 中途半端ですね。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>いい質問！ コンピューターは、この数を0と1だけで覚えているんだ。そこが分かると、住所の決め方もすっきり分かるよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">演習1:0と1で数をつくろう</h2></div>
+  <div class="key k2"><span class="tag">ビットと2進数</span><span class="term">0と1だけで表す数</span><span class="def">0か1かを入れる1つの箱を「ビット」といいます。IPアドレスの4つの数は、それぞれ8ビット(8つの箱)でできています。左の箱から順に128・64・32・16・8・4・2・1の重みがあり、1になっている箱の重みを足したものが、その数になります。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>ビットを押して、目標の数をつくろう</h3><span>押すたびに 0 と 1 が切りかわります</span></div>
+    <p class="bits-goal" id="goal"></p>
+    <div class="bits" id="bits" role="group" aria-label="8つのビット"></div>
+    <p class="bits-out" aria-live="polite"><span>2進数 <b id="binOut">00000000</b></span><span>10進数 <b id="decOut">0</b></span></p>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>8つ全部を1にすると 128+64+32+16+8+4+2+1 = 255。だから0〜255なんですね！</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そのとおり。8ビットが4つで、IPアドレスは全部で32ビット。この32ビットを「前半」と「後半」に分けて使うのが、次の話だよ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">ネットワーク部とホスト部</h2></div>
+  <p>IPアドレスは、前半が<b class="ip-net">ネットワーク部</b>(どのネットワークか。住所でいえば町名)、後半が<b class="ip-host">ホスト部</b>(そのネットワークの中のどの機器か。番地)に分かれています。</p>
+  <p class="ip-big"><span class="ip-net">192.168.10</span>.<span class="ip-host">25</span> /24</p>
+  <div class="key k3"><span class="tag">/24(プレフィックス長)</span><span class="term">前から何ビットがネットワーク部か</span><span class="def">「/24」は、32ビットのうち前の24ビット(最初の3つの数)がネットワーク部だという意味です。同じことを「サブネットマスク 255.255.255.0」とも書きます。ネットワーク部が1、ホスト部が0になるように並べた数です。</span></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ネットワーク部が同じ機器どうしは「同じ町内」。スイッチだけで直接話せる。ネットワーク部がちがう相手には、ルーターに中継してもらう必要がある。この区切り方を決めることを、<b>サブネット</b>(ネットワークを小分けにすること)というんだ。</p></div>
+  <p>ホスト部のビット数で、1つのネットワークにつなげる機器の数が決まります。ただし、ホスト部が全部0の番号(ネットワークそのものを表す)と、全部1の番号(全員あての「ブロードキャスト」)は、機器にはつけられません。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">書き方</th><th scope="col">サブネットマスク</th><th scope="col">ホスト部</th><th scope="col">機器につけられる数</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">/24</th><td>255.255.255.0</td><td>8ビット</td><td>256 − 2 = 254台</td></tr>
+        <tr><th scope="row">/25</th><td>255.255.255.128</td><td>7ビット</td><td>128 − 2 = 126台</td></tr>
+        <tr><th scope="row">/26</th><td>255.255.255.192</td><td>6ビット</td><td>64 − 2 = 62台</td></tr>
+        <tr><th scope="row">/27</th><td>255.255.255.224</td><td>5ビット</td><td>32 − 2 = 30台</td></tr>
+        <tr><th scope="row">/28</th><td>255.255.255.240</td><td>4ビット</td><td>16 − 2 = 14台</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">※ /24 の 192.168.10.0/24 なら、192.168.10.0 がネットワークを表す番号、192.168.10.255 がブロードキャストで、機器につけられるのは .1〜.254 です。</p>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">社内用の住所と、世界で1つの住所</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>でも、世界中のPCに番号をつけたら、32ビットじゃ足りなくなりませんか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>実際に足りないんだ。だから、会社や家の中では、<b>中だけで使ってよい番号</b>を使う決まりになっている。</p></div>
+  <div class="keys">
+    <div class="keybox"><b>プライベートIPアドレス</b><span>LANの中だけで使ってよい番号。どの会社や家でも同じ番号を使えます。インターネットには、そのままでは出ていけません。決まっている範囲は <code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code> の3つです。</span></div>
+    <div class="keybox"><b>グローバルIPアドレス</b><span>インターネットで使う、世界で1つだけの番号。プロバイダーなどから割り当ててもらいます。会社では、ルーターの外側など、ごく一部の機器だけが持っています。</span></div>
+  </div>
+  <p>社内のPCがインターネットに出ていくときは、出口のルーターがプライベートIPアドレスをグローバルIPアドレスに書きかえてくれます。このしくみ(NAT)は、第4章でくわしく見ます。</p>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:第2オフィスの住所を計画しよう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>じゃあ、第2オフィスのネットワークを決めよう。条件は、ホワイトボードに書いておいたよ。</p></div>
+  <div class="nw-memo">
+    <h4>ソラ先輩のメモ:住所の条件</h4>
+    <ul>
+      <li>来年までに、社員50人。PCは1人1台</li>
+      <li>ほかに、ルーター・プリンター・ファイルサーバー・無線LANアクセスポイントなどにも住所がいる</li>
+      <li>本社のネットワークは <code>192.168.10.0/24</code>。いずれ本社とつなぐ</li>
+      <li>社内なので、プライベートIPアドレスを使う</li>
+    </ul>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>第2オフィスのネットワークとして、いちばんよいものは？</h3><span>まちがえても、もう一度選べます</span></div>
+    <div class="opts" id="plan" role="group" aria-label="第2オフィスのネットワークの候補"></div>
+    <p class="res" id="planRes" aria-live="polite" hidden></p>
+  </div>
+  <div class="lab" id="q2Box" hidden>
+    <div class="lab-head"><h3>この住所、第2オフィスの機器につけられる？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <p class="lab-intro">第2オフィスは <code>192.168.20.0/24</code> に決まりました。次の住所を、第2オフィスの機器につけられるかどうか判定してください。</p>
+    <ol class="nw-reqs" id="judge"></ol>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>最後に、番号の使い方の決まりも作っておこう。決まりがあれば、番号を見ただけで、何の機器か分かるようになる。</p></div>
+    <div class="tablewrap">
+      <table class="vs">
+        <caption class="note">第2オフィス 192.168.20.0/24 の番号の決まり(台帳より)</caption>
+        <thead><tr><th scope="col">範囲</th><th scope="col">使い道</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">.1</th><td>ルーター(社内から見た出口)</td></tr>
+          <tr><th scope="row">.2〜.9</th><td>ファイアウォール・スイッチ・アクセスポイントなどのネットワーク機器</td></tr>
+          <tr><th scope="row">.10〜.49</th><td>ファイルサーバー・プリンター(番号を固定する機器)</td></tr>
+          <tr><th scope="row">.100〜.199</th><td>社員のPC(第5章で、自動で配るしくみを作る)</td></tr>
+          <tr><th scope="row">それ以外</th><td>予備。使うときは、台帳に書いてから</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの目:住所の台帳が「知らない機器」を見つける</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>番号の決まりや台帳って、整理整頓のためですよね？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>それもあるけど、セキュリティにも大事なんだ。台帳にない住所の機器が通信していたら、それは<strong>だれかが勝手につないだ機器</strong>かもしれない。台帳がなければ、そもそも「知らない機器だ」と気づけないよね。</p></div>
+  <div class="ways">
+    <div class="way"><b>台帳にない機器</b><span>私物のPCや、こっそり置かれた機器に気づくきっかけになる</span></div>
+    <div class="way"><b>内側の住所は見せない</b><span>社内の番号の決まりや台帳は、攻撃する人には地図のヒント。社外に出さない</span></div>
+    <div class="way"><b>大きすぎるネットワーク</b><span>何でも1つのネットワークに入れると、1台がやられたときに、全部に手が届いてしまう(第8章)</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>IPv4アドレスは、8ビットの数(0〜255)が4つ、全部で32ビット</li>
+      <li>前半がネットワーク部、後半がホスト部。/24 やサブネットマスクで区切りを表す</li>
+      <li>ホスト部が全部0と全部1の番号は、機器につけられない(/24なら254台まで)</li>
+      <li>社内ではプライベートIPアドレスを使い、ほかの拠点と番号が重ならないように計画する</li>
+      <li>番号の決まりと台帳があれば、知らない機器に気づける</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">SUBNET_PLANNER</code>
+    <span class="note">第2章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <p>数日後、第2オフィスにスイッチが届きました。マモル君は、さっそく2台のPCをつないで、決めた住所を設定してみます。ところが……。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>先輩！ ケーブルはつながっているのに、となりのPCと話せません！</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第3章 となりに届ける へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 2: build numbers from bits + plan the office subnet + judge addresses → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "SUBNET_PLANNER";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 3 exists */
+  var next = $("next"), c3 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c3 = c.pages[3]; });
+  if (c3 && c3.href){ next.href = "../" + c3.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第3章 となりに届ける(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, plan:false, e2:false};
+  var STEPS = {e1:"演習1:0と1で、192・168・20 をつくる", plan:"演習2:第2オフィスのネットワークを選ぶ", e2:"演習2:住所を機器につけられるか判定する"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: toggle 8 bits to hit 192, 168, 20 (the new office's address) ---- */
+  var W = [128, 64, 32, 16, 8, 4, 2, 1], on = [0,0,0,0,0,0,0,0];
+  var GOALS = [192, 168, 20], g = 0;
+  var BTNS = [];
+  function value(){ var v = 0; for (var i = 0; i < 8; i++) if (on[i]) v += W[i]; return v; }
+  function renderGoal(){
+    var p = $("goal"); p.textContent = "";
+    if (g < GOALS.length){
+      p.appendChild(document.createTextNode("目標(" + (g + 1) + " / " + GOALS.length + "):"));
+      p.appendChild(el("b", null, String(GOALS[g])));
+      p.appendChild(document.createTextNode(" をつくろう"));
+    } else p.textContent = "3つともできました！";
+  }
+  function renderBits(){
+    var v = value();
+    BTNS.forEach(function(b, i){ b.setAttribute("aria-pressed", on[i] ? "true" : "false"); b.querySelector("b").textContent = on[i] ? "1" : "0"; });
+    $("binOut").textContent = on.join(""); $("decOut").textContent = String(v);
+  }
+  W.forEach(function(w, i){
+    var b = el("button", "bit"); b.type = "button";
+    b.appendChild(el("small", null, String(w))); b.appendChild(el("b", null, "0"));
+    b.setAttribute("aria-label", "重み " + w + " のビット");
+    b.addEventListener("click", function(){
+      if (g >= GOALS.length) return;
+      on[i] = on[i] ? 0 : 1; renderBits();
+      if (value() === GOALS[g]){
+        var bin = on.join("");
+        g++;
+        if (g < GOALS.length){
+          result($("ex1Res"), "ok", "できました！ ", GOALS[g - 1] + " は 2進数で " + bin + " です。ビットを0にもどして、次の数をつくりましょう。");
+          on = [0,0,0,0,0,0,0,0]; renderBits(); renderGoal();
+        } else {
+          renderGoal();
+          BTNS.forEach(function(x){ x.disabled = true; });
+          result($("ex1Res"), "ok", "3つともできました！ ", "192・168・20 は、このあと決める第2オフィスの住所の一部です。8ビットで表せるのは、全部0の 0 から、全部1の 255 までです。");
+          $("after1").hidden = false;
+          finish("e1");
+        }
+      }
+    });
+    BTNS.push(b); $("bits").appendChild(b);
+  });
+  renderGoal(); renderBits();
+
+  /* ---- exercise 2a: pick the office network (retry until right) ---- */
+  var PLAN = [
+    { t: "192.168.10.0/24", ok: false, why: "本社と同じ番号です。本社とつないだとき、同じ住所の機器が2台ずつできてしまい、どちらに届ければよいか分からなくなります。" },
+    { t: "192.168.20.0/27", ok: false, why: "/27 で機器につけられるのは30台だけです。いまのPC30台でもう足りず、50人に増えたら入りきりません。" },
+    { t: "192.168.20.0/24", ok: true, why: "本社(192.168.10.0/24)と重ならないプライベートIPアドレスで、254台までつなげます。50人のPCとネットワーク機器を入れても、十分な余裕があります。" },
+    { t: "203.0.113.0/24", ok: false, why: "プライベートIPアドレスの範囲(10.〜、172.16〜31.〜、192.168.〜)ではありません。よそが使う番号を勝手に社内で使うと、その相手と通信できなくなるなどの問題が起きます。" }
+  ];
+  var planBox = $("plan");
+  PLAN.forEach(function(p){
+    var b = el("button", "opt", p.t); b.type = "button";
+    b.addEventListener("click", function(){
+      if (p.ok){
+        planBox.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add("is-ok");
+        result($("planRes"), "ok", "正解！ ", p.why);
+        $("q2Box").hidden = false;
+        finish("plan");
+      } else {
+        b.disabled = true; b.classList.add("is-ng");
+        result($("planRes"), "ng", p.t + " はおすすめできません。 ", p.why + " ほかの候補を選んでみましょう。");
+      }
+    });
+    planBox.appendChild(b);
+  });
+
+  /* ---- exercise 2b: can this address be given to a device in 192.168.20.0/24? ---- */
+  var KIND = ["つけられる", "ほかのネットワークの住所", "機器にはつけられない特別な番号"];
+  var ADDR = [
+    { q: "192.168.20.150", ans: 0, why: "ネットワーク部が 192.168.20 で同じ、ホスト部は 150 なので、第2オフィスの機器につけられます。番号の決まりでは、社員のPCの範囲です。" },
+    { q: "192.168.21.5", ans: 1, why: "3つ目の数が 21 で、ネットワーク部がちがいます。/24 では、最初の3つの数がそろっていないと同じネットワークではありません。" },
+    { q: "192.168.20.0", ans: 2, why: "ホスト部が全部0の番号は、ネットワークそのものを表す番号なので、機器にはつけられません。" },
+    { q: "192.168.20.255", ans: 2, why: "ホスト部が全部1(255)の番号は、ネットワークの全員あての「ブロードキャスト」用なので、機器にはつけられません。" },
+    { q: "192.168.10.30", ans: 1, why: "これは本社のネットワーク(192.168.10.0/24)の住所です。第2オフィスから本社へ届けるには、ルーターの中継が必要です(第4章)。" }
+  ];
+  var list = $("judge"), judged = 0, right = 0;
+  ADDR.forEach(function(r, i){
+    var li = el("li", "nw-req");
+    var q = el("p", "nw-req-q"); q.appendChild(el("code", null, r.q));
+    q.appendChild(el("small", null, "住所 " + (i + 1) + ":第2オフィスの機器に、つけられる？"));
+    li.appendChild(q);
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", r.q + " の判定");
+    var fb = el("p", "fb"); fb.hidden = true;
+    KIND.forEach(function(kd, k){
+      var b = el("button", "opt", kd); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === r.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[r.ans].classList.add("is-ok");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + KIND[r.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(r.why));
+        judged++; if (ok) right++;
+        if (judged === ADDR.length){
+          result($("ex2Res"), right === ADDR.length ? "ok" : "info", ADDR.length + "問中 " + right + "問 正解。 ",
+            "第2オフィスで機器につけられるのは、192.168.20.1 〜 192.168.20.254 の254個です。");
+          $("after2").hidden = false;
+          finish("e2");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(fb);
+    list.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第3章 となりに届ける|はじめてのネットワーク</title>
+<meta name="description" content="スイッチにつないだのに、となりのPCと話せない。MACアドレス、スイッチのしくみ、ARPを学びながら、下の層から順に原因を探す。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第3章 となりに届ける</h1>
+  <p class="sub">スイッチにつないだのに、となりのPCと話せない</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと21日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">となりのPCと話せない</h2></div>
+  <p>第2オフィスに届いたスイッチに、マモル君は2台のPCをつなぎました。PC-Aには <code>192.168.20.100</code>、PC-Bには <code>192.168.20.101</code> を設定した……つもりです。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>先輩、PC-AからPC-Bに <code>ping</code> を打っても、返事が来ないんです。スイッチが壊れているんでしょうか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>あわてて「壊れた」と決めつけない。<strong>下の層から順に</strong>確かめよう。そのためには、スイッチが何を見てデータを届けているかを知っておかないとね。</p></div>
+  <div class="key k1"><span class="tag">ping(ピング)</span><span class="term">「届いてる？」と確かめるコマンド</span><span class="def">相手に小さな確認のデータを送り、返事が来るかを調べます。返事が来れば、そこまでの道はつながっています。Windowsでも Linuxでも <code>ping 相手のIPアドレス</code> と入力します。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">機器の「名札」MACアドレス</h2></div>
+  <div class="key k2"><span class="tag">MACアドレス</span><span class="term">マックアドレス。機器の名札</span><span class="def">ネットワークにつなぐ部品(LANの口や無線の部品)の1つ1つにつけられた番号。48ビットあり、16進数(0〜9とA〜F)の2けたを6つ並べて書きます。例:<code>02-11-22-33-44-0A</code>。工場で出荷するときに書きこまれていて、ふつうは自分で決めません。</span></div>
+  <p>IPアドレスとMACアドレスは、どちらも「機器を表す番号」ですが、役目がちがいます。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col"></th><th scope="col">IPアドレス</th><th scope="col">MACアドレス</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">たとえると</th><td>住所(引っこせば変わる)</td><td>名札(どこへ行っても同じ)</td></tr>
+        <tr><th scope="row">決める人</th><td>ネットワークの管理者(第2章で決めた)</td><td>部品のメーカー</td></tr>
+        <tr><th scope="row">使う範囲</th><td>ネットワークをこえて、遠くまで届ける</td><td>同じネットワークの中で、となりの機器に届ける</td></tr>
+        <tr><th scope="row">見る機器</th><td>ルーター(第4章)</td><td>スイッチ(この章)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>自分のPCのMACアドレスは、Windowsでは <code>getmac</code> や <code>ipconfig /all</code>、Linuxでは <code>ip link</code> で調べられます。</p>
+  <div class="pt-term pt-term-static" aria-label="ipconfig /all の実行例(一部)">
+    <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; ipconfig /all</div><div class="t-dim">   (省略)</div><div>   物理アドレス. . . . . . . . . . . . : 02-11-22-33-44-0A</div><div>   IPv4 アドレス . . . . . . . . . . . : 192.168.20.100</div></div>
+  </div>
+  <p class="note">※この章のMACアドレスは、説明のための架空のものです。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:スイッチになってみよう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>スイッチは、届いたデータの<b>送り元のMACアドレス</b>を見て、「この機器は、このポートにいる」と表に書きとめていく。そして<b>あて先のMACアドレス</b>を表で探して、いるポートにだけ送るんだ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>表に載っていない相手だったら、どうするんですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>分からないときは、送り元以外の<b>全部のポートに送る</b>。だれか本人が受け取ってくれればいいからね。じゃあ、マモル君がスイッチになって、やってみよう。</p></div>
+  <div class="keys">
+    <div class="keybox"><b>フレーム</b><span>ネットワークインターフェース層で運ばれる、データのひとまとまり。第1章でいちばん外側につけたイーサネットヘッダーに、送り元とあて先のMACアドレスが書かれています。</span></div>
+    <div class="keybox"><b>MACアドレステーブル</b><span>スイッチが持っている「どのMACアドレスが、どのポートにいるか」の表。電源を入れた直後は空っぽで、届いたフレームから少しずつ覚えていきます。</span></div>
+    <div class="keybox"><b>ブロードキャスト</b><span>あて先が <code>FF-FF-FF-FF-FF-FF</code> のフレーム。「全員あて」という意味で、スイッチは送り元以外の全部のポートに送ります。</span></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>届いたフレームを、どのポートへ送る？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <div class="tablewrap">
+      <table class="vs">
+        <caption class="note">スイッチのポートと、つながっている機器</caption>
+        <thead><tr><th scope="col">ポート</th><th scope="col">機器</th><th scope="col">MACアドレス</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>PC-A</td><td><code>02-11-22-33-44-0A</code></td></tr>
+          <tr><th scope="row">2</th><td>PC-B</td><td><code>02-11-22-33-44-0B</code></td></tr>
+          <tr><th scope="row">3</th><td>プリンター</td><td><code>02-11-22-33-44-0C</code></td></tr>
+          <tr><th scope="row">4</th><td>(空き)</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tablewrap">
+      <table class="vs">
+        <caption class="note">スイッチのMACアドレステーブル(スイッチが覚えたこと)</caption>
+        <thead><tr><th scope="col">MACアドレス</th><th scope="col">ポート</th></tr></thead>
+        <tbody id="macTable"></tbody>
+      </table>
+    </div>
+    <ol class="nw-reqs" id="frames"></ol>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>最初は分からないから全員に送って、返事を聞いて覚えていく。かしこいですね！</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>だから、スイッチ自体には何も設定しなくても、つなぐだけで動くんだ。……ただし、「送り元が名乗ったMACアドレスを、そのまま信じる」というところは、あとでセキュリティの話につながるから覚えておいてね。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">IPアドレスから、MACアドレスを調べる</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>あれ？ でも <code>ping</code> を打つとき、ぼくが入れたのはIPアドレスだけです。PC-Bの名札(MACアドレス)なんて知りません。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そこで活やくするのが<b>ARP(アープ)</b>。PCは送る前に、みんなに大声で聞くんだよ。</p></div>
+  <div class="key k3"><span class="tag">ARP</span><span class="term">IPアドレスから、MACアドレスを調べるしくみ</span><span class="def">ブロードキャストで「このIPアドレスの人はだれ？ MACアドレスを教えて」とたずね(ARP要求)、本人だけが「わたしです。MACアドレスはこれです」と答えます(ARP応答)。答えは「ARPキャッシュ」にしばらく覚えておき、毎回はたずねません。</span></div>
+  <div class="todo">
+    <h3>PC-AがPC-Bに送るまで(うまくいくとき)</h3>
+    <ol class="pt-rules">
+      <li><b>PC-A → 全員</b>:「192.168.20.101 の人はだれ？ 192.168.20.100 に教えて」(ブロードキャスト)</li>
+      <li><b>PC-B → PC-A</b>:「わたしです。MACアドレスは 02-11-22-33-44-0B です」</li>
+      <li><b>PC-A</b>:答えをARPキャッシュに書きとめる</li>
+      <li><b>PC-A → PC-B</b>:あて先MACアドレスを書いて、本当のデータ(pingなど)を送る</li>
+    </ol>
+  </div>
+  <p>ARPキャッシュの中身は、Windowsでは <code>arp -a</code>、Linuxでは <code>ip neigh</code> で見られます。</p>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ここで大事なのは、ARPで聞けるのは<strong>同じネットワークの中の相手だけ</strong>ということ。ブロードキャストは、ルーターをこえて広がらないんだ。じゃあ、この道具を使って、さっきの「話せない」の原因を探そう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:話せない原因を探そう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>調べるコマンドを選んで、実行しよう</h3><span>どの順でも実行できます。下の層から順に調べるのがおすすめ</span></div>
+    <p class="lab-intro">ボタンを押すと、模擬画面に結果が出ます。3つ以上調べると、原因を答えられるようになります。</p>
+    <div class="opts" id="cmds" role="group" aria-label="調べるコマンド"></div>
+    <div class="pt-term" aria-label="調べた結果"><div class="term-out" id="out" aria-live="polite"><div class="t-dim">(ここに結果が出ます)</div></div></div>
+  </div>
+  <div class="lab" id="causeBox" hidden>
+    <div class="lab-head"><h3>原因はどれ？</h3><span>まちがえても、もう一度選べます</span></div>
+    <div class="opts" id="cause" role="group" aria-label="原因の候補"></div>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <p>マモル君がPC-BのIPアドレスを <code>192.168.20.101</code> に直して、もう一度ためしてみると……。</p>
+    <div class="pt-term pt-term-static" aria-label="直したあとの結果">
+      <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; ping 192.168.20.101</div><div>192.168.20.101 からの応答: バイト数 =32 時間 &lt;1ms TTL=128</div><div>192.168.20.101 からの応答: バイト数 =32 時間 &lt;1ms TTL=128</div><div class="t-cmd">C:\Users\mamoru&gt; arp -a</div><div>  インターネット アドレス   物理アドレス          種類</div><div class="t-open">  192.168.20.101        02-11-22-33-44-0b     動的</div></div>
+    </div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>返事が来た！ 0を1つ打ちわすれていただけだったなんて……。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ランプは点いている(ケーブルはOK)、スイッチは両方のPCを知っている(MACアドレスのやりとりはOK)、でもARPに返事がない。だから「その住所の人がいない」と分かる。下から順に見ていくと、こうして原因がしぼれるんだ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの目:ARPは相手を疑わない</h2></div>
+  <p>スイッチも、ARPも、<b>相手が名乗った内容を、そのまま信じます</b>。だれかがうそをついても、確かめるしくみがありません。</p>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>たとえば、悪い人の機器がLANの中にいて、「ルーターのMACアドレスは、わたしのものです」とうその答えを流したらどうなると思う？</p></div>
+  <details class="pt-think">
+    <summary>考えてみよう:うそのARP応答を信じたPCは、どうなる？(考えたら開く)</summary>
+    <p>PCは、外へ出す通信をルーターではなく、悪い人の機器に送ってしまいます。悪い人は中身をのぞいたり書きかえたりしてから、本物のルーターに流せるので、使っている人はなかなか気づけません。このような手口を「ARPスプーフィング(なりすまし)」といいます。ただし、これができるのは<b>同じLANの中にいる機器だけ</b>です。</p>
+  </details>
+  <div class="ways">
+    <div class="way"><b>中に入れない</b><span>使っていないLANの口(ポート)は止めておく。だれでも差しこめる口を残さない</span></div>
+    <div class="way"><b>知らない機器に気づく</b><span>スイッチが覚えたMACアドレスを台帳と見くらべる。見覚えのない機器がいないか確かめる</span></div>
+    <div class="way"><b>のぞかれても読めない</b><span>大事な通信はHTTPSなどで暗号化しておく(第7章)</span></div>
+  </div>
+  <p class="note">※業務用のスイッチには、決まった機器しかつなげないようにしたり、うそのARP応答を止めたりする機能もあります。名前や設定方法は製品によってちがいます。</p>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>MACアドレスは、LANの部品につけられた48ビットの名札。同じネットワークの中で届けるときに使う</li>
+      <li>スイッチは送り元のMACアドレスを覚え、あて先が分かればそのポートだけに、分からなければ全部のポートに送る</li>
+      <li>ARPは、ブロードキャストで「このIPアドレスの人はだれ？」と聞いて、MACアドレスを調べる</li>
+      <li>ARPに返事がないときは、相手がいない・住所がちがう、などをうたがう</li>
+      <li>スイッチやARPは名乗った内容を信じるので、LANに知らない機器を入れないことが大切</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">WHO_HAS_IT</code>
+    <span class="note">第3章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <p>第2オフィスの中では、PCどうしが話せるようになりました。その日の夕方、大川部長がやってきます。</p>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>おっ、つながったんだって？ じゃあ、本社の勤怠システムも、もう使えるよね？</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>……本社のサーバーには、ぜんぜん届きません。そもそも本社のサーバーは、このスイッチの先にはいないし……。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第4章 遠くへ届ける へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 3: act as a learning switch + troubleshoot a "can't reach the next PC" case → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "WHO_HAS_IT";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 4 exists */
+  var next = $("next"), c4 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c4 = c.pages[4]; });
+  if (c4 && c4.href){ next.href = "../" + c4.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第4章 遠くへ届ける(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false};
+  var STEPS = {e1:"演習1:スイッチになって、フレームを送るポートを決める", e2:"演習2:となりのPCと話せない原因を見つける"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: a learning switch. Frames arrive one by one; the table fills from source MACs ---- */
+  var DEV = { A: {name: "PC-A", mac: "02-11-22-33-44-0A", port: 1},
+              B: {name: "PC-B", mac: "02-11-22-33-44-0B", port: 2},
+              P: {name: "プリンター", mac: "02-11-22-33-44-0C", port: 3},
+              ALL: {name: "全員(ブロードキャスト)", mac: "FF-FF-FF-FF-FF-FF"} };
+  var CHOICES = ["ポート1だけ", "ポート2だけ", "ポート3だけ", "送り元以外の全部のポート"];
+  var FLOOD = 3;
+  var FRAMES = [
+    { from: "A", to: "B", ans: FLOOD, why: "電源を入れたばかりで、表は空っぽです。まず送り元の PC-A がポート1にいることを覚えます。あて先の PC-B はまだ表にないので、ポート2・3・4の全部に送ります。" },
+    { from: "B", to: "A", ans: 0, why: "PC-B がポート2にいることを覚えます。あて先の PC-A は、さっき覚えたのでポート1にいると分かります。ポート1だけに送ります。" },
+    { from: "P", to: "A", ans: 0, why: "プリンターがポート3にいることを覚えます。PC-A は表にあるので、ポート1だけに送ります。ほかの機器には届かないので、むだがありません。" },
+    { from: "A", to: "ALL", ans: FLOOD, why: "あて先が FF-FF-FF-FF-FF-FF のブロードキャストは「全員あて」なので、表に関係なく、送り元以外の全部のポートに送ります。ARPの問い合わせも、この形で送られます。" },
+    { from: "A", to: "B", ans: 1, why: "1つ目と同じ PC-A → PC-B ですが、いまは PC-B がポート2にいると覚えています。今度はポート2だけに送ります。" }
+  ];
+  var learned = [];   /* keys of devices the switch knows, in learning order */
+  var fresh = null;
+  function renderTable(){
+    var tb = $("macTable"); tb.textContent = "";
+    if (!learned.length){ var tr = el("tr"); var td = el("td", "note", "(まだ何も覚えていません)"); td.colSpan = 2; tr.appendChild(td); tb.appendChild(tr); return; }
+    learned.forEach(function(k){
+      var tr = el("tr", k === fresh ? "nw-new" : "");
+      var td = el("td"); td.appendChild(el("code", null, DEV[k].mac)); tr.appendChild(td);
+      tr.appendChild(el("td", null, "ポート" + DEV[k].port + (k === fresh ? "(いま覚えた)" : "")));
+      tb.appendChild(tr);
+    });
+  }
+  renderTable();
+  var step = 0, right1 = 0;
+  function showFrame(){
+    var f = FRAMES[step], src = DEV[f.from], dst = DEV[f.to];
+    var li = el("li", "nw-req");
+    var q = el("p", "nw-req-q", "フレーム" + (step + 1) + ":ポート" + src.port + " に届いた");
+    q.appendChild(el("small", null, "送り元 " + src.name + "(" + src.mac + ") → あて先 " + dst.name + "(" + dst.mac + ")"));
+    li.appendChild(q);
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", "フレーム" + (step + 1) + " を送るポート");
+    var fb = el("p", "fb"); fb.hidden = true;
+    CHOICES.forEach(function(c, k){
+      var b = el("button", "opt", c); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === f.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[f.ans].classList.add("is-ok");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + CHOICES[f.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(f.why));
+        if (ok) right1++;
+        fresh = learned.indexOf(f.from) === -1 ? f.from : null;
+        if (fresh) learned.push(f.from);
+        renderTable();
+        step++;
+        if (step < FRAMES.length) showFrame();
+        else {
+          result($("ex1Res"), right1 === FRAMES.length ? "ok" : "info", FRAMES.length + "問中 " + right1 + "問 正解。 ",
+            "スイッチは、送り元を見て覚え、あて先を見て送る。これをくり返して、むだなく届けられるようになります。");
+          $("after1").hidden = false;
+          finish("e1");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(fb);
+    $("frames").appendChild(li);
+  }
+  showFrame();
+
+  /* ---- exercise 2: run mock checks (bottom layer first is suggested), then name the cause ---- */
+  function line(cls, t){ return {cls: cls, t: t}; }
+  var CMDS = [
+    { label: "ケーブル:スイッチのランプを見る", out: [
+        line("t-cmd", "> スイッチ前面のランプを確認"),
+        line("", "ポート1(PC-A):緑に点灯  リンクあり"),
+        line("", "ポート2(PC-B):緑に点灯  リンクあり"),
+        line("t-note", "→ ケーブルは、どちらもきちんとつながっている")] },
+    { label: "MACアドレス:スイッチの表を見る", out: [
+        line("t-cmd", "> スイッチの管理画面:MACアドレステーブル"),
+        line("", "MACアドレス          ポート"),
+        line("", "02-11-22-33-44-0A    1"),
+        line("", "02-11-22-33-44-0B    2"),
+        line("t-note", "→ スイッチは、PC-AもPC-Bも知っている")] },
+    { label: "PC-A:ping 192.168.20.101", out: [
+        line("t-cmd", "C:\\Users\\mamoru> ping 192.168.20.101"),
+        line("", "192.168.20.101 に ping を送信しています 32 バイトのデータ:"),
+        line("t-err", "192.168.20.100 からの応答: 宛先ホストに到達できません。"),
+        line("t-err", "192.168.20.100 からの応答: 宛先ホストに到達できません。"),
+        line("t-note", "→ 返事をしているのは、自分(PC-A)自身。相手まで届いていない")] },
+    { label: "PC-A:arp -a", out: [
+        line("t-cmd", "C:\\Users\\mamoru> arp -a"),
+        line("", "インターフェイス: 192.168.20.100 --- 0x5"),
+        line("", "  インターネット アドレス   物理アドレス          種類"),
+        line("", "  192.168.20.255        ff-ff-ff-ff-ff-ff     静的"),
+        line("t-note", "→ 192.168.20.101 の行がない。ARPでたずねても、だれも答えていない")] },
+    { label: "PC-B:ipconfig", out: [
+        line("t-cmd", "C:\\Users\\pc-b> ipconfig"),
+        line("", "イーサネット アダプター イーサネット:"),
+        line("t-err", "   IPv4 アドレス . . . . . . . . . . . : 192.168.2.101"),
+        line("", "   サブネット マスク . . . . . . . . . : 255.255.255.0"),
+        line("t-note", "→ PC-Bの住所は……？")] }
+  ];
+  var ran = {}, nRan = 0, out = $("out"), first = true;
+  CMDS.forEach(function(c, i){
+    var b = el("button", "opt", c.label); b.type = "button";
+    b.addEventListener("click", function(){
+      if (first){ out.textContent = ""; first = false; }
+      c.out.forEach(function(l){ out.appendChild(el("div", l.cls, l.t)); });
+      out.appendChild(el("div", "t-dim", " "));
+      out.scrollTop = out.scrollHeight;
+      if (!ran[i]){ ran[i] = true; nRan++; b.classList.add("is-ok"); }
+      if (nRan >= 3) $("causeBox").hidden = false;
+    });
+    $("cmds").appendChild(b);
+  });
+  var CAUSE = [
+    { t: "LANケーブルが抜けている", ok: false, why: "スイッチのランプは、ポート1・2とも緑に点いています。ケーブルはつながっています。" },
+    { t: "スイッチが故障している", ok: false, why: "スイッチはPC-AとPC-BのMACアドレスを覚えていて、ふつうに動いています。" },
+    { t: "PC-BのIPアドレスの打ちまちがい", ok: true, why: "PC-Bの住所が 192.168.2.101 になっていました。PC-Aが「192.168.20.101 の人はだれ？」とたずねても、その住所の機器はいないので、だれも答えません。そのため、PC-Aはデータを送れませんでした。" },
+    { t: "PC-AのMACアドレスがまちがっている", ok: false, why: "MACアドレスは部品に書きこまれた番号で、ふつうは自分で設定しません。スイッチも、PC-AのMACアドレスを正しく覚えています。" }
+  ];
+  CAUSE.forEach(function(c){
+    var b = el("button", "opt", c.t); b.type = "button";
+    b.addEventListener("click", function(){
+      if (c.ok){
+        $("cause").querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add("is-ok");
+        result($("ex2Res"), "ok", "正解！ ", c.why);
+        $("after2").hidden = false;
+        finish("e2");
+      } else {
+        b.disabled = true; b.classList.add("is-ng");
+        result($("ex2Res"), "ng", "ちがうようです。 ", c.why + " 調べた結果を、もう一度見てみましょう。");
+      }
+    });
+    $("cause").appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>

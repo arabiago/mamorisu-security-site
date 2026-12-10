@@ -114,6 +114,19 @@ var TOC = [
     { title: "第9章 自動化する", href: "soc/chapter9.html", lab: true },
     { title: "第10章 総合演習", href: "soc/chapter10.html", lab: true },
     { title: "修了証", href: "soc/certificate.html" }
+  ]},
+  { ch: "はじめてのネットワーク", part: "応用編", pages: [
+    { title: "第0章 空っぽのフロア(コースの紹介)", href: "network/index.html", lab: true },
+    { title: "第1章 まず図を描こう(ネットワーク図と階層)", href: "network/chapter1.html", lab: true },
+    { title: "第2章 住所を決める(IPアドレスとサブネット)", href: "network/chapter2.html", lab: true },
+    { title: "第3章 となりに届ける(MACアドレスとスイッチ)", href: "network/chapter3.html", lab: true },
+    { title: "第4章 遠くへ届ける(ルーターとNAT)", href: "network/chapter4.html", lab: true },
+    { title: "第5章 自動で決める・名前で呼ぶ(DHCPとDNS)", href: null, lab: true },
+    { title: "第6章 開いている扉(TCP・UDPとポート)", href: null, lab: true },
+    { title: "第7章 通信をのぞく(パケットキャプチャ)", href: null, lab: true },
+    { title: "第8章 分けて守る(VLANとファイアウォール)", href: null, lab: true },
+    { title: "第9章 開設当日:つながらない！(総仕上げ)", href: null, lab: true },
+    { title: "修了証", href: null }
   ]}
 ];
 
@@ -146,6 +159,10 @@ var TOC = [
    + '<symbol id="av-lee" viewBox="0 0 100 100"><path d="M18 100 Q22 78 50 78 Q78 78 82 100 Z" fill="#3E7C7A"/><path d="M42 79 L50 90 L58 79 Z" fill="#F3F7FA"/><path d="M50 90 V100" stroke="#2F6260" stroke-width="2"/><ellipse cx="66" cy="90" rx="4" ry="5" fill="#1E2733"/><ellipse cx="66" cy="91.5" rx="2.4" ry="3.2" fill="#fff"/><path d="M65 87.5 L67 87.5 L66 89 Z" fill="#F2C14E"/><circle cx="25" cy="56" r="5" fill="#F2CDAE"/><circle cx="75" cy="56" r="5" fill="#F2CDAE"/><ellipse cx="50" cy="54" rx="24" ry="26" fill="#F8DCC2"/><path d="M25 50 C23 27 36 18 50 18 C66 18 79 27 75 50 C74 42 70 37 64 34 C54 38 42 36 34 32 C30 36 27 42 25 50 Z" fill="#1F1B1A"/><path d="M34 32 C42 30 50 26 56 22" fill="none" stroke="#3A3330" stroke-width="1.6" stroke-linecap="round"/><path d="M35 49 L44 48 M56 48 L65 49" stroke="#1F1B1A" stroke-width="2.4" stroke-linecap="round"/><path d="M36 57 Q40 54 44 57 M56 57 Q60 54 64 57" fill="none" stroke="#2A2020" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="33" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><ellipse cx="67" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><path d="M44 69 Q50 74 56 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
    /* 番外編: ヒカリ先輩 (SOC course mentor: ponytail, headset with mic, purple cardigan) */
    + '<symbol id="av-hikari" viewBox="0 0 100 100"><path d="M68 30 Q94 38 86 74 Q80 58 68 50 Z" fill="#3A2A24"/><path d="M20 100 Q24 78 50 78 Q76 78 80 100 Z" fill="#7A68C4"/><path d="M42 79 L50 88 L58 79 Z" fill="#fff"/><ellipse cx="50" cy="55" rx="25" ry="26" fill="#FBE0C8"/><path d="M24 52 C22 28 36 18 50 18 C66 18 80 28 76 52 C71 40 61 34 49 33 C41 38 33 44 24 52 Z" fill="#3A2A24"/><path d="M22 52 C20 20 80 20 78 52" fill="none" stroke="#2E3A4A" stroke-width="4" stroke-linecap="round"/><rect x="16" y="47" width="10" height="16" rx="4.5" fill="#2E3A4A"/><rect x="74" y="47" width="10" height="16" rx="4.5" fill="#2E3A4A"/><path d="M21 62 Q24 76 38 75" fill="none" stroke="#2E3A4A" stroke-width="2.5" stroke-linecap="round"/><circle cx="39" cy="75" r="3" fill="#2E3A4A"/><ellipse cx="40" cy="57" rx="4.2" ry="5.2" fill="#2A2020"/><ellipse cx="60" cy="57" rx="4.2" ry="5.2" fill="#2A2020"/><circle cx="41.4" cy="55" r="1.6" fill="#fff"/><circle cx="61.4" cy="55" r="1.6" fill="#fff"/><ellipse cx="32" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".55"/><ellipse cx="68" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".55"/><path d="M45 69 Q50 74 55 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+   /* 番外編: ソラ先輩 (network course mentor: tousled hair with a cowlick, green work jacket, LAN-cable lanyard, pencil behind the ear) */
+   + '<symbol id="av-sora" viewBox="0 0 100 100"><path d="M20 100 Q24 78 50 78 Q76 78 80 100 Z" fill="#3F8A5E"/><path d="M42 79 L50 88 L58 79 Z" fill="#fff"/><path d="M37 80 Q41 93 50 95 Q59 93 63 80" fill="none" stroke="#2F7DD1" stroke-width="2.4"/><rect x="46" y="92" width="8" height="7" rx="1.5" fill="#E8EEF5" stroke="#2F7DD1" stroke-width="1.5"/><circle cx="25" cy="56" r="5" fill="#F5D2B4"/><circle cx="75" cy="56" r="5" fill="#F5D2B4"/><ellipse cx="50" cy="54" rx="24" ry="26" fill="#FBE0C8"/><path d="M25 50 C22 26 36 16 50 16 C66 16 80 26 75 50 C72 44 68 40 63 38 L60 44 L55 37 L49 43 L44 36 C38 40 30 43 25 50 Z" fill="#5A3A26"/><path d="M49 18 Q52 7 61 9 Q55 11 54 18 Z" fill="#5A3A26"/><rect x="71" y="36" width="4" height="20" rx="1" fill="#F2C14E" transform="rotate(24 73 46)"/><path d="M77.2 54.2 L75.6 58.4 L74 53.4 Z" fill="#8A6A3A"/><path d="M35 48 Q40 46 45 48 M55 48 Q60 46 65 48" fill="none" stroke="#5A3A26" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="40" cy="57" rx="3.6" ry="4.4" fill="#2A2020"/><ellipse cx="60" cy="57" rx="3.6" ry="4.4" fill="#2A2020"/><circle cx="41.2" cy="55.4" r="1.3" fill="#fff"/><circle cx="61.2" cy="55.4" r="1.3" fill="#fff"/><ellipse cx="32" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".5"/><ellipse cx="68" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".5"/><path d="M44 69 Q50 74 56 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+   /* 番外編: 大川部長 (network course client: gray side hair, thick brows, cheerful open smile, brown cardigan) */
+   + '<symbol id="av-okawa" viewBox="0 0 100 100"><path d="M14 100 Q16 76 50 75 Q84 76 86 100 Z" fill="#B0703C"/><path d="M40 76 L50 92 L60 76 Z" fill="#CFE3F5"/><path d="M50 92 V100" stroke="#8A5428" stroke-width="2"/><circle cx="44" cy="96" r="1.6" fill="#8A5428"/><circle cx="56" cy="96" r="1.6" fill="#8A5428"/><circle cx="22" cy="52" r="6" fill="#F2C9A8"/><circle cx="78" cy="52" r="6" fill="#F2C9A8"/><ellipse cx="50" cy="50" rx="28" ry="27" fill="#F7D6B8"/><path d="M22 50 Q20 30 32 24 Q28 36 30 48 Z" fill="#B8B2AA"/><path d="M78 50 Q80 30 68 24 Q72 36 70 48 Z" fill="#B8B2AA"/><path d="M38 25 Q50 18 62 25" fill="none" stroke="#B8B2AA" stroke-width="3" stroke-linecap="round"/><path d="M33 41 Q39 37 45 41 M55 41 Q61 37 67 41" fill="none" stroke="#8C857E" stroke-width="3.4" stroke-linecap="round"/><path d="M35 50 Q39 46 43 50 M57 50 Q61 46 65 50" fill="none" stroke="#2A2020" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="4" ry="3" fill="#E9B596"/><ellipse cx="30" cy="60" rx="6" ry="3.5" fill="#F29A8E" opacity=".55"/><ellipse cx="70" cy="60" rx="6" ry="3.5" fill="#F29A8E" opacity=".55"/><path d="M41 62 Q50 73 59 62 Z" fill="#8A3A2E"/></symbol>'
    + '</defs></svg>';
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
 
@@ -194,7 +211,7 @@ var TOC = [
   function clearRecords(){
     try {
       var keys = [];
-      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (/^(mamorisu-|pentest-|linux-|soc-)/.test(k)) keys.push(k); }
+      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (/^(mamorisu-|pentest-|linux-|soc-|net-)/.test(k)) keys.push(k); }
       keys.forEach(function(k){ localStorage.removeItem(k); });
     } catch(e){}
     location.reload();

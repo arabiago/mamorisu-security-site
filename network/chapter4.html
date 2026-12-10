@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第4章 遠くへ届ける|はじめてのネットワーク</title>
+<meta name="description" content="新しいオフィスから本社のサーバーに届かない。デフォルトゲートウェイ、ルーターとルーティングテーブル、NATを学びながら、通信の道すじを直す。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第4章 遠くへ届ける</h1>
+  <p class="sub">第2オフィスから、本社のサーバーに届かない</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと18日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">クイズ 1つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">町の外へは、郵便局にたのむ</h2></div>
+  <p>本社の勤怠システムは、本社のネットワーク(<code>192.168.10.0/24</code>)にある勤怠サーバー <code>192.168.10.50</code> で動いています。第2オフィス(<code>192.168.20.0/24</code>)とは、ちがうネットワークです。</p>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第3章で見たとおり、ARPで直接たずねられるのは同じネットワークの相手だけ。ちがうネットワークの相手には、<b>ルーター</b>に「これ、届けておいて」とたのむんだ。</p></div>
+  <div class="key k1"><span class="tag">ルーター</span><span class="term">ネットワークとネットワークの間で中継する機器</span><span class="def">2つ以上のネットワークにまたがって置かれ、届いたパケットのあて先IPアドレスを見て、次にどこへ送るかを決めます。郵便局のように、遠くの相手まで次々とリレーしていきます。</span></div>
+  <div class="key k2"><span class="tag">デフォルトゲートウェイ</span><span class="term">町の外あての手紙を、まずわたす郵便局</span><span class="def">PCが「自分と同じネットワークではない」相手に送るとき、とりあえずわたすルーターのIPアドレス。PCは、あて先がネットワーク部まで同じなら直接、ちがえばデフォルトゲートウェイに送ります。</span></div>
+  <div class="nw-map" aria-label="第2オフィスのPCから本社の勤怠サーバーまでの道すじ">
+    <div class="nw-node">PC-A<small>192.168.20.100(第2オフィス)</small></div>
+    <div class="nw-link"></div>
+    <div class="nw-node rt">第2オフィスのルーター<small>内側 192.168.20.1 / 本社側 172.16.0.2 / インターネット側 203.0.113.20</small></div>
+    <div class="nw-link"></div>
+    <div class="nw-node inet">拠点をつなぐ回線(VPN)<small>172.16.0.0/30 インターネットの上に、暗号化した専用の通り道をつくる</small></div>
+    <div class="nw-link"></div>
+    <div class="nw-node rt">本社のルーター<small>第2オフィス側 172.16.0.1 / 内側 192.168.10.1</small></div>
+    <div class="nw-link"></div>
+    <div class="nw-node">勤怠サーバー<small>192.168.10.50(本社)</small></div>
+    <p class="nw-map-cap">ルーターは、つながっているネットワークごとに、別々のIPアドレスを持っています。</p>
+  </div>
+  <p class="note">※VPNのくわしいしくみは、このコースではあつかいません。ここでは「本社と第2オフィスのルーターを結ぶ、安全な通り道」と考えてください。</p>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">演習1:PCの設定を直そう</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>PC-Aから勤怠サーバーに <code>ping</code> を打つと、こうなります。</p></div>
+  <div class="pt-term pt-term-static" aria-label="ping と ipconfig の結果">
+    <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; ping 192.168.10.50</div><div class="t-err">PING: 転送に失敗しました。一般エラーです。</div><div class="t-err">PING: 転送に失敗しました。一般エラーです。</div><div class="t-cmd">C:\Users\mamoru&gt; ipconfig</div><div>   IPv4 アドレス . . . . . . . . . . . : 192.168.20.100</div><div>   サブネット マスク . . . . . . . . . : 255.255.255.0</div><div>   デフォルト ゲートウェイ . . . . . . : </div></div>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>「転送に失敗」は、PCが<strong>送り出す先さえ分からなかった</strong>ということ。最後の行を見てごらん。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>デフォルトゲートウェイに、どの住所を入れる？</h3><span>まちがえても、もう一度選べます</span></div>
+    <p class="lab-intro">PC-Aの「デフォルト ゲートウェイ」が空っぽでした。入れるべき住所を選んでください(上の図も見てみよう)。</p>
+    <div class="opts" id="gw" role="group" aria-label="デフォルトゲートウェイの候補"></div>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <p>Linuxでは、デフォルトゲートウェイは <code>ip route</code> で確かめられます。<code>default via 192.168.20.1</code> の行が、それにあたります。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">ルーターは、表を見て道を決める</h2></div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>ゲートウェイを入れました！ ……でも、まだ届きません。今度はエラーは出ないで、返事が来ないまま時間切れになります。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>一歩前進だね。PCはルーターにわたせるようになった。じゃあ、ルーターから先、どこを通っているかを <code>tracert</code> で見てみよう。</p></div>
+  <div class="key k3"><span class="tag">tracert / traceroute</span><span class="term">通り道を調べるコマンド</span><span class="def">あて先までに、どのルーターを順に通っているかを、1つずつ表示します。Windowsでは <code>tracert</code>、Linuxでは <code>traceroute</code> と入力します。止まったところの近くに、原因があります。</span></div>
+  <div class="pt-term pt-term-static" aria-label="tracert の結果">
+    <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; tracert 192.168.10.50</div><div>192.168.10.50 へのルートをトレースしています。経由するホップ数は最大 30 です</div><div>  1    &lt;1 ms    &lt;1 ms    &lt;1 ms  192.168.20.1</div><div>  2     3 ms     2 ms     3 ms  203.0.113.1</div><div class="t-err">  3     *        *        *     要求がタイムアウトしました。</div><div class="t-err">  4     *        *        *     要求がタイムアウトしました。</div></div>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>2つ目が 203.0.113.1……。これ、図にない住所です。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>それはインターネットのプロバイダーのルーター。本社に行くはずの通信が、<strong>インターネットの方へ出ていってしまっている</strong>んだ。ルーターが道を決めるのに使う表を見てみよう。</p></div>
+  </div>
+  <div class="key k1"><span class="tag">ルーティングテーブル</span><span class="term">ルーターの道案内の表</span><span class="def">「このあて先のネットワークなら、次はここへ送る」という行がならんだ表。ルーターはあて先IPアドレスを見て、当てはまる行の中で<b>いちばんくわしい(/の数字が大きい)行</b>を選びます。どの行にも当てはまらないときは <code>0.0.0.0/0</code>(デフォルトルート。どこでも当てはまる行)を使います。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:ルーターの表に、道を書き足そう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>第2オフィスのルーターに、足りない1行を足そう</h3><span>まちがえても、もう一度選べます</span></div>
+    <div class="tablewrap">
+      <table class="vs">
+        <caption class="note">第2オフィスのルーターのルーティングテーブル</caption>
+        <thead><tr><th scope="col">あて先のネットワーク</th><th scope="col">次に送る先</th><th scope="col">意味</th></tr></thead>
+        <tbody id="routes"></tbody>
+      </table>
+    </div>
+    <div class="nw-route-form" id="routeForm">
+      <p>あて先のネットワーク</p>
+      <div class="opts nw-pick" id="pickDst" role="group" aria-label="あて先のネットワーク"></div>
+      <p>次に送る先</p>
+      <div class="opts nw-pick" id="pickHop" role="group" aria-label="次に送る先"></div>
+      <div class="btns"><button class="btn" type="button" id="addRoute">この行を追加する</button></div>
+    </div>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="pt-term pt-term-static" aria-label="直したあとの tracert の結果">
+      <div class="term-out"><div class="t-cmd">C:\Users\mamoru&gt; tracert 192.168.10.50</div><div>  1    &lt;1 ms    &lt;1 ms    &lt;1 ms  192.168.20.1</div><div>  2     5 ms     4 ms     5 ms  172.16.0.1</div><div class="t-open">  3     5 ms     5 ms     5 ms  192.168.10.50</div><div>トレースを完了しました。</div></div>
+    </div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>届いた！ 第2オフィスのルーター → 本社のルーター → 勤怠サーバー。図のとおりの道です！</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ちなみに、本社のルーターにも「192.168.20.0/24 は 172.16.0.2 へ」という行が入っている。行きの道だけじゃなく、<strong>返事が帰ってくる道</strong>もないと、通信は成り立たないからね。</p></div>
+  </div>
+  <div class="lab" id="q1Box" hidden>
+    <div class="lab-head"><h3>クイズ:このパケットは、どこへ送られる？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <p class="lab-intro">いま完成したルーティングテーブルで、第2オフィスのルーターに届いたパケットの行き先を考えよう。</p>
+    <ol class="nw-reqs" id="quiz"></ol>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">インターネットへ出るときは、住所を書きかえる</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>そういえば第2章で、プライベートIPアドレスはインターネットにそのまま出ていけない、って教わりました。ニュースサイトを見るときは、どうしているんですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>出口のルーターが、送り元の住所を書きかえているんだ。それが<b>NAT(ナット)</b>。</p></div>
+  <div class="key k2"><span class="tag">NAT</span><span class="term">住所の書きかえ</span><span class="def">ルーターが、社内から出ていくパケットの送り元を、プライベートIPアドレスから自分のグローバルIPアドレスに書きかえるしくみ。だれの通信かを「変換表」に書きとめておき、返事が来たら元の住所に書きもどして、社内のPCに届けます。たくさんのPCが、1つのグローバルIPアドレスを共有できます。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <caption class="note">PC-Aがニュースサイト(198.51.100.7)を見るときの送り元・あて先</caption>
+      <thead><tr><th scope="col">区間</th><th scope="col">送り元</th><th scope="col">あて先</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PC-A → ルーター(社内)</th><td><code>192.168.20.100</code></td><td><code>198.51.100.7</code></td></tr>
+        <tr><th scope="row">ルーター → ニュースサイト(インターネット)</th><td><code>203.0.113.20</code>(書きかえた)</td><td><code>198.51.100.7</code></td></tr>
+        <tr><th scope="row">ニュースサイト → ルーター(返事)</th><td><code>198.51.100.7</code></td><td><code>203.0.113.20</code></td></tr>
+        <tr><th scope="row">ルーター → PC-A(返事)</th><td><code>198.51.100.7</code></td><td><code>192.168.20.100</code>(書きもどした)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">※本社との間のVPNの通り道では、どちらもプライベートIPアドレスどうしなので、ふつうはNATしません。</p>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの目:つなぐと、被害もつながる</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>NATがあれば、外からは社内のPCの住所が見えないから、安全ですよね？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>半分正解。NATのおかげで、外からいきなり社内のPCをねらうのは難しくなる。でも、<strong>NATは守るための道具じゃない</strong>んだ。</p></div>
+  <div class="ways">
+    <div class="way"><b>NATはファイアウォールではない</b><span>社内のPCが自分から外へつないだ通信(あやしいサイトへのアクセスなど)は、そのまま通す。通してよい通信を決めるのは、ファイアウォールの役目</span></div>
+    <div class="way"><b>穴を開ける設定に注意</b><span>「外からこのポートに来たら、社内のこの機器へ」という転送の設定をすると、その機器は外から直接ねらえるようになる</span></div>
+    <div class="way"><b>道ができれば、被害も届く</b><span>本社への道を作ったので、第2オフィスのPCがウイルスに感染すると、本社のサーバーにも手が届く。勤怠サーバーへの通信だけを通すなど、必要なものだけにしぼる(第8章)</span></div>
+  </div>
+  <p>ルーティングテーブルやVPNの設定を変えるときは、第0章の約束どおり<b>記録を残します</b>。「いつ、だれが、どの行を足したか」が分からないと、あとで知らない道ができていても気づけません。</p>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>ちがうネットワークの相手には、PCはデフォルトゲートウェイ(ルーター)にわたして届けてもらう</li>
+      <li>ルーターはルーティングテーブルを見て、いちばんくわしく当てはまる行の「次に送る先」へ送る。どれにも当てはまらなければデフォルトルート</li>
+      <li>行きの道だけでなく、返事が帰ってくる道も必要</li>
+      <li>tracert / traceroute で、どこまで届いているかを調べられる</li>
+      <li>NATは、プライベートIPアドレスをグローバルIPアドレスに書きかえるしくみ。守るための道具ではない</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">NEXT_HOP</code>
+    <span class="note">第4章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>勤怠システム、開いたよ！ ありがとう！ ところで、新しいPCが30台届いたんだけど……まさか、1台ずつ今みたいな設定をするの？ それと、本社では <code>kintai</code> って打てば開けたのに、ここだと開かないんだよねえ。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>どっちも、まだ作っていない「しくみ」の話だね。次は、住所を自動で配るしくみと、名前で呼べるしくみを作ろう。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第5章 自動で決める・名前で呼ぶ へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 4: set the default gateway + add the missing route + route-lookup quiz → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "NEXT_HOP";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 5 exists */
+  var next = $("next"), c5 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c5 = c.pages[5]; });
+  if (c5 && c5.href){ next.href = "../" + c5.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第5章 自動で決める・名前で呼ぶ(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false, q1:false};
+  var STEPS = {e1:"演習1:PCのデフォルトゲートウェイを直す", e2:"演習2:ルーターの表に、本社への道を書き足す", q1:"クイズ:パケットの行き先を答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* retry-until-right single choice */
+  function retryChoice(boxId, resId, items, onOk){
+    var box = $(boxId);
+    items.forEach(function(c){
+      var b = el("button", "opt mono", c.t); b.type = "button";
+      b.addEventListener("click", function(){
+        if (c.ok){
+          box.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok");
+          result($(resId), "ok", "正解！ ", c.why);
+          onOk();
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result($(resId), "ng", c.t + " ではないようです。 ", c.why);
+        }
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---- exercise 1: the empty default gateway ---- */
+  retryChoice("gw", "ex1Res", [
+    { t: "192.168.10.1", ok: false, why: "これは本社のルーターの、本社側の住所です。PC-A(192.168.20.0/24)とはちがうネットワークなので、ARPでたずねても届きません。ゲートウェイは、自分と同じネットワークにいるルーターでなければいけません。" },
+    { t: "192.168.20.1", ok: true, why: "第2オフィスのルーターの、内側(第2オフィス側)の住所です。PC-Aと同じネットワークにいるので、ARPでMACアドレスを調べてわたせます。第2章の台帳でも「.1 はルーター」と決めていました。" },
+    { t: "192.168.20.255", ok: false, why: "ホスト部が全部1の番号は、ブロードキャスト用です。機器の住所ではありません(第2章)。" },
+    { t: "203.0.113.20", ok: false, why: "これはルーターのインターネット側(外側)の住所です。PC-Aからは、ルーターの内側の住所を指定します。" }
+  ], function(){ $("after1").hidden = false; finish("e1"); });
+
+  /* ---- exercise 2: add the missing route ---- */
+  var ROUTES = [
+    { dst: "192.168.20.0/24", hop: "直接(内側のポート)", note: "第2オフィスのLAN。自分がつながっている" },
+    { dst: "172.16.0.0/30", hop: "直接(本社側のポート)", note: "本社のルーターとの間の通り道" },
+    { dst: "0.0.0.0/0", hop: "203.0.113.1", note: "デフォルトルート。ほかの全部はプロバイダーへ" }
+  ];
+  var NEW_ROUTE = { dst: "192.168.10.0/24", hop: "172.16.0.1", note: "本社のLAN。本社のルーターへ" };
+  var added = false;
+  function renderRoutes(){
+    var tb = $("routes"); tb.textContent = "";
+    var rows = ROUTES.slice();
+    if (added) rows.splice(2, 0, NEW_ROUTE);
+    rows.forEach(function(r){
+      var tr = el("tr", r === NEW_ROUTE ? "nw-new" : "");
+      var th = el("th"); th.scope = "row"; th.appendChild(el("code", null, r.dst)); tr.appendChild(th);
+      var td = el("td"); td.appendChild(el("code", null, r.hop)); tr.appendChild(td);
+      tr.appendChild(el("td", null, r.note + (r === NEW_ROUTE ? "(いま追加した)" : "")));
+      tb.appendChild(tr);
+    });
+  }
+  renderRoutes();
+  var DSTS = ["192.168.10.0/24", "192.168.20.0/24", "0.0.0.0/0", "192.168.10.50/32"];
+  var HOPS = ["172.16.0.1", "203.0.113.1", "192.168.20.1", "192.168.10.1"];
+  var pick = {dst: null, hop: null};
+  function picker(boxId, list, key){
+    var box = $(boxId);
+    list.forEach(function(v){
+      var b = el("button", "opt mono", v); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){
+        box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); pick[key] = v;
+      });
+      box.appendChild(b);
+    });
+  }
+  picker("pickDst", DSTS, "dst"); picker("pickHop", HOPS, "hop");
+  var DST_WHY = {
+    "192.168.20.0/24": "それは第2オフィス自身のネットワークで、もう表にあります。行きたいのは、本社のネットワークです。",
+    "0.0.0.0/0": "デフォルトルートは、もう表にあります(プロバイダーへ)。本社あての通信は、このデフォルトルートに当てはまってしまったので、インターネットに出ていっていました。本社のネットワークだけの行を足しましょう。",
+    "192.168.10.50/32": "/32 は「その1台だけ」という意味です。勤怠サーバーには届きますが、本社のほかのサーバーやプリンターに行けません。本社のネットワーク全体を指定しましょう。"
+  };
+  var HOP_WHY = {
+    "203.0.113.1": "それはプロバイダーのルーターです。そこへ送ると、いまと同じくインターネットに出ていってしまいます。",
+    "192.168.20.1": "それは第2オフィスのルーター自身(内側)の住所です。自分あてに送っても先へ進めません。",
+    "192.168.10.1": "それは本社のルーターの、本社側(遠い側)の住所です。次に送る先には、第2オフィスのルーターから直接届く、となりの住所(172.16.0.0/30 の中)を書きます。"
+  };
+  $("addRoute").addEventListener("click", function(){
+    if (!pick.dst || !pick.hop){ result($("ex2Res"), "info", "まだ選んでいません。 ", "あて先のネットワークと、次に送る先を1つずつ選んでください。"); return; }
+    if (pick.dst !== NEW_ROUTE.dst){ result($("ex2Res"), "ng", "あて先のネットワークがちがいます。 ", DST_WHY[pick.dst]); return; }
+    if (pick.hop !== NEW_ROUTE.hop){ result($("ex2Res"), "ng", "次に送る先がちがいます。 ", HOP_WHY[pick.hop]); return; }
+    added = true; renderRoutes();
+    $("routeForm").querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+    result($("ex2Res"), "ok", "正解！ ", "「192.168.10.0/24 は 172.16.0.1(本社のルーター)へ」という行を足しました。本社あての通信は、0.0.0.0/0 よりくわしいこの行に当てはまるので、VPNの通り道を通るようになります。");
+    $("after2").hidden = false; $("q1Box").hidden = false;
+    finish("e2");
+  });
+
+  /* ---- quiz: where does this packet go? (last item: what the outside sees after NAT) ---- */
+  var WHERE = ["第2オフィスのLANへ直接", "本社のルーター(172.16.0.1)へ", "プロバイダー(203.0.113.1)へ"];
+  var QUIZ = [
+    { q: "あて先 192.168.10.50(勤怠サーバー)", opts: WHERE, ans: 1,
+      why: "192.168.10.0/24 の行と 0.0.0.0/0 の行の両方に当てはまりますが、よりくわしい(/24 の)行が選ばれます。" },
+    { q: "あて先 192.168.20.30(第2オフィスのプリンター)", opts: WHERE, ans: 0,
+      why: "第2オフィス自身のネットワーク 192.168.20.0/24 なので、内側のポートへ直接送ります(ARPでMACアドレスを調べて)。" },
+    { q: "あて先 198.51.100.7(ニュースサイト)", opts: WHERE, ans: 2,
+      why: "どのくわしい行にも当てはまらないので、デフォルトルート 0.0.0.0/0 に従って、プロバイダーへ送ります。" },
+    { q: "ニュースサイトのWebサーバーから見た、PC-Aの通信の送り元は？", opts: ["192.168.20.100", "192.168.20.1", "203.0.113.20"], ans: 2, mono: true,
+      why: "インターネットへ出るとき、ルーターがNATで送り元をグローバルIPアドレス 203.0.113.20 に書きかえます。外からは、社内のPCの住所は見えません。" }
+  ];
+  var list = $("quiz"), judged = 0, right = 0;
+  QUIZ.forEach(function(r, i){
+    var li = el("li", "nw-req");
+    li.appendChild(el("p", "nw-req-q", r.q));
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", "問題 " + (i + 1) + " の答え");
+    var fb = el("p", "fb"); fb.hidden = true;
+    r.opts.forEach(function(o, k){
+      var b = el("button", "opt" + (r.mono ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === r.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[r.ans].classList.add("is-ok");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + r.opts[r.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(r.why));
+        judged++; if (ok) right++;
+        if (judged === QUIZ.length){
+          result($("q1Res"), right === QUIZ.length ? "ok" : "info", QUIZ.length + "問中 " + right + "問 正解。 ",
+            "ルーターは、あて先を表と見くらべて次の送り先を決め、インターネットへ出るときは住所を書きかえます。");
+          finish("q1");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(fb);
+    list.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

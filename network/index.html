@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第0章 空っぽのフロア|はじめてのネットワーク</title>
+<meta name="description" content="架空のセキュリティ会社のインフラチームの新人として、新しいオフィスのネットワークを一からつくりながら、ネットワークのしくみと安全なつなぎ方を学ぶ初心者向けコース。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第0章 空っぽのフロア</h1>
+  <p class="sub">何もない部屋に、ネットワークをつくる仕事が始まる</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと30日</span><span class="chip">所要時間 約15分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip">専門知識は不要</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">第2オフィスへようこそ</h2></div>
+  <p>カギマル・セキュリティの新人、マモル君。配属されたのは、社内のネットワークやサーバーを支える<b>インフラチーム</b>です。最初の仕事は、となりのビルに開く「第2オフィス」の準備。開設は1か月後です。</p>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>やあ、きみが新人のマモル君か！ 総務の大川です。第2オフィスの開設を任されていてね。社員は30人。来月1日から、ここで仕事ができるようにしてほしいんだ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>よろしくお願いします！ ……でも、机とイスしかないですね。</p></div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>ネットは、つながればいいから！ 細かいことは任せるよ。やりたいことはメモに書いておいたからね。じゃ、よろしく！</p></div>
+  <p>部長は、メモを1枚置いて、足早に帰っていきました。</p>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>……「つながればいい」が、いちばんこわい注文なんだよね。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>え、つながればOKじゃないんですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>つながるのは当たり前。そのうえで、<strong>つながってはいけないものが、つながらないようにする</strong>。それがインフラの仕事。セキュリティ会社のネットワークが穴だらけじゃ、お客さまに顔向けできないでしょ？</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>たしかに……。でもぼく、ネットワークのことは、ほとんど知らないんです。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>だいじょうぶ。開設までの1か月で、ひとつずつ一緒につくっていこう。まずは、何が必要かを考えるところからね。</p></div>
+  <h3 class="pt-cast-title">登場人物</h3>
+  <div class="chars">
+    <div class="char"><span class="avatar av-mamoru"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><b>マモル君</b><span>あなたが演じる主人公。カギマル・セキュリティの新人で、インフラチームに配属されたばかり。丸メガネがトレードマーク。「つながればOK」と思いがち。</span></div>
+    <div class="char"><span class="avatar av-sora"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><b>ソラ先輩</b><span>インフラチームのエンジニアで、マモル君の教育係。何でもまずホワイトボードに図を描く。口ぐせは「まず図を描こう」「下の層から順に」。</span></div>
+    <div class="char"><span class="avatar av-okawa"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><b>大川部長</b><span>総務部の部長で、第2オフィス開設の責任者。人はいいけれど、思いつきで注文を足してくる。</span></div>
+  </div>
+  <p class="note">※カギマル・セキュリティ、登場人物、機器やネットワークの設定はすべて架空のものです。演習の画面は練習用の模擬画面で、実在の製品とは関係ありません。</p>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ネットワークってなに？</h2></div>
+  <div class="key k1"><span class="tag">ネットワーク</span><span class="term">「網(あみ)」のようなつながり</span><span class="def">コンピューターどうしを、ケーブルや電波でつないで、データをやりとりできるようにしたしくみ。</span></div>
+  <p>ネットワークは、よく<b>郵便</b>にたとえられます。データは小さな「手紙」に分けられ、あて先の<b>住所</b>を書いて送り出されます。途中の<b>郵便局</b>が住所を見ながら次の局へとリレーして、相手に届けます。このコースでは、この「住所」や「郵便局」の正体を、ひとつずつ確かめていきます。</p>
+  <div class="key k2"><span class="tag">LAN(ラン)</span><span class="term">Local Area Network</span><span class="def">会社や家の中など、限られた場所の中のネットワーク。第2オフィスの中につくるのは、このLANです。</span></div>
+  <div class="key k3"><span class="tag">インターネット</span><span class="term">ネットワークのネットワーク</span><span class="def">世界中のLANどうしを、つないだもの。家のLANも、会社のLANも、インターネットを通じて世界とつながっています。</span></div>
+  <div class="todo">
+    <h3>インフラチームの仕事</h3>
+    <ol class="pt-rules">
+      <li><b>計画する</b>:何を、どうつなぐかを決めて、図にする</li>
+      <li><b>組み立てる</b>:機器を置いて、設定する</li>
+      <li><b>見守る</b>:ちゃんと動いているか、知らない機器がつながっていないかを確かめる</li>
+      <li><b>直す</b>:「つながらない」ときに、原因を探して直す</li>
+      <li><b>守る</b>:つながってはいけないものを、分けておく</li>
+    </ol>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:部長のメモから、必要な機器を選ぼう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>部長のメモを見てみよう。「やりたいこと」ごとに、どの機器が必要かを考えるのが最初の一歩。まず、よく使う機器を紹介しておくね。</p></div>
+  <div class="keys">
+    <div class="keybox"><b>スイッチ</b><span>たくさんの機器を、ケーブルでまとめてつなぐ箱。同じLANの中で、データをあて先の機器に届ける。</span></div>
+    <div class="keybox"><b>ルーター</b><span>ちがうネットワークどうしをつなぎ、データの行き先を決めて中継する。LANとインターネットの境目にいる「郵便局」。</span></div>
+    <div class="keybox"><b>ファイアウォール</b><span>通してよい通信だけを通し、それ以外を止める「関所」。</span></div>
+    <div class="keybox"><b>無線LANアクセスポイント</b><span>電波で、ノートPCやスマホをLANにつなぐ。Wi-Fiの親機。</span></div>
+    <div class="keybox"><b>ファイルサーバー</b><span>みんなのファイルを置いておく、共有の倉庫になるコンピューター。</span></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>メモの「やりたいこと」に、機器を当てはめよう</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <p class="lab-intro">大川部長のメモには、第2オフィスで「やりたいこと」が、思いついた順に5つ書いてありました。それぞれに必要な機器を選んでください。</p>
+    <ol class="nw-reqs" id="reqs"></ol>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>これで「何がいるか」は見えてきた。でもね、このメモには<strong>書かれていない、大事なこと</strong>がたくさんあるんだ。</p></div>
+    <details class="pt-think">
+      <summary>考えてみよう:メモに書かれていないけど、決めないといけないことは？(考えたら開く)</summary>
+      <p>たとえば、こんなことです。①30台のPCに、それぞれどんな「住所」をつけるか。②本社とは、どの通信を通して、どの通信を止めるか。③お客さまが来たときのWi-Fiを、社員と同じネットワークにしてよいか。④将来、人が増えたらどうするか。依頼する人は「やりたいこと」は書いてくれますが、「つながってはいけないもの」まではなかなか書いてくれません。そこを考えるのが、インフラ担当の腕の見せどころです。</p>
+    </details>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:Webページが表示されるまで</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>つくる前に、ネットワークの中で何が起きているかを、ざっくりつかんでおこう。社員がPCでニュースサイトを開くとき、裏では何が起きていると思う？</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>えっと……アドレスを入れたら、パッと出てきます！</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>その「パッ」の中に、いくつもの仕事が入っているんだ。順番がばらばらになっているから、↑↓で動かして、正しい順にならべてみて。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>ページが表示されるまでを、順番にならべよう</h3><span>3回まちがえると答えが出ます</span></div>
+    <p class="lab-intro">社員のPCから、ニュースサイト <code>news.example.jp</code> を開くときの流れです。</p>
+    <ol class="pb" id="seq" aria-label="ならべかえる手順"></ol>
+    <div class="btns">
+      <button class="btn" type="button" id="ex2Check">答え合わせ</button>
+      <button class="btn ghost" type="button" id="ex2Hint">ヒントを見る</button>
+    </div>
+    <p class="res info" id="ex2HintText" hidden><b>ヒント:</b>手紙を出すときと同じです。だれに出すかを決める → 住所を調べる → 封筒に入れる → 近くの郵便局へ → 遠くの局までリレー → 相手が読んで返事を書く、の順に考えてみよう。</p>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">セキュリティの目:「つながればいい」の落とし穴</h2></div>
+  <p>「とりあえず全部つながる」ネットワークは、すぐに作れます。でも、そこにはこんな落とし穴があります。</p>
+  <div class="ways">
+    <div class="way"><b>何でもつながる</b><span>お客さま用のWi-Fiから、社員のファイルサーバーが見えてしまう</span></div>
+    <div class="way"><b>何があるか分からない</b><span>私物の機器や、あやしい機器がつながっていても、だれも気づけない</span></div>
+    <div class="way"><b>変えた記録がない</b><span>いつ、だれが、何を変えたか分からず、トラブルの原因を追えない</span></div>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>だから、うちのチームには3つの約束がある。この1か月、ずっと使うから覚えておいてね。</p></div>
+  <div class="todo">
+    <h3>インフラチームの3つの約束</h3>
+    <ol class="pt-rules">
+      <li><b>必要なものだけをつなぐ</b>:つながらなくていいものは、つなげない</li>
+      <li><b>図と台帳で、何がどこにあるかを知っておく</b>:知らないものは、守れない</li>
+      <li><b>変えたら、記録を残す</b>:あとから、だれでも追いかけられるように</li>
+    </ol>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめとコースの地図</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>ネットワークは、データを「住所」つきで送り、途中でリレーして届けるしくみ</li>
+      <li>スイッチは同じLANの中で届け、ルーターはちがうネットワークへ中継する</li>
+      <li>ページが1枚表示されるまでにも、名前を住所に変える・包む・運ぶ・中継する、という仕事がある</li>
+      <li>インフラの仕事は「つなぐ」だけでなく、「つながってはいけないものを、つなげない」こと</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">PLAN_BEFORE_PLUG</code>
+    <span class="note">第0章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <p>このコースでは、開設までの30日間で、第2オフィスのネットワークを一からつくります。章ごとに、部長からの依頼やトラブルが届きます。</p>
+  <div class="tablewrap">
+    <table class="vs pt-missions">
+      <thead><tr><th scope="col">章</th><th scope="col">開設まで</th><th scope="col">届く依頼・できごと</th><th scope="col">学ぶしくみ</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>28日</td><td>まず全体の図を描く</td><td>ネットワーク図、階層モデル</td></tr>
+        <tr><th scope="row">2</th><td>25日</td><td>「30台分の住所を決めて。将来50人に増えても困らないように」</td><td>IPアドレス、サブネット</td></tr>
+        <tr><th scope="row">3</th><td>21日</td><td>スイッチにつないだのに、となりのPCと話せない</td><td>MACアドレス、スイッチ、ARP</td></tr>
+        <tr><th scope="row">4</th><td>18日</td><td>第2オフィスから本社のサーバーに届かない</td><td>ルーター、デフォルトゲートウェイ、NAT</td></tr>
+        <tr><th scope="row">5</th><td>14日</td><td>「PCをつなぐだけで使えるようにして」</td><td>DHCP、DNS</td></tr>
+        <tr><th scope="row">6</th><td>10日</td><td>届いたファイルサーバー、何の扉が開いている？</td><td>TCP、UDP、ポート</td></tr>
+        <tr><th scope="row">7</th><td>7日</td><td>古いプリンターのパスワードが、通信の中に丸見え</td><td>パケットキャプチャ、HTTPとHTTPS</td></tr>
+        <tr><th scope="row">8</th><td>3日</td><td>「お客さま用のWi-Fiもほしい。社員とは分けてね」</td><td>VLAN、ファイアウォールのルール</td></tr>
+        <tr><th scope="row">9</th><td>当日</td><td>朝9時、「つながらない！」の連絡が次々に届く</td><td>切り分けの手順(総仕上げ)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-goal">
+    <h3>フラグを集めよう</h3>
+    <p>章をクリアするたびにフラグがもらえます。10個すべて集めると、修了証を受け取れるようになる予定です。</p>
+    <div class="pt-badges" id="badges"></div>
+    <p class="note" id="badgeNote"></p>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第1章 まず図を描こう へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 0: match requests to devices + order what happens when a page opens → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "PLAN_BEFORE_PLUG";
+  /* one slot per chapter (0–9); a name is filled in once that chapter exists */
+  var FLAGS = ["PLAN_BEFORE_PLUG", "LAYER_BY_LAYER", "SUBNET_PLANNER", "WHO_HAS_IT", "NEXT_HOP", "", "", "", "", ""];
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 1 exists */
+  var next = $("next"), c1 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c1 = c.pages[1]; });
+  if (c1 && c1.href){ next.href = "../" + c1.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第1章 まず図を描こう(準備中)";
+
+  /* ---- progress, flag, badges ---- */
+  var done = {e1:false, e2:false};
+  var STEPS = {e1:"演習1:メモの「やりたいこと」に機器を当てはめる", e2:"演習2:ページが表示されるまでを順番にならべる"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function renderBadges(){
+    var got = readFlags(), box = $("badges"), n = 0;
+    box.textContent = "";
+    FLAGS.forEach(function(f, i){
+      var have = f && got.indexOf(f) !== -1; if (have) n++;
+      var d = el("div", "pt-badge" + (have ? " got" : ""));
+      d.appendChild(el("span", "pt-badge-no", "第" + i + "章"));
+      d.appendChild(el("code", null, have ? f : (f ? "？？？" : "準備中")));
+      d.setAttribute("aria-label", "第" + i + "章 " + (have ? "獲得済み " + f : (f ? "まだ獲得していません" : "準備中")));
+      box.appendChild(d);
+    });
+    $("badgeNote").textContent = "いま " + n + " / " + FLAGS.length + " 個。集めたフラグは、このブラウザに保存されます。";
+  }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag(); renderBadges();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress(); renderBadges();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: requests (in the manager's casual words) → device ---- */
+  var DEV = ["スイッチ", "ルーター", "ファイアウォール", "無線LANアクセスポイント", "ファイルサーバー"];
+  var REQS = [
+    { q: "みんなの席のPCを、ケーブルで社内につなげたい", ans: 0,
+      why: "たくさんの機器をケーブルでまとめてつなぐのは、スイッチの役目です。30台なら、口(ポート)がたくさんあるスイッチを用意します。" },
+    { q: "会議室では、ノートPCを線なしで使いたいなあ", ans: 3,
+      why: "電波でつなぐには、無線LANアクセスポイント(Wi-Fiの親機)が必要です。電波は壁の外まで届くので、だれでもつなげないように設定するのが大切です。" },
+    { q: "インターネットも、本社のシステムも使えないと困る", ans: 1,
+      why: "第2オフィスのLANから、インターネットや本社という「ちがうネットワーク」へ出ていくには、行き先を決めて中継するルーターが必要です。" },
+    { q: "あやしい通信が、外から入ってこないようにしてね！", ans: 2,
+      why: "通してよい通信だけを通すのは、ファイアウォールの役目です。最近はルーターとファイアウォールが1台にまとまった機器も多いですが、役割はちがいます。" },
+    { q: "書類は、みんなで同じ場所に置いて使いたい", ans: 4,
+      why: "共有の倉庫になるのが、ファイルサーバーです。大事な書類が集まる場所なので、だれがどこまで見られるかを、あとでしっかり決めます。" }
+  ];
+  var list = $("reqs"), judged = 0, right1 = 0;
+  REQS.forEach(function(r, i){
+    var li = el("li", "nw-req");
+    var q = el("p", "nw-req-q", "「" + r.q + "」");
+    q.appendChild(el("small", null, "やりたいこと " + (i + 1) + ":必要な機器は？"));
+    li.appendChild(q);
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", "やりたいこと " + (i + 1) + " に必要な機器");
+    var fb = el("p", "fb"); fb.hidden = true;
+    DEV.forEach(function(d, k){
+      var b = el("button", "opt", d); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === r.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[r.ans].classList.add("is-ok");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + DEV[r.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(r.why));
+        judged++; if (ok) right1++;
+        if (judged === REQS.length){
+          result($("ex1Res"), right1 === REQS.length ? "ok" : "info", REQS.length + "問中 " + right1 + "問 正解。 ",
+            "第2オフィスには、スイッチ・ルーター・ファイアウォール・無線LANアクセスポイント・ファイルサーバーが必要だと分かりました。");
+          $("after1").hidden = false;
+          finish("e1");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(fb);
+    list.appendChild(li);
+  });
+
+  /* ---- exercise 2: order what happens when a page opens (the first wrong slot gets a hint) ---- */
+  var STEP = {
+    A: { t: "ブラウザに、サイトの名前(news.example.jp)を入力する", hint: "いちばん最初は、どのサイトを見たいかを伝えることです。" },
+    B: { t: "DNSサーバーに「news.example.jp の住所(IPアドレス)は？」と問い合わせる", hint: "名前のままでは、データを届けられません。送る前に、名前を住所(IPアドレス)に変えておく必要があります。" },
+    C: { t: "分かったIPアドレスをあて先に書いて、データを小さく分けて包む", hint: "運んでもらうには、まず住所を書いて、データを包む必要があります。" },
+    D: { t: "スイッチが、包んだデータを社内の出口(ルーター)まで運ぶ", hint: "包んだデータは、まず社内(LAN)の中を通って、出口まで運ばれます。" },
+    E: { t: "ルーターがインターネットへ送り出し、途中のルーターがリレーしていく", hint: "社内の出口(ルーター)を出てから、インターネットを旅します。" },
+    F: { t: "Webサーバーが受け取り、ページのデータを送り返す", hint: "相手のWebサーバーに届いてはじめて、返事が返ってきます。" },
+    G: { t: "ブラウザが、届いたデータを組み立てて、ページを表示する", hint: "ページが表示されるのは、返事のデータが届いてからです。" }
+  };
+  var ANSWER = ["A", "B", "C", "D", "E", "F", "G"];
+  var order = ["D", "A", "F", "C", "G", "B", "E"], locked = false, misses = 0;
+  function renderSeq(){
+    var ol = $("seq"); ol.textContent = "";
+    order.forEach(function(k, i){
+      var li = el("li", "pb-item");
+      li.appendChild(el("span", "pb-no", String(i + 1)));
+      li.appendChild(el("span", "pb-text", STEP[k].t));
+      var up = el("button", "chef-del", "↑"), dn = el("button", "chef-del", "↓");
+      up.type = dn.type = "button";
+      up.setAttribute("aria-label", STEP[k].t + " を上へ"); dn.setAttribute("aria-label", STEP[k].t + " を下へ");
+      up.disabled = locked || i === 0; dn.disabled = locked || i === order.length - 1;
+      up.addEventListener("click", function(){ var t = order[i - 1]; order[i - 1] = order[i]; order[i] = t; renderSeq(); ol.children[i - 1].querySelector("button").focus(); });
+      dn.addEventListener("click", function(){ var t = order[i + 1]; order[i + 1] = order[i]; order[i] = t; renderSeq(); ol.children[i + 1].querySelectorAll("button")[1].focus(); });
+      li.appendChild(up); li.appendChild(dn); ol.appendChild(li);
+    });
+  }
+  renderSeq();
+  var SUMMARY = "名前を住所に変える(DNS)、住所をつける(IPアドレス)、包む、LANの中を運ぶ(スイッチ)、ネットワークの外へ中継する(ルーター)。この1つずつを、これからの章で、第2オフィスをつくりながら確かめていきます。";
+  function lock2(kind, head){
+    locked = true; renderSeq();
+    $("ex2Check").disabled = true; $("ex2Hint").disabled = true;
+    result($("ex2Res"), kind, head, SUMMARY);
+    finish("e2");
+  }
+  $("ex2Check").addEventListener("click", function(){
+    var bad = -1;
+    for (var i = 0; i < ANSWER.length; i++) if (order[i] !== ANSWER[i]){ bad = i; break; }
+    if (bad === -1){ lock2("ok", "正解！ 「パッ」の中には、これだけの仕事が入っていました。 "); return; }
+    misses++;
+    if (misses >= 3){ order = ANSWER.slice(); lock2("ng", "答えを表示します。 "); return; }
+    result($("ex2Res"), "ng", (bad + 1) + "番目がちがいます。 ", STEP[ANSWER[bad]].hint + "(あと " + (3 - misses) + " 回まちがえると、答えが出ます)");
+  });
+  $("ex2Hint").addEventListener("click", function(){ $("ex2HintText").hidden = false; });
+})();
+</script>
+</body>
+</html>

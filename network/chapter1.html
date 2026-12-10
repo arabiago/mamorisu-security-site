@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第1章 まず図を描こう|はじめてのネットワーク</title>
+<meta name="description" content="新しいオフィスのネットワーク図を描きながら、ネットワークを層に分けて考える「階層モデル」と、データを包んで送るしくみを学ぶ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第1章 まず図を描こう</h1>
+  <p class="sub">全体を図にして、ネットワークを「層」に分けて考える</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと28日</span><span class="chip">所要時間 約15分</span><span class="chip">演習 2つ</span><span class="chip">クイズ 1つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">ホワイトボードの前で</h2></div>
+  <p>次の朝。マモル君が出社すると、ソラ先輩はもう、会議室のホワイトボードの前に立っていました。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>おはようございます！ さっそく機器を注文しますか？ スイッチとルーターと……。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>その前に、<strong>まず図を描こう</strong>。何を、どこに、どうつなぐか。頭の中だけで考えると、かならず何かを忘れるからね。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>図って、ケーブルの配線図ですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ううん。いま描くのは、<b>どの機器が、どの機器を通って、外とつながるか</b>という「つながりの図」。机の位置やケーブルの長さは、ここでは気にしなくていいよ。</p></div>
+  <div class="key k1"><span class="tag">ネットワーク図</span><span class="term">つながりの地図</span><span class="def">機器と、そのつながり方を描いた図。どこを通って外へ出るのか、どこで通信を止めるのかが、ひと目で分かるようにします。第0章の約束「図と台帳で、何がどこにあるかを知っておく」の、図にあたるものです。</span></div>
+  <div class="ways">
+    <div class="way"><b>相談できる</b><span>図があれば、チームの人や部長とも、同じものを見ながら話せる</span></div>
+    <div class="way"><b>もれに気づける</b><span>「この機器は、どこにつなぐの？」という忘れものが見つかる</span></div>
+    <div class="way"><b>トラブルで役立つ</b><span>つながらないとき、どこで止まっていそうかを、図の上で追える</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">演習1:第2オフィスの図を完成させよう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第0章で選んだ機器を、図に置いてみよう。いちばん上がインターネット、下に行くほど社員の席に近くなる。空いている①〜④に、何が入るかな？</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>空いている場所に、機器を当てはめよう</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <div class="nw-map" id="map" aria-label="第2オフィスのネットワーク図">
+      <div class="nw-node inet">インターネット<small>外の世界</small></div>
+      <div class="nw-link"></div>
+      <div class="nw-node" id="slot0">？ ①</div>
+      <div class="nw-link"></div>
+      <div class="nw-node" id="slot1">？ ②</div>
+      <div class="nw-link"></div>
+      <div class="nw-node" id="slot2">？ ③</div>
+      <div class="nw-leaves">
+        <div class="nw-leaf"><div class="nw-node">社員のPC<small>30台</small></div></div>
+        <div class="nw-leaf"><div class="nw-node">プリンター<small>1台</small></div></div>
+        <div class="nw-leaf"><div class="nw-node">ファイルサーバー<small>1台</small></div></div>
+        <div class="nw-leaf"><div class="nw-node" id="slot3">？ ④</div><div class="nw-link"></div><div class="nw-node">会議室のノートPC<small>電波でつなぐ</small></div></div>
+      </div>
+      <p class="nw-map-cap">本社とのつなぎ方は、第4章で考えます。</p>
+    </div>
+    <ol class="nw-reqs" id="slots"></ol>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>できました！ 図にすると、社員のPCから外に出るには、スイッチ、ファイアウォール、ルーターを順に通るんですね。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そう。だから「インターネットにつながらない」と言われたら、この道のどこで止まっているかを考えればいい。これが、最終日にきっと役に立つよ。</p></div>
+    <details class="pt-think">
+      <summary>考えてみよう:この図に、まだ足りないものは？(考えたら開く)</summary>
+      <p>たとえば、①本社とのつながり、②お客さま用のWi-Fi、③それぞれの機器の「住所」です。図は一度描いたら終わりではなく、決まったことを書き足しながら育てていきます。このコースでも、章が進むごとに、この図に書き足していきます。</p>
+    </details>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">ネットワークを「層」に分ける</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>図は分かりました。でも、1つの通信の中で何が起きているのかは、まだぼんやりしていて……。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>通信の仕事は、いくつもの「係」に分かれているんだ。手紙で考えてみよう。手紙を書く人、届いたかを確かめる書留の係、住所を見て道を決める郵便局、実際に運ぶ配達の車。それぞれが自分の仕事だけをすれば、手紙は届くよね。</p></div>
+  <div class="key k2"><span class="tag">階層モデル</span><span class="term">通信の仕事を、層(レイヤー)に分けた考え方</span><span class="def">通信に必要な仕事を、上下に重なった「層」に分けて考えます。それぞれの層は自分の仕事だけを受け持ち、すぐ上と下の層とだけやりとりします。インターネットで使われているのは、4つの層に分ける「TCP/IP(ティーシーピー・アイピー)モデル」です。</span></div>
+  <div class="tablewrap">
+    <table class="vs layers">
+      <thead><tr><th scope="col">層</th><th scope="col">受け持つ仕事</th><th scope="col">手紙でいうと</th><th scope="col">代表的なもの(学ぶ章)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">4 アプリケーション層</th><td>アプリどうしで、何をやりとりするかを決める</td><td>手紙の中身</td><td>HTTP、DNS、メール(第5・7章)</td></tr>
+        <tr><th scope="row">3 トランスポート層</th><td>どのアプリあてかを区別し、きちんと届いたかを確かめる</td><td>書留の係</td><td>TCP、UDP、ポート番号(第6章)</td></tr>
+        <tr><th scope="row">2 インターネット層</th><td>住所を見て、遠くのネットワークまで道を選んで届ける</td><td>郵便局のリレー</td><td>IP、IPアドレス、ルーター(第2・4章)</td></tr>
+        <tr><th scope="row">1 ネットワークインターフェース層</th><td>ケーブルや電波で、となりの機器まで運ぶ</td><td>配達の車</td><td>イーサネット、Wi-Fi、MACアドレス、スイッチ(第3章)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>層に分けておくと、ケーブルがWi-Fiに変わっても、上の層は何も変えなくていい。それに、トラブルのときも「どの層の問題か」で、探す場所をしぼれるんだ。ぼくの口ぐせは<strong>「下の層から順に」</strong>。ケーブルが抜けていたら、上の層をいくら調べても直らないからね。</p></div>
+  <div class="keys">
+    <div class="keybox"><b>OSI参照モデル(7つの層)</b><span>層を7つに分けた、もう1つの考え方。教科書や資格試験によく出ます。TCP/IPの4つの層を、もっと細かく分けたものと考えればOKです。</span></div>
+    <div class="keybox"><b>「L2」「L3」という呼び方</b><span>現場では、OSI参照モデルの番号で層を呼ぶことがよくあります。L2はスイッチが働く層、L3はIPとルーターの層、L4はTCP・UDP、L7はアプリの層です。「L2スイッチ」と言ったら、MACアドレスで届けるふつうのスイッチのことです。</span></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:データを包んで送ろう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>送るときは、上の層から順に、それぞれの係が自分用の「荷札(ヘッダー)」をつけて包んでいくんだ。社員のPCが、Webサーバーにページを頼むところで、やってみよう。</p></div>
+  <div class="key k3"><span class="tag">カプセル化</span><span class="term">データを、層ごとに包むこと</span><span class="def">それぞれの層が、自分の仕事に必要な情報(ヘッダー)をデータの前につけて、包んでいくこと。受け取った側は、外側から順に包みをほどいて、中身を取り出します。</span></div>
+  <div class="lab">
+    <div class="lab-head"><h3>正しい順に、荷札をつけて包もう</h3><span>何度でもやり直せます</span></div>
+    <p class="lab-intro">いちばん内側は、アプリケーション層のデータ「ページをください」です。次に包むのはどの層？ ボタンを押して、内側から順に包んでください。</p>
+    <div class="enc-stage" id="stage" aria-live="polite"></div>
+    <div class="opts" id="wrapBtns" role="group" aria-label="つける荷札"></div>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>マトリョーシカみたいですね！ 受け取ったWebサーバーは、外側から順にほどいていくんですか？</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そのとおり。それに途中の機器は、自分に関係のある包みしか見ない。スイッチはいちばん外側のMACアドレスだけ、ルーターはその内側のIPアドレスまで見て、次へ送るんだ。</p></div>
+  </div>
+  <div class="lab" id="q1Box" hidden>
+    <div class="lab-head"><h3>クイズ:その情報は、どの層の荷札に書いてある？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <ol class="nw-reqs" id="quiz"></ol>
+    <p class="res" id="q1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">セキュリティの目:どの層を守るか</h2></div>
+  <p>攻撃も、層ごとにねらう場所がちがいます。だから守り方も、層ごとに考えます。1つの層だけを固めても、別の層からすき間をつかれてしまいます。</p>
+  <div class="tablewrap">
+    <table class="vs layers">
+      <thead><tr><th scope="col">層</th><th scope="col">ねらわれ方の例</th><th scope="col">守り方の例</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">アプリケーション層</th><td>にせのサイトでパスワードを入力させる。暗号化されていない通信の中身を読む</td><td>HTTPSで暗号化する。初期パスワードを変える(第7章)</td></tr>
+        <tr><th scope="row">トランスポート層</th><td>使っていないのに開いたままの「扉(ポート)」をねらう</td><td>使わないポートを閉じる(第6章)</td></tr>
+        <tr><th scope="row">インターネット層</th><td>外のネットワークから、社内の機器に直接入りこもうとする</td><td>ファイアウォールで、通してよい通信だけを通す(第8章)</td></tr>
+        <tr><th scope="row">ネットワークインターフェース層</th><td>空いているLANの口に、知らない機器をこっそりつなぐ</td><td>使っていない口を止める。つながった機器を確かめる(第3章)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>それから、さっき描いた図。あれは、攻撃する人にとっては<strong>宝の地図</strong>なんだ。どこに大事なサーバーがあって、どこを通れば届くかが、全部書いてあるからね。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>じゃあ、ホワイトボードに描きっぱなしは……。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>使い終わったら消して、清書した図は社内の決まった場所にしまう。来客のある会議室の窓ぎわに貼ったりしない。図は「描く」ことと同じくらい、「しまう」ことも大事なんだ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>つくる前に、まずネットワーク図を描く。図があれば、相談・もれ探し・トラブル対応に使える</li>
+      <li>通信の仕事は、4つの層(アプリケーション・トランスポート・インターネット・ネットワークインターフェース)に分かれている</li>
+      <li>送るときは上の層から順に荷札(ヘッダー)をつけて包み、受け取る側は外側からほどく(カプセル化)</li>
+      <li>トラブルは「下の層から順に」調べる。守りも、層ごとに考える</li>
+      <li>ネットワーク図は攻撃する人にとって宝の地図。きちんとしまっておく</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">LAYER_BY_LAYER</code>
+    <span class="note">第1章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>おお、立派な図だねえ！ そうそう、言い忘れてたけど、来年には人が増えて50人くらいになるかもしれないんだ。よろしくね！</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>……ほらね、図があると、こういう話が早く出てくる。次は、その50人分まで考えて「住所」を決めよう。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第2章 住所を決める へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 1: fill in the office diagram + wrap data layer by layer + which-layer quiz → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "LAYER_BY_LAYER";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 2 exists */
+  var next = $("next"), c2 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c2 = c.pages[2]; });
+  if (c2 && c2.href){ next.href = "../" + c2.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第2章 住所を決める(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false, q1:false};
+  var STEPS = {e1:"演習1:第2オフィスの図を完成させる", e2:"演習2:データを正しい順に包む", q1:"クイズ:その情報が、どの層の荷札に書いてあるか答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* one-answer multiple choice list (same look as chapter 0); onAll fires after every item is answered */
+  function choiceList(listId, items, opts, label, onAll){
+    var list = $(listId), judged = 0, right = 0;
+    items.forEach(function(r, i){
+      var li = el("li", "nw-req");
+      var q = el("p", "nw-req-q", r.q);
+      q.appendChild(el("small", null, r.sub));
+      li.appendChild(q);
+      var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", label(i));
+      var fb = el("p", "fb"); fb.hidden = true;
+      opts.forEach(function(o, k){
+        var b = el("button", "opt", o); b.type = "button";
+        b.addEventListener("click", function(){
+          var ok = k === r.ans;
+          acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+          b.classList.add(ok ? "is-ok" : "is-ng");
+          if (!ok) acts.children[r.ans].classList.add("is-ok");
+          fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+          fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[r.ans] + "」。 "));
+          fb.appendChild(document.createTextNode(r.why));
+          judged++; if (ok) right++;
+          if (r.onAnswer) r.onAnswer();
+          if (judged === items.length) onAll(right, items.length);
+        });
+        acts.appendChild(b);
+      });
+      li.appendChild(acts); li.appendChild(fb);
+      list.appendChild(li);
+    });
+  }
+
+  /* ---- exercise 1: blanks in the diagram, given by what each spot does ---- */
+  var DEV = ["ルーター", "ファイアウォール", "スイッチ", "無線LANアクセスポイント"];
+  var NODE = [
+    {cls: "rt", name: "ルーター", sub: "外との出入り口"},
+    {cls: "fw", name: "ファイアウォール", sub: "通信の関所"},
+    {cls: "sw", name: "スイッチ", sub: "社内の機器をまとめる"},
+    {cls: "ap", name: "無線LANアクセスポイント", sub: "Wi-Fiの親機"}
+  ];
+  function fill(i){
+    var n = $("slot" + i), d = NODE[i];
+    n.textContent = ""; n.className = "nw-node " + d.cls;
+    n.appendChild(document.createTextNode(d.name)); n.appendChild(el("small", null, d.sub));
+  }
+  var SLOTS = [
+    { q: "① インターネットと、第2オフィスのLANの境目", sub: "ちがうネットワークどうしをつないで、行き先を決めて中継する", ans: 0,
+      why: "LANと外の世界の境目で、データの行き先を決めて送り出すのはルーターです。家のWi-Fiルーターも、同じ役目をしています。" },
+    { q: "② ルーターのすぐ内側", sub: "外から来た通信を調べて、通してよいものだけを社内に入れる", ans: 1,
+      why: "出入り口のすぐ内側で、通してよい通信だけを通すのがファイアウォールです。ルーターとファイアウォールが1台にまとまった機器もありますが、図では役割ごとに分けて描くと分かりやすくなります。" },
+    { q: "③ 社員の席に近いところ", sub: "PC・プリンター・サーバーを、ケーブルでまとめてつなぐ", ans: 2,
+      why: "たくさんの機器をケーブルでまとめてつなぐのは、スイッチです。同じLANの中なら、スイッチがあて先の機器まで届けます。" },
+    { q: "④ 会議室のノートPCの上", sub: "ケーブルを使わず、電波でLANにつなぐ", ans: 3,
+      why: "電波でつなぐのは、無線LANアクセスポイントです。アクセスポイントも、ケーブルでスイッチにつながっています。" }
+  ];
+  SLOTS.forEach(function(s, i){ s.onAnswer = function(){ fill(i); }; });
+  choiceList("slots", SLOTS, DEV, function(i){ return "空欄 " + (i + 1) + " に入る機器"; }, function(right, n){
+    result($("ex1Res"), right === n ? "ok" : "info", n + "問中 " + right + "問 正解。 ",
+      "第2オフィスの図ができました。社員の席から外へ出るまでの道すじが、ひと目で分かります。");
+    $("after1").hidden = false;
+    finish("e1");
+  });
+
+  /* ---- exercise 2: wrap the data from the inside out ---- */
+  var WRAP = [
+    {cls: "tcp", lab: "TCPヘッダー", small: "あて先ポート 443", btn: "トランスポート層(TCPヘッダー)",
+      hint: "まずは、相手のコンピューターの中の「どのアプリあてか」を書きます。住所より先に、受け取る係を決めるイメージです。"},
+    {cls: "ip", lab: "IPヘッダー", small: "あて先 203.0.113.10", btn: "インターネット層(IPヘッダー)",
+      hint: "遠くのネットワークまで届けるための住所(IPアドレス)は、ポート番号の外側に書きます。"},
+    {cls: "eth", lab: "イーサネットヘッダー", small: "となりの機器のMACアドレス", btn: "ネットワークインターフェース層(イーサネットヘッダー)",
+      hint: "実際にケーブルで運ぶための荷札は、いちばん最後、いちばん外側につけます。"}
+  ];
+  var BTN_ORDER = [1, 2, 0];   /* shown shuffled so the answer is not just top-to-bottom */
+  var depth = 0, wrong = 0;
+  function renderStage(){
+    var inner = el("div", "enc-core", "ページをください");
+    inner.setAttribute("title", "アプリケーション層のデータ(HTTP)");
+    for (var i = 0; i < depth; i++){
+      var w = WRAP[i], box = el("div", "enc-box " + w.cls), lab = el("span", "enc-lab", w.lab + " ");
+      lab.appendChild(el("small", null, w.small));
+      box.appendChild(lab); box.appendChild(inner);
+      inner = box;
+    }
+    var st = $("stage"); st.textContent = ""; st.appendChild(inner);
+    st.setAttribute("aria-label", depth === 0 ? "データ「ページをください」だけの状態" : "データを " + depth + " 回包んだ状態。外側は" + WRAP[depth - 1].lab);
+  }
+  renderStage();
+  var wb = $("wrapBtns");
+  BTN_ORDER.forEach(function(k){
+    var b = el("button", "opt", WRAP[k].btn); b.type = "button";
+    b.addEventListener("click", function(){
+      if (k === depth){
+        b.disabled = true; b.classList.add("is-ok");
+        depth++; renderStage();
+        if (depth === WRAP.length){
+          result($("ex2Res"), wrong === 0 ? "ok" : "info", wrong === 0 ? "正解！ " : "できました！(まちがい " + wrong + " 回) ",
+            "内側から、アプリのデータ → TCPヘッダー → IPヘッダー → イーサネットヘッダーの順に包まれました。この形で、ケーブルの上を流れていきます。");
+          $("after2").hidden = false; $("q1Box").hidden = false;
+          finish("e2");
+        } else {
+          result($("ex2Res"), "ok", "そのとおり。 ", WRAP[k].lab + "をつけました。次に包むのはどの層？");
+        }
+      } else {
+        wrong++;
+        result($("ex2Res"), "ng", "その荷札は、まだ早いようです。 ", WRAP[depth].hint);
+      }
+    });
+    wb.appendChild(b);
+  });
+
+  /* ---- quiz: which layer's header carries this? ---- */
+  var LAYER = ["アプリケーション層", "トランスポート層", "インターネット層", "ネットワークインターフェース層"];
+  var QUIZ = [
+    { q: "「news.example.jp のトップページをください」", sub: "アプリどうしの、やりとりの中身", ans: 0,
+      why: "何がほしいのかという中身は、アプリケーション層の決まり(この場合はHTTP)で書かれます。" },
+    { q: "あて先IPアドレス「203.0.113.10」", sub: "遠くのネットワークにいる相手の住所", ans: 2,
+      why: "IPアドレスは、インターネット層の荷札(IPヘッダー)に書かれます。途中のルーターは、これを見て道を選びます。" },
+    { q: "あて先ポート番号「443」", sub: "相手のコンピューターの中の、どのアプリあてか", ans: 1,
+      why: "ポート番号は、トランスポート層の荷札(TCPやUDPのヘッダー)に書かれます。443はHTTPSのWebサーバーの番号です。" },
+    { q: "となりの機器のMACアドレス", sub: "ケーブルの先にいる、次の機器", ans: 3,
+      why: "MACアドレスは、ネットワークインターフェース層の荷札(イーサネットヘッダー)に書かれます。スイッチはこれを見て届けます(第3章)。" },
+    { q: "「届かなかった分を、もう一度送って」というやりとり", sub: "きちんと届いたかの確認", ans: 1,
+      why: "届いたかを確かめて、足りない分を送り直すのは、トランスポート層のTCPの仕事です。手紙でいう書留の係です。" }
+  ];
+  choiceList("quiz", QUIZ, LAYER, function(i){ return "問題 " + (i + 1) + " の層"; }, function(right, n){
+    result($("q1Res"), right === n ? "ok" : "info", n + "問中 " + right + "問 正解。 ",
+      "どの情報がどの層にあるかが分かれば、どの機器が何を見て動いているかも分かります。");
+    finish("q1");
+  });
+})();
+</script>
+</body>
+</html>
