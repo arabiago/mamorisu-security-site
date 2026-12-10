@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第2章 PCの中を見る|はじめてのSOC</title>
+<meta name="description" content="Windowsの詳しい記録(Sysmon)から、プログラムの「親子」をたどり、osqueryでPCのいまの状態を確かめる。経理部PCの中で何が起きたのかを明らかにする。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第2章 PCの中を見る</h1>
+  <p class="sub">動いたプログラムの「親子」をたどって、PCの中で起きたことを明らかにする</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 3つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">PowerShellは、何をした？</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>SIEMで、事件のあらましと広がりはつかめた。今日は、経理部のPC「MKS-ACC-07」の<strong>中</strong>を見ていくよ。丸山課長が、PCの詳しい記録を取り出して送ってくれたの。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>SIEMでは、8:52にWordからPowerShellが起動して、8:53から通信が始まっていました。PowerShellが通信していたんですよね？</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>それは、まだ確かめていない「思いこみ」かもね。PCの中の記録で、<strong>どのプログラムが、どのプログラムを起動したか</strong>を1つずつたどってみよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">プログラムの「親子」</h2></div>
+  <div class="key k1"><span class="tag">プロセス</span><span class="term">いま動いているプログラム</span><span class="def">PCの中で動いているプログラムの1つ1つ。それぞれに「PID」という番号が付きます。同じプログラムを2回起動すると、PIDのちがう2つのプロセスになります。</span></div>
+  <div class="key k2"><span class="tag">親プロセス</span><span class="term">そのプロセスを起動したプロセス</span><span class="def">プロセスは、必ずほかのプロセスから起動されます。起動した側を「親」、起動された側を「子」とよびます。たどっていくと、家系図のような「プロセスツリー」ができます。</span></div>
+  <p>同じプログラムでも、<b>だれが起動したか</b>で、ふつうか、あやしいかが変わります。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">親 → 子</th><th scope="col">よくある？</th><th scope="col">理由</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">explorer.exe → WINWORD.EXE</th><td>ふつう</td><td>人がファイルをダブルクリックして、Wordを開いた</td></tr>
+        <tr><th scope="row">explorer.exe → powershell.exe</th><td>ふつう</td><td>情報システム課の人が、管理の作業のために自分で開いた</td></tr>
+        <tr><th scope="row">WINWORD.EXE → powershell.exe</th><td><strong>あやしい</strong></td><td>文書を読むだけのWordが、PCに命令を出す道具を呼び出す理由は、ふつうはない</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details class="pt-think">
+    <summary>考えてみよう:PowerShellを使えないようにすれば、解決では？(考えたら開く)</summary>
+    <p>PowerShellは、情報システム課がたくさんのPCをまとめて管理するのに欠かせない道具です。止めると仕事が回りません。攻撃者は、こうした<strong>もとからある正規の道具</strong>を使って、目立たないようにします。だから、道具の名前だけでなく、「だれが起動したか」「どんな指定で動いたか」を見るのです。</p>
+  </details>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">Sysmonの記録</h2></div>
+  <div class="key k3"><span class="tag">Sysmon</span><span class="term">シスモン。Microsoftの無料の道具</span><span class="def">Windowsに入れておくと、プロセスの起動や通信、ファイルの作成などを、Windows標準より細かく記録してくれます。記録には、種類ごとに「イベントID」という番号が付きます。</span></div>
+  <div class="tablewrap">
+    <table class="vs pt-missions">
+      <thead><tr><th scope="col">イベントID</th><th scope="col">記録されること</th><th scope="col">分かること</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>プロセスの起動</td><td>何が、どの親から、どんな指定で起動したか</td></tr>
+        <tr><th scope="row">3</th><td>ネットワークの接続</td><td>どのプロセスが、どこと通信したか</td></tr>
+        <tr><th scope="row">11</th><td>ファイルの作成</td><td>どのプロセスが、どこにファイルを作ったか</td></tr>
+        <tr><th scope="row">13</th><td>レジストリの値の設定</td><td>Windowsの設定が、どう書きかえられたか</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k1"><span class="tag">レジストリ</span><span class="term">Windowsの設定帳</span><span class="def">Windowsやアプリの設定がしまわれている場所。その中の「Run」という場所に登録されたプログラムは、ログインするたびに自動で起動します。便利な仕組みですが、攻撃者が「再起動しても居すわる」ためにも使います。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:記録から家系図をたどる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>これが、MKS-ACC-07 のSysmonの記録だよ。上のボタンで、イベントIDごとにしぼりこめる。PIDと親のPIDを手がかりに、下の質問に答えてね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>Sysmonの記録を読もう</h3><span>記録は何度でも見直せます</span></div>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">EVENT VIEWER</b><span class="soc-target">MKS-ACC-07 / Sysmon / 12月9日(水)</span></div>
+      <div class="opts soc-filter" id="filter" role="group" aria-label="イベントIDでしぼりこむ"></div>
+      <div class="siem-out" id="events"></div>
+    </div>
+    <div class="q"><p class="q-text"><span class="q-no">Q1</span>powershell.exe(PID 6120)を起動した<b>親</b>は？</p><div class="opts" id="qa" role="group" aria-label="Q1の答え"></div><p class="fb" id="qaFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q2</span>powershell.exe が<b>作ったファイル</b>は？</p><div class="opts" id="qb" role="group" aria-label="Q2の答え"></div><p class="fb" id="qbFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q3</span>cdn-update-sync[.]net と<b>通信していた</b>のは、どのプログラム？</p><div class="opts" id="qc" role="group" aria-label="Q3の答え"></div><p class="fb" id="qcFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q4</span>PCを再起動しても攻撃が続くように仕掛けたことが分かるのは、イベントIDいくつの記録？</p><div class="opts" id="qd" role="group" aria-label="Q4の答え"></div><p class="fb" id="qdFb" hidden></p></div>
+  </div>
+  <div class="soc-stack" id="treeBox" hidden>
+    <div class="todo">
+      <h3>分かったプロセスツリー</h3>
+      <pre class="pt-tree soc-tree">explorer.exe (4012)
+└─ OUTLOOK.EXE (5012)          メールを読む
+   └─ WINWORD.EXE (5480)       請求書_1209.docm を開く
+      └─ powershell.exe (6120) 画面に出さずに、暗号のような命令を実行
+         ├─ ファイル作成  …\AppData\Roaming\SyncSvc\syncsvc.exe
+         ├─ 自動起動に登録  …\CurrentVersion\Run\SyncSvc
+         └─ syncsvc.exe (7344)  5分おきに cdn-update-sync[.]net へ通信</pre>
+    </div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>通信していたのは、PowerShellじゃなくて、PowerShellが置いていった syncsvc.exe だったんですね。思いこみで報告しなくてよかった……。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:osqueryで「いま」を確かめる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>記録は「過去に何が起きたか」。でも、知りたいのは「<strong>いま</strong>どうなっているか」もだよね。情報システム課の人が、切り離したままのPCの前で osquery を動かしてくれることになった。問い合わせの文を伝えて、打ちこんでもらおう。</p></div>
+  <div class="key k2"><span class="tag">osquery</span><span class="term">オーエスクエリ。PCの状態を表で調べる道具</span><span class="def">動いているプロセス、自動起動の設定、通信などを「表(テーブル)」として見せてくれる、無料のオープンソースの道具。表から必要な行を取り出すには、SQL(エスキューエル)という問い合わせの書き方を使います。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>.tables</code></th><td>調べられる表の名前を一覧にする</td></tr>
+        <tr><th scope="row"><code>select * from processes;</code></th><td>processes(プロセス)の表を、全部の列(*)で見る</td></tr>
+        <tr><th scope="row"><code>select * from processes where name = 'syncsvc.exe';</code></th><td>where のうしろの条件に合う行だけを見る</td></tr>
+        <tr><th scope="row"><code>select name, path from startup_items;</code></th><td>startup_items(自動起動)の表から、name と path の列だけを見る</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>osqueryで問い合わせよう</h3><span>help で使い方を表示します</span></div>
+    <ul class="pt-tasks" id="tasks2"></ul>
+    <div id="term"></div>
+  </div>
+  <div class="soc-stack" id="osqDone" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>syncsvc.exe は、いまも動いています！ 親の PID 6120 は、表の中にもういません。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>PowerShellは、仕事を終えて消えたんだね。親がいなくなっても、子は動き続ける。そして自動起動にも登録されているから、<strong>再起動しても、また動き出す</strong>。電源を切らずに切り離してもらったおかげで、いまの様子をそのまま確かめられたよ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">演習3:事実と推測を分ける</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>調べたことを、調査メモにまとめよう。メモに書いていいのは、<strong>記録で確かめられた事実</strong>だけ。まだ確かめていないことは、「事実」の欄には書かないよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>調査メモの「事実」の欄に書けるものは？</h3><span>3回まちがえると答えが出ます</span></div>
+    <p class="lab-intro">記録で確かめられたものを<b>すべて</b>選んでから「答え合わせ」を押してください。</p>
+    <fieldset class="pt-choices" id="ex3">
+      <legend class="sr-only">調査メモの事実の欄に書けるもの</legend>
+    </fieldset>
+    <div class="btns">
+      <button class="btn" type="button" id="ex3Check">答え合わせ</button>
+      <button class="btn ghost" type="button" id="ex3Hint">ヒントを見る</button>
+    </div>
+    <p class="res info" id="ex3HintText" hidden><b>ヒント:</b>それぞれ、Sysmonのどの記録か、osqueryのどの表で確かめた？ 確かめた場所を言えないものは、まだ推測です。</p>
+    <p class="res" id="ex3Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>プロセスには親子がある。同じプログラムでも、「だれが起動したか」で、ふつうかあやしいかが変わる</li>
+      <li>Sysmonの記録は、イベントIDで種類が分かる(1:起動、3:通信、11:ファイル作成、13:レジストリ)</li>
+      <li>記録で「過去」を、osqueryで「いま」を確かめる</li>
+      <li>思いこみで決めず、記録で確かめた事実と、まだ推測のことを分けて書く</li>
+    </ul>
+  </div>
+  <p>本物のPCの記録は、1台で1日に何万件にもなります。そこで、記録の山から大事なものだけを取り出す道具も使います。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sysmon</th><td>Microsoftが無料で配っている「Sysinternals」という道具集の1つ。PCの中の動きを細かく記録する</td></tr>
+        <tr><th scope="row">Hayabusa</th><td>日本のセキュリティの研究グループが作った、無料のオープンソースの道具。大量のWindowsの記録を、あやしさの目安を付けた時刻順の一覧にまとめてくれる</td></tr>
+        <tr><th scope="row">osquery</th><td>PCの状態を、SQLの書き方で表として調べられる、無料のオープンソースの道具。Windows・Mac・Linuxで使える</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>たとえば Hayabusa に今回の記録を読ませると、次のような一覧が作られます(画面はイメージです)。</p>
+  <div class="tablewrap">
+    <table class="vs pt-rows">
+      <thead><tr><th scope="col">時刻</th><th scope="col">あやしさ</th><th scope="col">見つけたこと</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">08:52:30</th><td>高</td><td>Officeのアプリから PowerShell が起動</td></tr>
+        <tr><th scope="row">08:52:30</th><td>中</td><td>PowerShell が、画面を隠す指定と、暗号のような命令付きで起動</td></tr>
+        <tr><th scope="row">08:52:46</th><td>中</td><td>ユーザーのフォルダに置かれたプログラムが起動</td></tr>
+        <tr><th scope="row">08:52:47</th><td>中</td><td>自動起動(Run)に、プログラムが登録された</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>PCの中で何が起きたかは分かった。でも、syncsvc.exe が5分おきに<strong>何を送っていたのか</strong>は、まだ分からない。次の章では、通信の中身を読んでいこう。</p></div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">FOLLOW_THE_PARENT</code>
+    <span class="note">第2章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第3章 通信を読む へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script src="../assets/term.js"></script>
+<script>
+/* ---------- SOC chapter 2: Sysmon process tree + mock osquery + fact vs guess → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "FOLLOW_THE_PARENT";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  var next = $("next"), c3 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c3 = c.pages[3]; });
+  if (c3 && c3.href){ next.href = "../" + c3.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第3章 通信を読む(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {e1:false, e2:false, e3:false};
+  var STEPS = {e1:"演習1:Sysmonの記録から、4つの質問に答える", e2:"演習2:osqueryで、プロセスと自動起動を確かめる", e3:"演習3:事実と推測を分ける"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: Sysmon events on MKS-ACC-07 (fictional). PowerShell writes and starts syncsvc.exe itself, so the first outside call is syncsvc's at 8:53 ---- */
+  var U = "C:\\Users\\s.tanaka", PAY = U + "\\AppData\\Roaming\\SyncSvc\\syncsvc.exe";
+  var EV = [
+    ["08:20:11", 1, "プロセス起動", "explorer.exe (PID 4012) 親:userinit.exe (PID 3880)"],
+    ["08:35:02", 1, "プロセス起動", "OUTLOOK.EXE (PID 5012) 親:explorer.exe (PID 4012)"],
+    ["08:40:15", 1, "プロセス起動", "msedge.exe (PID 6680) 親:explorer.exe (PID 4012)"],
+    ["08:40:16", 3, "通信", "msedge.exe (PID 6680) → intranet.mamorisu.local:443"],
+    ["08:47:05", 11, "ファイル作成", "OUTLOOK.EXE (PID 5012) が作成:" + U + "\\Downloads\\請求書_1209.docm"],
+    ["08:47:06", 1, "プロセス起動", "WINWORD.EXE (PID 5480) 親:OUTLOOK.EXE (PID 5012) 開いたファイル:請求書_1209.docm"],
+    ["08:52:30", 1, "プロセス起動", "powershell.exe (PID 6120) 親:WINWORD.EXE (PID 5480) 指定:-w hidden -enc SQBFAFgAIAAoA…(以下略)"],
+    ["08:52:44", 11, "ファイル作成", "powershell.exe (PID 6120) が作成:" + PAY],
+    ["08:52:46", 1, "プロセス起動", "syncsvc.exe (PID 7344) 親:powershell.exe (PID 6120)"],
+    ["08:52:47", 13, "レジストリ設定", "powershell.exe (PID 6120) が設定:HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SyncSvc = " + PAY],
+    ["08:53:04", 3, "通信", "syncsvc.exe (PID 7344) → cdn-update-sync[.]net:443"],
+    ["08:55:20", 11, "ファイル作成", "WINWORD.EXE (PID 5480) が作成:" + U + "\\AppData\\Local\\Temp\\~WRL0001.tmp"],
+    ["08:58:04", 3, "通信", "syncsvc.exe (PID 7344) → cdn-update-sync[.]net:443"],
+    ["09:03:04", 3, "通信", "syncsvc.exe (PID 7344) → cdn-update-sync[.]net:443"]
+  ];
+  var evBox = $("events"), filt = $("filter"), current = 0;
+  function renderEvents(){
+    evBox.textContent = "";
+    var wrap = el("div", "tablewrap"), t = el("table", "vs siem-table soc-events"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+    ["時刻", "ID", "種類", "内容"].forEach(function(h){ var c = el("th", null, h); c.scope = "col"; tr.appendChild(c); });
+    th.appendChild(tr); t.appendChild(th);
+    EV.filter(function(e){ return !current || e[1] === current; }).forEach(function(e){
+      var r = el("tr"); r.appendChild(el("th", null, e[0])); r.appendChild(el("td", null, String(e[1]))); r.appendChild(el("td", null, e[2])); r.appendChild(el("td", null, e[3]));
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); wrap.appendChild(t); evBox.appendChild(wrap);
+  }
+  [[0, "すべて"], [1, "1 起動"], [3, "3 通信"], [11, "11 ファイル"], [13, "13 レジストリ"]].forEach(function(f){
+    var b = el("button", "opt", f[1]); b.type = "button"; b.setAttribute("aria-pressed", f[0] === 0 ? "true" : "false");
+    b.addEventListener("click", function(){
+      current = f[0];
+      filt.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      renderEvents();
+    });
+    filt.appendChild(b);
+  });
+  renderEvents();
+
+  var answered = 0;
+  function quiz(boxId, opts, ans, why){
+    var box = $(boxId), fb = $(boxId + "Fb");
+    opts.forEach(function(o, i){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = i === ans;
+        box.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === ans) x.classList.add("is-ok"); });
+        if (!ok) b.classList.add("is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[ans] + "」。 "));
+        fb.appendChild(document.createTextNode(why));
+        if (++answered === 4){ $("treeBox").hidden = false; finish("e1"); }
+      });
+      box.appendChild(b);
+    });
+  }
+  quiz("qa", ["explorer.exe", "OUTLOOK.EXE", "WINWORD.EXE", "syncsvc.exe"], 2,
+    "8:52:30 のID 1の記録で、powershell.exe の親は WINWORD.EXE(PID 5480)です。メールの添付ファイルを開いたWordが、PowerShellを呼び出しました。");
+  quiz("qb", ["請求書_1209.docm", "syncsvc.exe", "~WRL0001.tmp"], 1,
+    "8:52:44 のID 11の記録です。添付ファイルはOutlookが、~WRL0001.tmp はWordが作ったもの(Wordがふだんから作る一時ファイル)。PowerShellは、ユーザーのフォルダの奥に syncsvc.exe を作りました。");
+  quiz("qc", ["powershell.exe", "syncsvc.exe", "WINWORD.EXE", "msedge.exe"], 1,
+    "ID 3の記録を見ると、通信しているのは syncsvc.exe(PID 7344)です。PowerShellは、syncsvc.exe を作って起動する係でした。SIEMだけでは、ここまでは分かりません。");
+  quiz("qd", ["1", "3", "11", "13"], 3,
+    "8:52:47 のID 13の記録で、レジストリの Run に SyncSvc が登録されています。これで、田中さんがログインするたびに syncsvc.exe が自動で動き出します。");
+
+  /* ---- exercise 2: a tiny osquery shell (select cols from table [where col = 'v' | like '%v%']) ---- */
+  var TABLES = {
+    processes: {cols: ["pid", "name", "path", "parent"], rows: [
+      ["4", "System", "", "0"],
+      ["780", "services.exe", "C:\\Windows\\System32\\services.exe", "640"],
+      ["2210", "svchost.exe", "C:\\Windows\\System32\\svchost.exe", "780"],
+      ["3550", "MsMpEng.exe", "C:\\ProgramData\\Microsoft\\Windows Defender\\MsMpEng.exe", "780"],
+      ["4012", "explorer.exe", "C:\\Windows\\explorer.exe", "3880"],
+      ["5012", "OUTLOOK.EXE", "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE", "4012"],
+      ["5480", "WINWORD.EXE", "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE", "5012"],
+      ["6680", "msedge.exe", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "4012"],
+      ["7344", "syncsvc.exe", PAY, "6120"]
+    ]},
+    startup_items: {cols: ["name", "path", "source", "username"], rows: [
+      ["SecurityHealth", "C:\\Windows\\System32\\SecurityHealthSystray.exe", "HKLM\\...\\CurrentVersion\\Run", ""],
+      ["OneDrive", U + "\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe", "HKCU\\...\\CurrentVersion\\Run", "s.tanaka"],
+      ["SyncSvc", PAY, "HKCU\\...\\CurrentVersion\\Run", "s.tanaka"]
+    ]},
+    process_open_sockets: {cols: ["pid", "remote_address", "remote_port", "state"], rows: [
+      ["7344", "203.0.113.45", "443", "SYN_SENT"]
+    ]}
+  };
+  function fmt(cols, rows){
+    var w = cols.map(function(c, i){ return rows.reduce(function(m, r){ return Math.max(m, r[i].length); }, c.length); });
+    function pad(s, n){ while (s.length < n) s += " "; return s; }
+    var sep = "+" + w.map(function(n){ return new Array(n + 3).join("-"); }).join("+") + "+";
+    function row(r){ return "| " + r.map(function(v, i){ return pad(v, w[i]); }).join(" | ") + " |"; }
+    var out = [[sep, "t-dim"], [row(cols), "t-open"], [sep, "t-dim"]];
+    rows.forEach(function(r){ out.push([row(r), null]); });
+    out.push([sep, "t-dim"]);
+    return out.map(function(l){ return [l[0], l[1], 0]; });
+  }
+  function err(t){ return {miss: true, lines: [[t, "t-err"]]}; }
+  var t2 = tasks("tasks2", [
+    ["all", "`select * from processes;` で、動いているプロセスを全部見る"],
+    ["one", "`where` を使って、syncsvc.exe の行だけを取り出す"],
+    ["run", "`startup_items` の表で、自動起動の設定を見る"]
+  ], function(){ $("osqDone").hidden = false; finish("e2"); });
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li"); d[1].split("`").forEach(function(s, i){ li.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s)); }); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+  MockTerm("term", {
+    prompt: "osquery>",
+    welcome: ["osquery の模擬画面です(MKS-ACC-07)。本物のPCは調べません。", "help で使い方、.tables で表の一覧を表示します。"],
+    help: [".tables                           調べられる表の一覧", "select * from 表;                 表を全部の列で見る", "select 列, 列 from 表;            決めた列だけを見る",
+           "select * from 表 where 列 = '値';  条件に合う行だけ(like '%文字%' で、ふくむ行)", "例:select * from processes where name = 'syncsvc.exe';"],
+    hint: "where のうしろに、列の名前と値を書くよ。",
+    answer: "select * from processes where name = 'syncsvc.exe';",
+    run: function(cmd){
+      var c = cmd.replace(/;+\s*$/, "").trim();
+      if (/^\.tables$/i.test(c)) return {lines: Object.keys(TABLES).map(function(k){ return ["  => " + k, null]; })};
+      if (/^\.(help|exit|quit)$/i.test(c)) return {lines: [["この模擬画面では、help と .tables と select が使えます。", "t-note"]]};
+      var m = /^select\s+(.+?)\s+from\s+(\w+)(?:\s+where\s+(\w+)\s*(=|like)\s*(?:'([^']*)'|"([^"]*)"|(\d+)))?$/i.exec(c);
+      if (!/^select\b/i.test(c)) return null;
+      if (!m) return err("Error: 書き方がちがうようです。例:select * from processes where name = 'syncsvc.exe';");
+      var tname = m[2].toLowerCase(), T = TABLES[tname];
+      if (!T) return err("Error: no such table: " + m[2] + "(.tables で表の一覧を見られます)");
+      var want = m[1].trim() === "*" ? T.cols.slice() : m[1].split(",").map(function(s){ return s.trim().toLowerCase(); });
+      for (var i = 0; i < want.length; i++) if (T.cols.indexOf(want[i]) === -1) return err("Error: no such column: " + want[i] + "(この表の列:" + T.cols.join(", ") + ")");
+      var rows = T.rows;
+      if (m[3]){
+        var wc = T.cols.indexOf(m[3].toLowerCase());
+        if (wc === -1) return err("Error: no such column: " + m[3] + "(この表の列:" + T.cols.join(", ") + ")");
+        var v = (m[5] != null ? m[5] : m[6] != null ? m[6] : m[7]).toLowerCase();
+        var test = m[4].toLowerCase() === "like"
+          ? (function(re){ return function(x){ return re.test(x.toLowerCase()); }; })(new RegExp("^" + v.split("%").map(function(p){ return p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join(".*") + "$"))
+          : function(x){ return x.toLowerCase() === v; };
+        rows = rows.filter(function(r){ return test(r[wc]); });
+      }
+      var idx = want.map(function(c){ return T.cols.indexOf(c); });
+      var shown = rows.map(function(r){ return idx.map(function(i){ return r[i]; }); });
+      var res = {lines: shown.length ? fmt(want, shown) : [["(当てはまる行はありません)", "t-dim"]]};
+      if (tname === "processes" && !m[3]) t2("all");
+      if (tname === "processes" && rows.length === 1 && rows[0][1] === "syncsvc.exe") t2("one");
+      if (tname === "startup_items") t2("run");
+      if (tname === "process_open_sockets" && rows.length) res.lines.push(["SYN_SENT は「つなごうとしているが、返事がない」状態。ケーブルが抜かれているので、つながらずに試し続けています。", "t-note", 0]);
+      return res;
+    }
+  });
+
+  /* ---- exercise 3: facts (checked in the records) vs guesses ---- */
+  var LINES = [
+    {t: "8:52に、Wordから PowerShell が起動した(Sysmon ID 1)", ok: true},
+    {t: "PowerShell が syncsvc.exe を作って起動した(Sysmon ID 11・ID 1)", ok: true},
+    {t: "syncsvc.exe が、会社の機密情報を外に送り出した", ok: false, why: "5分おきに通信していることは分かりましたが、何を送ったかは、まだ確かめていません。"},
+    {t: "syncsvc.exe が、ログインのたびに自動で起動するよう登録された(Sysmon ID 13・startup_items)", ok: true},
+    {t: "syncsvc.exe は、いまもPCの中で動いている(osquery の processes)", ok: true},
+    {t: "攻撃したのは、マモリス建設をねらった海外の犯罪グループだ", ok: false, why: "攻撃者がだれかを示す記録は、1つも見ていません。"},
+    {t: "ほかのPCも、すでに乗っ取られている", ok: false, why: "このPCの中しか見ていません。それに第1章のSIEMでは、あやしい通信は1台だけでした。"}
+  ];
+  var box3 = $("ex3");
+  LINES.forEach(function(l, i){
+    var lab = el("label");
+    var inp = document.createElement("input"); inp.type = "checkbox"; inp.value = String(i);
+    lab.appendChild(inp); lab.appendChild(el("span", null, l.t));
+    box3.appendChild(lab);
+  });
+  var boxes = Array.prototype.slice.call(box3.querySelectorAll("input"));
+  var res3 = $("ex3Res"), bCheck = $("ex3Check"), misses = 0;
+  function finish3(kind, head){
+    boxes.forEach(function(b){
+      b.disabled = true; b.checked = LINES[+b.value].ok;
+      b.parentNode.classList.add(LINES[+b.value].ok ? "is-ok" : "is-off");
+    });
+    bCheck.disabled = true; $("ex3Hint").disabled = true;
+    result(res3, kind, head, "事実の欄に書けるのは、記録や表で確かめた4つです。残りの3つは推測なので、「まだ分からないこと」として分けて書きます。推測を事実のように書くと、お客さまの判断をまちがわせてしまいます。");
+    finish("e3");
+  }
+  bCheck.addEventListener("click", function(){
+    var picked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    if (!picked.length){ result(res3, "info", "まだ選ばれていません。 ", "記録で確かめられたものに、すべてチェックを入れてね。"); return; }
+    var wrong = picked.filter(function(i){ return !LINES[i].ok; });
+    var need = LINES.filter(function(l){ return l.ok; }).length, rightN = picked.length - wrong.length;
+    if (!wrong.length && rightN === need){ finish3("ok", "正解！ 事実だけの、信頼できるメモになりました。 "); return; }
+    misses++;
+    if (misses >= 3){ finish3("ng", "答えを表示します。 "); return; }
+    var msg = wrong.length ? LINES[wrong[0]].why + " " : "";
+    if (rightN < need) msg += "確かめられたものが、あと " + (need - rightN) + " つあります。";
+    result(res3, "ng", "おしい！ ", msg + "(あと " + (3 - misses) + " 回まちがえると、答えが出ます)");
+  });
+  $("ex3Hint").addEventListener("click", function(){ $("ex3HintText").hidden = false; });
+})();
+</script>
+</body>
+</html>

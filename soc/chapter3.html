@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第3章 通信を読む|はじめてのSOC</title>
+<meta name="description" content="通信の記録(Zeek)から規則正しい通信を見つけ、パケットの中身(Wireshark)を開いて、乗っ取られたPCが外へ何を送っていたかを確かめる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第3章 通信を読む</h1>
+  <p class="sub">通信の記録から、PCが外へ何を送っていたかを確かめる</p>
+  <div class="meta"><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">5分おきに、何を送っていた？</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>syncsvc.exe が5分おきに通信していたのは分かりました。でも、何を送っていたのかは、PCの記録には残っていませんでした。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>そういうときは、<strong>通信そのもの</strong>を見るの。マモリス建設さんのネットワークの出入り口には、通信を見張るセンサーが置いてあって、通信の記録をとっている。あやしい相手との通信は、中身ごと保存してもらったよ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>通信の中身まで見られるんですか！ でも、たしか443番ポートの通信って、暗号化されているんじゃ……。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>本当にそうか、確かめてみよう。まずは、通信のきほんからね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">通信のきほん</h2></div>
+  <div class="key k1"><span class="tag">パケット</span><span class="term">通信の小包</span><span class="def">ネットワークを流れるデータは、小さな小包に分けて送られます。1つ1つの小包には、送り元と送り先の住所が書かれています。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">用語</th><th scope="col">たとえると</th><th scope="col">例</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">IPアドレス</th><td>建物の住所</td><td><code>10.20.3.107</code>(経理部のPC MKS-ACC-07)</td></tr>
+        <tr><th scope="row">ポート番号</th><td>建物の中の部屋番号。どの窓口あての小包かを表す</td><td><code>443</code>(ふつうはHTTPSの窓口)、<code>80</code>(HTTPの窓口)</td></tr>
+        <tr><th scope="row">DNS</th><td>電話帳。名前から住所(IPアドレス)を調べる</td><td><code>cdn-update-sync[.]net</code> → <code>203.0.113.45</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k2"><span class="tag">HTTP と HTTPS</span><span class="term">Webの通信の決まり</span><span class="def">HTTPは、中身がそのまま読めるはがきのようなもの。HTTPSは、HTTPをTLSという仕組みで暗号化して、封筒に入れたものです。</span></div>
+  <details class="pt-think">
+    <summary>考えてみよう:443番ポートの通信なら、必ず暗号化されている？(考えたら開く)</summary>
+    <p>ポート番号は「どの窓口あてか」を表す目印にすぎません。443番は、HTTPSで使うことが<strong>多い</strong>というだけで、暗号化するかどうかは、送る側がTLSを使うかで決まります。攻撃者は、目立たないように、HTTPSのふりをして443番を使うことがあります。答え合わせは、演習2で。</p>
+  </details>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">通信を見る3つの道具</h2></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">見えるもの</th><th scope="col">たとえると</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Zeek(ジーク)</th><td>通信を1件ずつまとめた<strong>記録表</strong>。いつ、だれが、だれと、どのくらいの量をやりとりしたか</td><td>郵便局の受付台帳</td></tr>
+        <tr><th scope="row">Wireshark(ワイヤーシャーク)</th><td>パケット1つ1つと、その<strong>中身</strong></td><td>小包を1つずつ開けて見る</td></tr>
+        <tr><th scope="row">Suricata(スリカータ)</th><td>ルールに当てはまる、あやしい通信を見つけて<strong>警報</strong>を出す</td><td>荷物検査の警備員</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ふつうは、Zeekの記録表で「あやしい相手や時間」の目星をつけてから、Wiresharkでその部分の中身を開きます。いきなり全部の小包を開けるのは、たいへんだからです。</p>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:規則正しい通信を見つける</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>乗っ取られたPCは、攻撃者のサーバーに「指示はありますか？」と、決まった間隔で問い合わせることが多いの。灯台の光みたいに規則正しいから、<strong>ビーコン</strong>とよばれるよ。相手ごとに、通信した時刻をならべてみよう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>Zeekの記録を、相手ごとにならべよう</h3><span>MKS-ACC-07 の 8:35〜9:15</span></div>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">ZEEK conn.log</b><span class="soc-target">10.20.3.107(MKS-ACC-07)/ 12月9日(水)</span></div>
+      <div class="opts soc-filter" id="dests" role="group" aria-label="通信の相手を選ぶ"></div>
+      <div class="tl" id="tl" aria-live="polite"></div>
+    </div>
+    <div class="q"><p class="q-text"><span class="q-no">Q1</span><b>規則正しく</b>、しかも<b>社外</b>と通信している相手は？</p><div class="opts" id="qa" role="group" aria-label="Q1の答え"></div><p class="fb" id="qaFb" hidden></p></div>
+    <div class="q"><p class="q-text"><span class="q-no">Q2</span>その相手との通信の間隔は？</p><div class="opts" id="qb" role="group" aria-label="Q2の答え"></div><p class="fb" id="qbFb" hidden></p></div>
+  </div>
+  <div class="lab" id="sizeBox" hidden>
+    <div class="lab-head"><h3>やりとりした量を見よう</h3><span>203.0.113.45 との通信だけ</span></div>
+    <div class="tablewrap">
+      <table class="vs pt-rows">
+        <thead><tr><th scope="col">時刻</th><th scope="col">ポート</th><th scope="col">中身の種類(service)</th><th scope="col">送った量</th><th scope="col">受け取った量</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">08:53:04</th><td>443</td><td>http</td><td>312 バイト</td><td>180 バイト</td></tr>
+          <tr><th scope="row">08:58:04</th><td>443</td><td>http</td><td>312 バイト</td><td>268 バイト</td></tr>
+          <tr><th scope="row">09:03:05</th><td>443</td><td>http</td><td>64,880 バイト</td><td>180 バイト</td></tr>
+          <tr><th scope="row">09:08:04</th><td>443</td><td>http</td><td>312 バイト</td><td>180 バイト</td></tr>
+          <tr><th scope="row">09:13:04</th><td>443</td><td>http</td><td>312 バイト</td><td>180 バイト</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Zeekは、ポート番号ではなく、やりとりの中身から通信の種類(service)を見分けます。</p>
+    <div class="q"><p class="q-text"><span class="q-no">Q3</span>1回だけ、ほかより<b>ずっと多く送っている</b>のは、何時の通信？</p><div class="opts" id="qc" role="group" aria-label="Q3の答え"></div><p class="fb" id="qcFb" hidden></p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:パケットの中身を開く</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>目星はついたね。ここからは Wireshark で、保存しておいたパケットを開くよ。上の欄に「表示フィルター」を書くと、見たいパケットだけにしぼれる。行の番号を押すと、中身が下に出るよ。</p></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">表示フィルター</th><th scope="col">しぼりこむもの</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>dns</code></th><td>DNS(名前から住所を調べる問い合わせ)のパケット。<code>tls</code>、<code>http</code>、<code>tcp</code> も同じように書ける</td></tr>
+        <tr><th scope="row"><code>http.request</code></th><td>HTTPの「お願い(リクエスト)」だけ。返事は <code>http.response</code></td></tr>
+        <tr><th scope="row"><code>ip.addr == 203.0.113.45</code></th><td>そのIPアドレスが、送り元か送り先にあるパケット(<code>ip.src</code>・<code>ip.dst</code> で片方だけ)</td></tr>
+        <tr><th scope="row"><code>http &amp;&amp; ip.dst == 10.20.3.107</code></th><td><code>&amp;&amp;</code> でつなぐと「どちらにも当てはまる」</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>Wiresharkで中身を見よう</h3><span>何度でもしぼりこめます</span></div>
+    <ul class="pt-tasks" id="tasks2"></ul>
+    <div class="soc-console">
+      <div class="soc-bar"><b class="soc-brand">WIRESHARK</b><span class="soc-target">capture_MKS-ACC-07_1209.pcap</span></div>
+      <form class="siem-form" id="wsForm">
+        <label class="sr-only" for="wsQ">表示フィルター</label>
+        <input class="siem-input" id="wsQ" type="text" placeholder="例:dns" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" type="submit">適用</button>
+      </form>
+      <p class="siem-meta" id="wsMeta" aria-live="polite"></p>
+      <div class="siem-out" id="wsList"></div>
+      <div class="ws-detail" id="wsDetail" hidden>
+        <p class="ws-detail-head" id="wsHead"></p>
+        <pre class="ws-body" id="wsBody"></pre>
+        <p class="ws-note" id="wsNote"></p>
+      </div>
+    </div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint2">ヒントを見る</button></div>
+    <p class="res info" id="hint2Text" hidden></p>
+  </div>
+  <div class="lab" id="q4Box" hidden>
+    <div class="lab-head"><h3>クイズ:なぜ中身が読めた？</h3><span>考えてみようの答え合わせ</span></div>
+    <p class="lab-intro">443番ポートの通信なのに、中身がそのまま読めたのはなぜ？</p>
+    <div class="opts" id="qd" role="group" aria-label="中身が読めた理由"></div>
+    <p class="fb" id="qdFb" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">警報を出す係:Suricata</h2></div>
+  <p>Suricataは、「こういう通信はあやしい」というルールをたくさん持っていて、当てはまる通信を見つけると警報を出します。今回の通信には、たとえば次のような警報が出ます(画面はイメージです)。</p>
+  <div class="tablewrap">
+    <table class="vs pt-rows">
+      <thead><tr><th scope="col">時刻</th><th scope="col">重要度</th><th scope="col">ルールの意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">08:53:04</th><td>中</td><td>危険なドメインの一覧に載っている名前を、DNSで問い合わせた</td></tr>
+        <tr><th scope="row">08:53:04</th><td>中</td><td>443番ポートで、暗号化されていないHTTPの POST を送った</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ルールに当てはまるものは見つけられますが、ルールにない新しい手口は見のがします。だから、Zeekの記録で「規則正しい」「量が多い」といった<b>ふるまい</b>を見ることも大切です。</p>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>中身は読めたけど、<code>eyJjbWQi…</code> とか、意味の分からない文字ばかりでした。暗号ですか？ もうお手上げです……。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>あわてない。最後に <code>=</code> が付いていたり、英数字だけでできていたりするのは、よくある「書きかえ」のしるしだよ。次の章で、ひとつずつ解いていこう。</p></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>まず記録表(Zeek)で目星をつけ、それから中身(Wireshark)を開く</li>
+      <li>決まった間隔のくり返し(ビーコン)は、乗っ取られたPCが指示を待っているしるし。ただし社内のメールの確認なども規則正しいので、相手と合わせて見る</li>
+      <li>ふだんよりずっと多く送っていたら、データを持ち出されたかもしれない</li>
+      <li>ポート番号だけで決めつけない。443番でも、暗号化されていないことがある</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">BEACON_FOUND</code>
+    <span class="note">第3章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第4章 暗号のような命令を解く へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 3: Zeek beacon timeline + Wireshark-style packet view → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "BEACON_FOUND";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+
+  var next = $("next"), c4 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c4 = c.pages[4]; });
+  if (c4 && c4.href){ next.href = "../" + c4.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第4章 暗号のような命令を解く(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {e1:false, e2:false, q4:false};
+  var STEPS = {e1:"演習1:ビーコンと、大きな送信を見つける", e2:"演習2:Wiresharkで、DNS・HTTPを見て、指示と大きな送信の中身を開く", q4:"クイズ:443番ポートなのに中身が読めた理由を答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  function quiz(boxId, opts, ans, why, after){
+    var box = $(boxId), fb = $(boxId + "Fb");
+    opts.forEach(function(o, i){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = i === ans;
+        box.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === ans) x.classList.add("is-ok"); });
+        if (!ok) b.classList.add("is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[ans] + "」。 "));
+        fb.appendChild(document.createTextNode(why));
+        after();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---- exercise 1: per-destination timeline, 08:35–09:15. Mail polling is regular too, but internal ---- */
+  function sec(t){ var p = t.split(":"); return (+p[0]) * 3600 + (+p[1]) * 60 + (+(p[2] || 0)); }
+  var T0 = sec("08:35:00"), T1 = sec("09:15:00");
+  var mail = []; for (var s = sec("08:35:30"); s < T1; s += 60) mail.push(s);
+  var DESTS = [
+    {ip: "10.20.0.25", name: "mail.mamorisu.local", where: "社内", times: mail},
+    {ip: "10.20.0.5", name: "intranet.mamorisu.local", where: "社内", times: ["08:40:16", "08:41:50", "08:47:30", "09:01:12", "09:01:40"].map(sec)},
+    {ip: "192.0.2.30", name: "www.example.com", where: "社外", times: ["08:50:10", "08:56:40", "08:57:02", "09:10:31"].map(sec)},
+    {ip: "203.0.113.45", name: "cdn-update-sync[.]net", where: "社外", times: ["08:53:04", "08:58:04", "09:03:05", "09:08:04", "09:13:04"].map(sec)}
+  ];
+  function hm(s){ function p(n){ return (n < 10 ? "0" : "") + n; } return p(Math.floor(s / 3600)) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60); }
+  var tl = $("tl"), dests = $("dests");
+  function showDest(d){
+    tl.textContent = "";
+    tl.appendChild(el("p", "tl-cap", d.ip + "(" + d.name + "・" + d.where + ")との通信:" + d.times.length + " 回"));
+    var track = el("div", "tl-track");
+    d.times.forEach(function(t){
+      var dot = el("span", "tl-dot"); dot.style.left = ((t - T0) / (T1 - T0) * 100) + "%"; dot.title = hm(t);
+      track.appendChild(dot);
+    });
+    tl.appendChild(track);
+    var axis = el("div", "tl-axis"); axis.setAttribute("aria-hidden", "true");
+    ["08:35", "08:45", "08:55", "09:05", "09:15"].forEach(function(a){ axis.appendChild(el("span", null, a)); });
+    tl.appendChild(axis);
+    var list = el("p", "tl-list", "時刻:" + (d.times.length > 12 ? d.times.slice(0, 6).map(hm).join("、") + " ……(1分おきに続く)" : d.times.map(hm).join("、")));
+    tl.appendChild(list);
+  }
+  DESTS.forEach(function(d, i){
+    var b = el("button", "opt", d.name); b.type = "button"; b.setAttribute("aria-pressed", i ? "false" : "true");
+    b.addEventListener("click", function(){
+      dests.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      showDest(d);
+    });
+    dests.appendChild(b);
+  });
+  showDest(DESTS[0]);
+
+  var e1 = 0;
+  function e1done(){ if (++e1 === 3) finish("e1"); }
+  quiz("qa", DESTS.map(function(d){ return d.name; }), 3,
+    "cdn-update-sync[.]net(203.0.113.45)とは、ほぼ同じ間隔で通信しています。mail.mamorisu.local も規則正しいですが、これは社内のメールサーバーで、Outlookが1分おきに新しいメールを確かめているだけ。規則正しさだけでなく、「相手がだれか」と合わせて見ます。",
+    function(){ e1done(); });
+  quiz("qb", ["約1分", "約5分", "約15分", "ばらばら"], 1,
+    "8:53:04、8:58:04、9:03:05……と、5分(300秒)おきです。人がWebを見るときは、こんなに正確な間隔にはなりません。プログラムが自動で問い合わせているしるしです。",
+    function(){ $("sizeBox").hidden = false; e1done(); });
+  quiz("qc", ["08:53:04", "08:58:04", "09:03:05", "09:13:04"], 2,
+    "ふだんは300バイトほどなのに、9:03:05 だけ約65,000バイトも送っています。それに、その直前の 8:58:04 は、受け取った量が少しだけ多い。攻撃者のサーバーから「何かを送れ」という指示が届き、次の問い合わせのときにデータを送り出したのかもしれません。演習2で中身を確かめよう。",
+    function(){ e1done(); });
+
+  /* ---- exercise 2: packets (fictional capture). The beacon is plain HTTP on port 443, so its content is readable ---- */
+  var PC = "10.20.3.107", DNS = "10.20.0.10", C2 = "203.0.113.45";
+  var REQ = function(len, body){ return "POST /api/v2/sync HTTP/1.1\nHost: cdn-update-sync[.]net:443\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\nContent-Type: application/x-www-form-urlencoded\nContent-Length: " + len + "\n\n" + body; };
+  var RES = function(len, body){ return "HTTP/1.1 200 OK\nServer: nginx\nContent-Type: text/plain\nContent-Length: " + len + "\n\n" + body; };
+  var ID = "id=TUtTLUFDQy0wNw==";
+  var UP = "JVUqVHbRyKeuiNLUzryivujR/ZavjMfZ7ZNpSSdHPzs4XT1UdgB/A3oHTVUqQCYMHnE0dQl2FnAJUwZ4CnUGcAJlBVh8RHZeE1MCcAp+BnQKdQZlCnUgchwECUcpWhVdKVoVVx18K0YRbAlVB1ovRSl3BFgJdQ5eJHUGcg==";
+  var NOTE_HTTP = "HTTP なので、中身がそのまま読めます。";
+  var PK = [
+    {no: 1, t: "08:53:04.101", src: PC, dst: DNS, p: "DNS", info: "Standard query A cdn-update-sync[.]net", body: "問い合わせ:cdn-update-sync[.]net の住所(IPアドレス)は？", note: "PCが、通信相手の住所を電話帳(DNSサーバー)に問い合わせています。"},
+    {no: 2, t: "08:53:04.118", src: DNS, dst: PC, p: "DNS", info: "Standard query response A cdn-update-sync[.]net A 203.0.113.45", body: "返事:cdn-update-sync[.]net の住所は 203.0.113.45", note: "ここで、名前と住所がつながりました。"},
+    {no: 3, t: "08:53:04.130", src: PC, dst: C2, p: "TCP", info: "52311 → 443 [SYN]", body: "(中身なし)", note: "通信を始めるあいさつの1つ目です。中身はまだありません。"},
+    {no: 4, t: "08:53:04.301", src: C2, dst: PC, p: "TCP", info: "443 → 52311 [SYN, ACK]", body: "(中身なし)", note: "相手からの、あいさつの返事です。"},
+    {no: 5, t: "08:53:04.302", src: PC, dst: C2, p: "HTTP", req: true, info: "POST /api/v2/sync HTTP/1.1", body: REQ(19, ID), note: NOTE_HTTP + "「id=」のうしろは、意味の分からない文字の列です。"},
+    {no: 6, t: "08:53:04.480", src: C2, dst: PC, p: "HTTP", info: "HTTP/1.1 200 OK", body: RES(20, "eyJjbWQiOiJzbGVlcCJ9"), note: NOTE_HTTP + "サーバーからの返事も、意味の分からない文字の列です。"},
+    {no: 7, t: "08:56:40.210", src: PC, dst: "192.0.2.30", p: "TLS", info: "Client Hello (SNI=www.example.com)", body: "16 03 01 02 00 01 00 01 fc 03 03 8a 41 c2 …", note: "TLS(HTTPS)の通信です。見えるのは、相手の名前(SNI)の www.example.com と、量だけ。中身は暗号化されていて読めません。"},
+    {no: 8, t: "08:56:40.390", src: "192.0.2.30", dst: PC, p: "TLS", info: "Application Data", body: "17 03 03 01 a2 8f 3c 5e d1 07 9b …", note: "暗号化された中身です。だれにも読めません。"},
+    {no: 9, t: "08:58:04.305", src: PC, dst: C2, p: "HTTP", req: true, info: "POST /api/v2/sync HTTP/1.1", body: REQ(19, ID), note: NOTE_HTTP + "5分前と同じ問い合わせです。"},
+    {no: 10, t: "08:58:04.488", src: C2, dst: PC, p: "HTTP", info: "HTTP/1.1 200 OK", body: RES(108, "eyJjbWQiOiJjb2xsZWN0IiwicGF0aCI6IkM6XFxVc2Vyc1xccy50YW5ha2FcXERvY3VtZW50c1xcKuWPo+W6pyoiLCJrZXkiOiJLNEcxIn0="), note: NOTE_HTTP + "いつもの返事(20バイト)より、ずっと長い返事です。これが攻撃者からの「指示」かもしれません。", key: "cmd"},
+    {no: 11, t: "09:01:12.020", src: PC, dst: "10.20.0.5", p: "TLS", info: "Client Hello (SNI=intranet.mamorisu.local)", body: "16 03 01 02 00 01 00 01 fc 03 03 1f 77 0a …", note: "社内の掲示板への、暗号化された通信です。"},
+    {no: 12, t: "09:03:05.110", src: PC, dst: C2, p: "HTTP", req: true, info: "POST /api/v2/sync HTTP/1.1 (64,880 bytes)", body: REQ(64712, ID + "&d=" + UP + "…(以下、64,000文字ほど省略)"), note: NOTE_HTTP + "「d=」のうしろに、とても長い文字の列が続いています。送り出されたデータです。", key: "up"},
+    {no: 13, t: "09:03:06.902", src: C2, dst: PC, p: "HTTP", info: "HTTP/1.1 200 OK", body: RES(20, "eyJjbWQiOiJzbGVlcCJ9"), note: NOTE_HTTP + "いつもの短い返事にもどりました。"}
+  ];
+  var FIELDS = {"ip.addr": function(p, v){ return p.src === v || p.dst === v; }, "ip.src": function(p, v){ return p.src === v; }, "ip.dst": function(p, v){ return p.dst === v; }};
+  function atom(a){
+    a = a.trim();
+    var low = a.toLowerCase();
+    if (low === "dns" || low === "udp") return function(p){ return p.p === "DNS"; };
+    if (low === "tcp") return function(p){ return p.p !== "DNS"; };
+    if (low === "http" || low === "tls") return function(p){ return p.p.toLowerCase() === low; };
+    if (low === "http.request") return function(p){ return p.p === "HTTP" && !!p.req; };
+    if (low === "http.response") return function(p){ return p.p === "HTTP" && !p.req; };
+    var m = /^(ip\.addr|ip\.src|ip\.dst)\s*==\s*([\d.]+)$/i.exec(a);
+    if (m){ var f = FIELDS[m[1].toLowerCase()], v = m[2]; return function(p){ return f(p, v); }; }
+    m = /^http\.request\.method\s*==\s*"?(\w+)"?$/i.exec(a);
+    if (m){ var mt = m[1].toUpperCase(); return function(p){ return p.p === "HTTP" && p.req && p.info.indexOf(mt + " ") === 0; }; }
+    return null;
+  }
+  function apply(q){
+    if (!q) return {rows: PK};
+    var parts = q.split(/\s*(?:&&|\band\b)\s*/i), fns = [];
+    for (var i = 0; i < parts.length; i++){ var f = atom(parts[i]); if (!f) return {err: "「" + parts[i] + "」は、この画面では使えないフィルターです。上の表の書き方を見てね。"}; fns.push(f); }
+    return {rows: PK.filter(function(p){ return fns.every(function(f){ return f(p); }); })};
+  }
+  var t2 = tasks("tasks2", [
+    ["dns", "`dns` で、cdn-update-sync[.]net の住所(IPアドレス)を調べたパケットを見る"],
+    ["req", "`http.request` で、PCから送ったHTTPのお願いだけにしぼる"],
+    ["cmd", "いつもより長い返事(8:58:04 の 200 OK)を開いて、中身を見る"],
+    ["up", "9:03:05 の大きな POST を開いて、中身を見る"]
+  ], function(){ $("q4Box").hidden = false; finish("e2"); });
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li"); d[1].split("`").forEach(function(s, i){ li.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s)); }); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+  function same(rows, nos){ return rows.length === nos.length && rows.every(function(r){ return nos.indexOf(r.no) !== -1; }); }
+  var selected = null;
+  function openPacket(p, btn){
+    if (selected) selected.removeAttribute("aria-current");
+    selected = btn; btn.setAttribute("aria-current", "true");
+    $("wsDetail").hidden = false;
+    $("wsHead").textContent = "No." + p.no + "  " + p.t + "  " + p.src + " → " + p.dst + "  " + p.p;
+    $("wsBody").textContent = p.body;
+    $("wsNote").textContent = p.note;
+    if (p.key) t2(p.key);
+  }
+  function render(rows){
+    var list = $("wsList"); list.textContent = "";
+    if (!rows.length) return;
+    var wrap = el("div", "tablewrap"), t = el("table", "vs siem-table ws-table"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+    ["No.", "時刻", "送り元", "送り先", "種類", "内容"].forEach(function(h){ var c = el("th", null, h); c.scope = "col"; tr.appendChild(c); });
+    th.appendChild(tr); t.appendChild(th);
+    rows.forEach(function(p){
+      var r = el("tr"), c0 = el("th"), b = el("button", "ws-no", String(p.no));
+      b.type = "button"; b.setAttribute("aria-label", "No." + p.no + " の中身を見る");
+      b.addEventListener("click", function(){ openPacket(p, b); });
+      c0.appendChild(b); r.appendChild(c0);
+      [p.t.slice(0, 8), p.src, p.dst, p.p, p.info].forEach(function(v){ r.appendChild(el("td", null, v)); });
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); wrap.appendChild(t); list.appendChild(wrap);
+  }
+  $("wsForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var q = $("wsQ").value.trim(), r = apply(q), meta = $("wsMeta");
+    if (r.err){ meta.className = "siem-meta is-err"; meta.textContent = r.err; return; }
+    meta.className = "siem-meta";
+    meta.textContent = (q ? "フィルター「" + q + "」:" : "フィルターなし:") + r.rows.length + " / " + PK.length + " パケットを表示中。番号を押すと中身が出ます。";
+    render(r.rows);
+    if (same(r.rows, [1, 2])) t2("dns");
+    if (same(r.rows, [5, 9, 12])) t2("req");
+  });
+  $("wsMeta").textContent = "フィルターなし:" + PK.length + " / " + PK.length + " パケットを表示中。番号を押すと中身が出ます。";
+  render(PK);
+  $("hint2").addEventListener("click", function(){
+    var p = $("hint2Text"); p.hidden = false; p.textContent = "";
+    p.appendChild(el("b", null, "ヒント:"));
+    ["上から順に ", "dns", "、", "http.request", " と入れて「適用」。中身を開くパケットは、", "http.response", " でしぼると探しやすいよ(No.10 と No.12)。"].forEach(function(s, i){
+      p.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s));
+    });
+  });
+  quiz("qd", [
+    "443番ポートの通信は、もともと暗号化されないから",
+    "この通信がTLSを使わず、ふつうのHTTPで送られていたから",
+    "Wiresharkは、どんな暗号でも解いて見せてくれるから"
+  ], 1,
+    "暗号化するかどうかは、ポート番号ではなく、TLSを使うかで決まります。この攻撃者は、HTTPSのふりをして443番を使いながら、中身はふつうのHTTPで送っていました。No.7 の www.example.com のように、本当のHTTPS(TLS)なら、Wiresharkでも中身は読めません。",
+    function(){ finish("q4"); });
+})();
+</script>
+</body>
+</html>

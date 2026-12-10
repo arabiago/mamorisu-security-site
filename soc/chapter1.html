@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第1章 SIEMで探す|はじめてのSOC</title>
+<meta name="description" content="会社じゅうの記録を1か所に集めて探す「SIEM」を、模擬の検索画面で体験する。経理部PCの事件の広がりを、検索と集計で確かめる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第1章 SIEMで探す</h1>
+  <p class="sub">ばらばらの記録を1か所に集めて、まとめて探す</p>
+  <div class="meta"><span class="chip">所要時間 約15分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">記録は、あちこちにある</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>経理部のPCは、ネットワークから切り離してもらえた。ここからは、何が起きたのか、どこまで広がっているのかを確かめるよ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>じゃあ、あのPCの記録を見ればいいんですね！</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>それだけだと足りないの。メールの記録はメールサーバーに、Webの通信の記録はプロキシに、PCの中の動きは監視ソフトに……と、記録はばらばらの場所にある。しかも、<strong>同じメールが、ほかの人にも届いているかもしれない</strong>よね。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>1台ずつ開いて見ていたら、日がくれちゃいそうです……。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>だから、SOCには全部の記録を1か所に集めた「SIEM(シーム)」があるの。今日は、これで探す練習をしよう。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">SIEMってなに？</h2></div>
+  <div class="key k1"><span class="tag">SIEM</span><span class="term">シーム。セキュリティ情報とイベントの管理</span><span class="def">会社じゅうの機器から記録(ログ)を集めて、1か所でまとめて検索・集計できるようにする仕組み。あやしい組み合わせを見つけると、アラートも出します。第0章で見たアラートも、SIEMから届いたものです。</span></div>
+  <p>たとえるなら、SIEMは<b>町じゅうの防犯カメラの映像を、1つの部屋の大きな画面に集めたもの</b>です。1台ずつ見に行かなくても、「この人がどこを通ったか」を一度に追いかけられます。</p>
+  <div class="ways">
+    <div class="way"><b>メールサーバー</b><span>だれに、だれから、どんなメールが届いたか</span></div>
+    <div class="way"><b>プロキシ</b><span>どのPCが、どのWebサイトと通信したか</span></div>
+    <div class="way"><b>EDR(PCの監視ソフト)</b><span>PCの中で、どのファイルが開かれ、何が動いたか</span></div>
+  </div>
+  <p>集まった記録は、そのままだとただの文字の行です。SIEMは、1行を<b>「項目名=値」の組</b>に分けてから保存します。この項目のことを<b>フィールド</b>といいます。</p>
+  <div class="tablewrap">
+    <table class="vs pt-rows">
+      <thead><tr><th scope="col">もとの1行</th></tr></thead>
+      <tbody><tr><td>Dec 09 08:53:04 proxy01 ALLOW src=MKS-ACC-07 user=s.tanaka dst=cdn-update-sync[.]net:443</td></tr></tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table class="vs pt-logline">
+      <thead><tr><th scope="col">フィールド</th><th scope="col">値</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">time</th><td>08:53</td><td>いつ</td></tr>
+        <tr><th scope="row">source</th><td>proxy</td><td>どこから集めた記録か</td></tr>
+        <tr><th scope="row">host</th><td>MKS-ACC-07</td><td>どのPC・機器か</td></tr>
+        <tr><th scope="row">user</th><td>s.tanaka</td><td>だれか</td></tr>
+        <tr><th scope="row">domain</th><td>cdn-update-sync[.]net</td><td>通信した相手</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>フィールドに分かれているので、「host が MKS-ACC-07 の記録だけ」のように、<b>項目をしぼって探せる</b>のです。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">検索の書き方</h2></div>
+  <p>このコースの模擬SIEMでは、次の書き方で探します。本物のSIEMも、書き方は少しずつちがいますが、考え方は同じです。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">書き方</th><th scope="col">意味</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>host=MKS-ACC-07</code></th><td>host が MKS-ACC-07 の記録を探す</td></tr>
+        <tr><th scope="row"><code>host=MKS-ACC-07 source=proxy</code></th><td>空白でつなぐと「<strong>どちらにも</strong>当てはまる」記録にしぼる</td></tr>
+        <tr><th scope="row"><code>sender=*invoice*</code></th><td><code>*</code> は「どんな文字でもよい」。invoice をふくむ送り主を探す</td></tr>
+        <tr><th scope="row"><code>source=proxy | count by host</code></th><td><code>|</code> のうしろで、見つかった記録を host ごとに<strong>数える</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">使えるフィールド:time、source、host、user、event、sender、subject、file、process、parent、domain。大文字・小文字は区別しません。</p>
+  <details class="pt-think">
+    <summary>考えてみよう:記録を「数える」と、何がうれしい？(考えたら開く)</summary>
+    <p>本物のSOCでは、1日に何百万行もの記録が集まります。1行ずつ読むことはできません。「この通信をしたPCは何台？」「何回？」と<strong>数にまとめる</strong>と、ふつうとちがうもの(1台だけ、1回だけ、急に増えた)が目立って見えてきます。</p>
+  </details>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:経理部PCの朝をならべる</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>まずは、経理部のPC「MKS-ACC-07」に関係する記録を、全部ならべてみよう。メール、ファイル、通信と、ちがう場所の記録が時刻順にならぶはずだよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>模擬SIEMで探そう</h3><span>何度でも検索できます</span></div>
+    <ul class="pt-tasks" id="tasks1"></ul>
+    <div id="siem1"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint1">ヒントを見る</button></div>
+    <p class="res info" id="hint1Text" hidden></p>
+  </div>
+  <div class="lab" id="q1Box" hidden>
+    <div class="lab-head"><h3>クイズ:通信はいつ始まった？</h3><span>記録を見て答えよう</span></div>
+    <p class="lab-intro">アラートが出たのは 9:05 でした。では、MKS-ACC-07 が cdn-update-sync[.]net へ<b>最初に</b>通信したのは何時？</p>
+    <div class="opts" id="q1" role="group" aria-label="最初に通信した時刻"></div>
+    <p class="fb" id="q1Fb" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:ほかにも広がっていない？</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>アラートより12分も前から、通信が始まっていたんですね。……あれ、あのメール、田中さんにだけ届いたんでしょうか？</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>いいところに気づいたね。攻撃のメールは、何人かにまとめて送られることが多いの。会社全体の記録から、<strong>同じ送り主のメール</strong>と、<strong>添付ファイルを開いた人</strong>と、<strong>あやしい通信をしたPC</strong>を探そう。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>会社全体から探そう</h3><span>何度でも検索できます</span></div>
+    <p class="lab-intro">田中さんに届いたメールの送り主は <code>billing@mks-invoice[.]net</code> でした。</p>
+    <ul class="pt-tasks" id="tasks2"></ul>
+    <div id="siem2"></div>
+    <div class="btns"><button class="btn ghost" type="button" id="hint2">ヒントを見る</button></div>
+    <p class="res info" id="hint2Text" hidden></p>
+  </div>
+  <div class="lab" id="q2Box" hidden>
+    <div class="lab-head"><h3>クイズ:分かったことをまとめよう</h3><span>記録から言えることを選ぼう</span></div>
+    <p class="lab-intro">検索の結果から、丸山課長に伝えるべきことはどれ？</p>
+    <div class="opts" id="q2" role="group" aria-label="伝えるべきこと"></div>
+    <p class="fb" id="q2Fb" hidden></p>
+  </div>
+  <div class="soc-stack" id="reply" hidden>
+    <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>木村さんと鈴木さんには、すぐに「開かずに削除して」と伝えます。ほかのPCに広がっていないと分かって、ひと安心です。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>広がりはつかめた。でも、SIEMで分かるのは「何時に、何が起きたか」のあらましまで。PowerShellが<strong>あのPCの中で何をしたのか</strong>は、次の章で、PCの中の記録を細かく読んで確かめよう。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめと、本物の道具</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>記録は、メール・通信・PCなど、ばらばらの場所にある。SIEMはそれを1か所に集めて、まとめて探せるようにする</li>
+      <li>記録は「フィールド=値」に分けて保存されるので、項目をしぼって探せる</li>
+      <li>アラートの時刻より前にさかのぼって探すと、本当の始まりが見つかる</li>
+      <li>1台で見つけたら、会社全体で「ほかにもないか」を探す。数えると、広がりが一目で分かる</li>
+    </ul>
+  </div>
+  <p>今回の模擬SIEMは、次のような本物の道具をもとにしています。</p>
+  <div class="tablewrap">
+    <table class="vs">
+      <thead><tr><th scope="col">道具</th><th scope="col">特徴</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Splunk</th><td>企業で広く使われている有料の製品。SPLという検索の言葉で、<code>| stats count by host</code> のように集計する</td></tr>
+        <tr><th scope="row">Elastic(Elasticsearch・Kibana)</th><td>大量の記録をすばやく検索する仕組みと、それを画面で見る道具の組み合わせ。無料で使える版もある</td></tr>
+        <tr><th scope="row">Wazuh</th><td>無料で使えるオープンソースの監視の仕組み。PCに入れた見張り役から記録を集め、ルールに当てはまるとアラートを出す</td></tr>
+        <tr><th scope="row">Graylog</th><td>記録を集めて検索することが得意な道具。無料で使える版がある</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">SEARCH_EVERYWHERE</code>
+    <span class="note">第1章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第2章 PCの中を見る へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 1: mock SIEM search (field=value, *, | count by) → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "SEARCH_EVERYWHERE";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 2 exists */
+  var next = $("next"), c2 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c2 = c.pages[2]; });
+  if (c2 && c2.href){ next.href = "../" + c2.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第2章 PCの中を見る(準備中)";
+
+  /* ---- overall progress ---- */
+  var done = {e1:false, q1:false, e2:false, q2:false};
+  var STEPS = {e1:"演習1:経理部PCの記録をならべる", q1:"クイズ:通信が始まった時刻を答える", e2:"演習2:会社全体から、メール・ファイル・通信を探す", q2:"クイズ:分かったことをまとめる"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- the logs: December 9, all fictional. MKS-ACC-07 (Tanaka) opened the attachment; Kimura and Suzuki got the same mail but did not ---- */
+  var PHISH = {sender: "billing@mks-invoice[.]net", subject: "【至急】請求書のご確認", file: "請求書_1209.docm"};
+  function M(time, user, host, sender, subject, file){ return {time: time, source: "mail", host: host, user: user, event: "mail_received", sender: sender, subject: subject, file: file || ""}; }
+  function P(time, host, user, domain){ return {time: time, source: "proxy", host: host, user: user, event: "web_access", domain: domain}; }
+  function E(time, host, user, event, x){ var r = {time: time, source: "edr", host: host, user: user, event: event}; for (var k in x) r[k] = x[k]; return r; }
+  var C2 = "cdn-update-sync[.]net";
+  var LOGS = [
+    {time: "02:13", source: "vpn", host: "VPN-GW", user: "k.sato", event: "vpn_login", country: "SG"},
+    {time: "03:00", source: "ids", host: "MKS-FS-01", user: "svc-scan", event: "port_scan"},
+    E("07:30", "MKS-PC-112", "—", "av_update_failed", {}),
+    E("07:30", "MKS-PC-145", "—", "av_update_failed", {}),
+    P("08:31", "MKS-ACC-02", "k.kimura", "intranet.mamorisu.local"),
+    M("08:38", "s.tanaka", "MKS-ACC-07", "soumu@mamorisu.local", "12月の行事予定"),
+    P("08:40", "MKS-ACC-07", "s.tanaka", "intranet.mamorisu.local"),
+    M("08:46", "s.tanaka", "MKS-ACC-07", PHISH.sender, PHISH.subject, PHISH.file),
+    M("08:46", "k.kimura", "MKS-ACC-02", PHISH.sender, PHISH.subject, PHISH.file),
+    M("08:46", "m.suzuki", "MKS-ACC-05", PHISH.sender, PHISH.subject, PHISH.file),
+    E("08:47", "MKS-ACC-07", "s.tanaka", "file_open", {file: PHISH.file, process: "WINWORD.EXE"}),
+    P("08:49", "MKS-PC-112", "h.yamada", "weather.example.jp"),
+    E("08:50", "MKS-ACC-02", "k.kimura", "file_open", {file: "12月_経費一覧.xlsx", process: "EXCEL.EXE"}),
+    E("08:52", "MKS-ACC-07", "s.tanaka", "process_start", {process: "powershell.exe", parent: "WINWORD.EXE"}),
+    P("08:53", "MKS-ACC-07", "s.tanaka", C2),
+    E("08:55", "MKS-IT-01", "it.admin", "process_start", {process: "powershell.exe", parent: "explorer.exe"}),
+    P("08:58", "MKS-ACC-07", "s.tanaka", C2),
+    P("09:01", "MKS-ACC-05", "m.suzuki", "www.example.com"),
+    P("09:03", "MKS-ACC-07", "s.tanaka", C2),
+    {time: "09:06", source: "auth", host: "AUTH-01", user: "y.ito", event: "account_locked"},
+    P("09:08", "MKS-ACC-07", "s.tanaka", C2),
+    M("09:09", "m.suzuki", "MKS-ACC-05", "kaikei@example-zeirishi.jp", "決算資料の送付", "決算資料.pdf"),
+    P("09:13", "MKS-ACC-07", "s.tanaka", C2),
+    P("09:14", "MKS-ACC-02", "k.kimura", "weather.example.jp")
+  ];
+  var FIELDS = ["time", "source", "host", "user", "event", "sender", "subject", "file", "process", "parent", "domain"];
+  var SHOWN = ["sender", "subject", "file", "process", "parent", "domain", "country"];
+
+  /* value matching: case-insensitive, * = any characters, and "[.]" counts the same as "." */
+  function norm(s){ return String(s).toLowerCase().replace(/\[\.\]/g, "."); }
+  function matcher(v){
+    var re = new RegExp("^" + norm(v).split("*").map(function(p){ return p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"); }).join(".*") + "$");
+    return function(x){ return x != null && x !== "" && re.test(norm(x)); };
+  }
+  function search(q){
+    var parts = q.split("|"), cond = parts[0].trim(), pipe = parts.slice(1).join("|").trim(), tests = [];
+    if (parts.length > 2) return {err: "「|」は1回だけ使えます。"};
+    var toks = cond ? cond.split(/\s+/) : [];
+    for (var i = 0; i < toks.length; i++){
+      var t = toks[i], eq = t.indexOf("=");
+      if (eq <= 0){
+        var any = matcher("*" + t + "*");
+        tests.push(function(r){ for (var k in r) if (any(r[k])) return true; return false; });
+        continue;
+      }
+      var f = t.slice(0, eq).toLowerCase(), v = t.slice(eq + 1);
+      if (FIELDS.indexOf(f) === -1) return {err: "「" + f + "」というフィールドはありません。使えるのは " + FIELDS.join("、") + " です。"};
+      if (!v) return {err: "「" + f + "=」のうしろに、探す値を書いてください。"};
+      (function(f, m){ tests.push(function(r){ return m(r[f]); }); })(f, matcher(v));
+    }
+    var rows = LOGS.filter(function(r){ return tests.every(function(fn){ return fn(r); }); });
+    if (!pipe) return {rows: rows};
+    var m = /^(?:stats\s+)?count\s+by\s+(\w+)$/i.exec(pipe);
+    if (!m) return {err: "「|」のうしろは「count by フィールド名」と書きます(例:| count by host)。"};
+    var by = m[1].toLowerCase();
+    if (FIELDS.indexOf(by) === -1) return {err: "「" + by + "」というフィールドはありません。使えるのは " + FIELDS.join("、") + " です。"};
+    var counts = {}, order = [];
+    rows.forEach(function(r){ var k = r[by] || "(なし)"; if (!(k in counts)){ counts[k] = 0; order.push(k); } counts[k]++; });
+    return {rows: rows, by: by, counts: order.map(function(k){ return [k, counts[k]]; }).sort(function(a, b){ return b[1] - a[1]; })};
+  }
+
+  /* ---- one SIEM screen: search box + results; onResult(query, result) decides whether a task was met ---- */
+  function Siem(rootId, placeholder, onResult){
+    var root = $(rootId);
+    var box = el("div", "soc-console");
+    var bar = el("div", "soc-bar");
+    bar.appendChild(el("b", "soc-brand", "KAGIMARU SIEM"));
+    bar.appendChild(el("span", "soc-target", "監視先:マモリス建設 / 12月9日(水)の記録 " + LOGS.length + " 件"));
+    box.appendChild(bar);
+    var form = el("form", "siem-form");
+    var lab = el("label", "sr-only", "検索する条件"); lab.htmlFor = rootId + "Q";
+    var input = el("input", "siem-input"); input.id = rootId + "Q"; input.type = "text"; input.placeholder = placeholder;
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "off"); input.setAttribute("spellcheck", "false");
+    var go = el("button", "btn", "検索"); go.type = "submit";
+    form.appendChild(lab); form.appendChild(input); form.appendChild(go);
+    box.appendChild(form);
+    var meta = el("p", "siem-meta", "条件を入れて「検索」を押すと、ここに結果が出ます。"); meta.setAttribute("aria-live", "polite");
+    box.appendChild(meta);
+    var out = el("div", "siem-out");
+    box.appendChild(out);
+    root.appendChild(box);
+
+    function table(head, rows){
+      var wrap = el("div", "tablewrap"), t = el("table", "vs siem-table"), th = el("thead"), tr = el("tr"), tb = el("tbody");
+      head.forEach(function(h){ var c = el("th", null, h); c.scope = "col"; tr.appendChild(c); });
+      th.appendChild(tr); t.appendChild(th);
+      rows.forEach(function(r){ var row = el("tr"); r.forEach(function(v, i){ row.appendChild(el(i ? "td" : "th", null, v)); }); tb.appendChild(row); });
+      t.appendChild(tb); wrap.appendChild(t); return wrap;
+    }
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var q = input.value.trim().replace(/\s+/g, " ");
+      out.textContent = "";
+      var r = search(q);
+      if (r.err){ meta.className = "siem-meta is-err"; meta.textContent = r.err; return; }
+      meta.className = "siem-meta";
+      if (r.counts){
+        meta.textContent = r.rows.length + " 件の記録を、" + r.by + " ごとに数えました(" + r.counts.length + " 種類)。";
+        if (r.counts.length) out.appendChild(table([r.by, "件数"], r.counts.map(function(c){ return [c[0], String(c[1])]; })));
+      } else {
+        meta.textContent = (q ? "" : "条件なし:全部の記録です。") + r.rows.length + " 件 見つかりました。";
+        if (r.rows.length) out.appendChild(table(["時刻", "source", "host", "user", "event", "くわしく"], r.rows.map(function(x){
+          return [x.time, x.source, x.host, x.user, x.event, SHOWN.filter(function(k){ return x[k]; }).map(function(k){ return k + "=" + x[k]; }).join("  ")];
+        })));
+      }
+      onResult(q, r);
+    });
+  }
+
+  function tasks(id, defs, onAll){
+    var ul = $(id), items = {}, left = defs.length;
+    defs.forEach(function(d){ var li = el("li"); d[1].split("`").forEach(function(s, i){ li.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s)); }); items[d[0]] = li; ul.appendChild(li); });
+    return function(key){
+      var li = items[key];
+      if (!li || li.className === "done") return false;
+      li.className = "done"; left--;
+      if (!left) onAll();
+      return true;
+    };
+  }
+  function same(rows, want){ return rows.length === want.length && want.every(function(w){ return rows.indexOf(w) !== -1; }); }
+  function pick(fn){ return LOGS.filter(fn); }
+  var ACC07 = pick(function(r){ return r.host === "MKS-ACC-07"; });
+  var ACC07_PROXY = pick(function(r){ return r.host === "MKS-ACC-07" && r.source === "proxy"; });
+  var PHISH_MAILS = pick(function(r){ return r.source === "mail" && r.sender === PHISH.sender; });
+  var OPENED = pick(function(r){ return r.event === "file_open" && r.file === PHISH.file; });
+  var C2LOGS = pick(function(r){ return r.domain === C2; });
+
+  /* ---- exercise 1 ---- */
+  var t1 = tasks("tasks1", [
+    ["all", "`host=MKS-ACC-07` で、経理部PCの記録を全部ならべる"],
+    ["proxy", "`source=proxy` も付けて、Webの通信の記録だけにしぼる"]
+  ], function(){ $("q1Box").hidden = false; finish("e1"); });
+  Siem("siem1", "例:host=MKS-ACC-07", function(q, r){
+    if (r.counts) return;
+    if (same(r.rows, ACC07)) t1("all");
+    if (same(r.rows, ACC07_PROXY)) t1("proxy");
+  });
+  var HINT1 = ["まずは ", "host=MKS-ACC-07", " と入れて検索しよう。次は、うしろに空白を1つあけて ", "source=proxy", " を付け足そう。"];
+  function showHint(id, parts){
+    var p = $(id); p.hidden = false; p.textContent = "";
+    p.appendChild(el("b", null, "ヒント:"));
+    parts.forEach(function(s, i){ p.appendChild(i % 2 ? el("code", null, s) : document.createTextNode(s)); });
+  }
+  $("hint1").addEventListener("click", function(){ showHint("hint1Text", HINT1); });
+
+  /* ---- quizzes: one try each, then the explanation ---- */
+  function quiz(boxId, fbId, opts, ans, why, after){
+    var box = $(boxId), fb = $(fbId);
+    opts.forEach(function(o, i){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = i === ans;
+        box.querySelectorAll("button").forEach(function(x, j){ x.disabled = true; if (j === ans) x.classList.add("is-ok"); });
+        if (!ok) b.classList.add("is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[ans] + "」。 "));
+        fb.appendChild(document.createTextNode(why));
+        after();
+      });
+      box.appendChild(b);
+    });
+  }
+  quiz("q1", "q1Fb", ["08:47", "08:52", "08:53", "09:05"], 2,
+    "8:47に添付ファイルを開き、8:52にPowerShellが起動、その1分後の8:53から5分おきに通信しています。アラートが出た9:05には、もう3回通信していました。アラートは「始まり」ではありません。SIEMで時間をさかのぼると、本当の始まりが見えてきます。",
+    function(){ finish("q1"); });
+
+  /* ---- exercise 2 ---- */
+  var t2 = tasks("tasks2", [
+    ["mail", "`sender=*invoice*` で、同じ送り主のメールが届いた人を探す"],
+    ["open", "`file=*.docm source=edr` で、その添付ファイルを開いたPCを探す"],
+    ["count", "`domain=cdn-update-sync* | count by host` で、あやしい通信をしたPCを数える"]
+  ], function(){ $("q2Box").hidden = false; finish("e2"); });
+  Siem("siem2", "例:sender=*invoice*", function(q, r){
+    if (r.counts){ if (r.by === "host" && same(r.rows, C2LOGS)) t2("count"); return; }
+    if (same(r.rows, PHISH_MAILS)) t2("mail");
+    if (same(r.rows, OPENED)) t2("open");
+  });
+  var HINT2 = ["上から順に ", "sender=*invoice*", "、", "file=*.docm source=edr", "、", "domain=cdn-update-sync* | count by host", " と入れてみよう。file=*.docm だけだと、メールの記録(添付ファイルの名前)もいっしょに出てくるよ。"];
+  $("hint2").addEventListener("click", function(){ showHint("hint2Text", HINT2); });
+  quiz("q2", "q2Fb", [
+    "3人ともPCを乗っ取られたので、3台とも切り離してほしい",
+    "あやしい通信は1台だけ。ただし同じメールが木村さんと鈴木さんにも届いているので、開かずに削除してほしい",
+    "あやしい通信は1台だけなので、ほかの人は何もしなくてよい"
+  ], 1,
+    "メールは3人に届きましたが、添付ファイルを開いたのも、あやしい通信をしたのも MKS-ACC-07 の1台だけです。ただ、受信箱に残っていると、あとから開いてしまうかもしれません。「いま起きていること」と「これから起きそうなこと」の両方を伝えます。",
+    function(){ $("reply").hidden = false; finish("q2"); });
+})();
+</script>
+</body>
+</html>

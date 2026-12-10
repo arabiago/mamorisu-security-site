@@ -100,6 +100,19 @@ var TOC = [
     { title: "レッスン7 いま何が動いている？(top・ps・ss)", href: "linux/lesson7.html", lab: true },
     { title: "レッスン8 総仕上げ:あやしいログインを探せ", href: "linux/lesson8.html", lab: true },
     { title: "修了証", href: "linux/certificate.html" }
+  ]},
+  { ch: "はじめてのSOC", part: "応用編", pages: [
+    { title: "第0章 SOCの1日(コースの紹介)", href: "soc/index.html", lab: true },
+    { title: "第1章 SIEMで探す", href: "soc/chapter1.html", lab: true },
+    { title: "第2章 PCの中を見る", href: "soc/chapter2.html", lab: true },
+    { title: "第3章 通信を読む", href: null, lab: true },
+    { title: "第4章 暗号のような命令を解く", href: null, lab: true },
+    { title: "第5章 攻撃を地図にする", href: null, lab: true },
+    { title: "第6章 検知ルールを書く", href: null, lab: true },
+    { title: "第7章 深掘り調査", href: null, lab: true },
+    { title: "第8章 案件にまとめる", href: null, lab: true },
+    { title: "第9章 自動化する", href: null, lab: true },
+    { title: "第10章 総合演習", href: null, lab: true }
   ]}
 ];
 
@@ -130,6 +143,8 @@ var TOC = [
    + '<symbol id="av-mamoru" viewBox="0 0 100 100"><path d="M20 100 Q24 78 50 78 Q76 78 80 100 Z" fill="#5C8FD6"/><path d="M40 79 Q50 88 60 79" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="56" r="5" fill="#F5D2B4"/><circle cx="75" cy="56" r="5" fill="#F5D2B4"/><ellipse cx="50" cy="54" rx="25" ry="26" fill="#FBE0C8"/><path d="M24 52 C21 27 35 17 50 17 C66 17 80 26 76 52 C73 42 67 37 61 36 L57 42 L52 35 C44 40 34 42 24 52 Z" fill="#2E2A28"/><circle cx="40" cy="57" r="3.2" fill="#2A2020"/><circle cx="60" cy="57" r="3.2" fill="#2A2020"/><circle cx="41.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="61.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="40" cy="57" r="8.5" fill="#fff" fill-opacity=".18" stroke="#2E3A4A" stroke-width="2.6"/><circle cx="60" cy="57" r="8.5" fill="#fff" fill-opacity=".18" stroke="#2E3A4A" stroke-width="2.6"/><path d="M48.5 56 Q50 54.5 51.5 56" fill="none" stroke="#2E3A4A" stroke-width="2.4"/><path d="M31.5 56 L26 54 M68.5 56 L74 54" stroke="#2E3A4A" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="33" cy="68" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".55"/><ellipse cx="67" cy="68" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".55"/><path d="M45 70 Q50 74 55 70" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
    /* 番外編: 李 明(リー)先輩 (Linux course mentor: short side-parted hair, teal jacket, a tiny Tux pin) */
    + '<symbol id="av-lee" viewBox="0 0 100 100"><path d="M18 100 Q22 78 50 78 Q78 78 82 100 Z" fill="#3E7C7A"/><path d="M42 79 L50 90 L58 79 Z" fill="#F3F7FA"/><path d="M50 90 V100" stroke="#2F6260" stroke-width="2"/><ellipse cx="66" cy="90" rx="4" ry="5" fill="#1E2733"/><ellipse cx="66" cy="91.5" rx="2.4" ry="3.2" fill="#fff"/><path d="M65 87.5 L67 87.5 L66 89 Z" fill="#F2C14E"/><circle cx="25" cy="56" r="5" fill="#F2CDAE"/><circle cx="75" cy="56" r="5" fill="#F2CDAE"/><ellipse cx="50" cy="54" rx="24" ry="26" fill="#F8DCC2"/><path d="M25 50 C23 27 36 18 50 18 C66 18 79 27 75 50 C74 42 70 37 64 34 C54 38 42 36 34 32 C30 36 27 42 25 50 Z" fill="#1F1B1A"/><path d="M34 32 C42 30 50 26 56 22" fill="none" stroke="#3A3330" stroke-width="1.6" stroke-linecap="round"/><path d="M35 49 L44 48 M56 48 L65 49" stroke="#1F1B1A" stroke-width="2.4" stroke-linecap="round"/><path d="M36 57 Q40 54 44 57 M56 57 Q60 54 64 57" fill="none" stroke="#2A2020" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="33" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><ellipse cx="67" cy="66" rx="4.5" ry="2.6" fill="#F29A8E" opacity=".45"/><path d="M44 69 Q50 74 56 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
+   /* 番外編: ヒカリ先輩 (SOC course mentor: ponytail, headset with mic, purple cardigan) */
+   + '<symbol id="av-hikari" viewBox="0 0 100 100"><path d="M68 30 Q94 38 86 74 Q80 58 68 50 Z" fill="#3A2A24"/><path d="M20 100 Q24 78 50 78 Q76 78 80 100 Z" fill="#7A68C4"/><path d="M42 79 L50 88 L58 79 Z" fill="#fff"/><ellipse cx="50" cy="55" rx="25" ry="26" fill="#FBE0C8"/><path d="M24 52 C22 28 36 18 50 18 C66 18 80 28 76 52 C71 40 61 34 49 33 C41 38 33 44 24 52 Z" fill="#3A2A24"/><path d="M22 52 C20 20 80 20 78 52" fill="none" stroke="#2E3A4A" stroke-width="4" stroke-linecap="round"/><rect x="16" y="47" width="10" height="16" rx="4.5" fill="#2E3A4A"/><rect x="74" y="47" width="10" height="16" rx="4.5" fill="#2E3A4A"/><path d="M21 62 Q24 76 38 75" fill="none" stroke="#2E3A4A" stroke-width="2.5" stroke-linecap="round"/><circle cx="39" cy="75" r="3" fill="#2E3A4A"/><ellipse cx="40" cy="57" rx="4.2" ry="5.2" fill="#2A2020"/><ellipse cx="60" cy="57" rx="4.2" ry="5.2" fill="#2A2020"/><circle cx="41.4" cy="55" r="1.6" fill="#fff"/><circle cx="61.4" cy="55" r="1.6" fill="#fff"/><ellipse cx="32" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".55"/><ellipse cx="68" cy="66" rx="5" ry="3" fill="#F29A8E" opacity=".55"/><path d="M45 69 Q50 74 55 69" fill="none" stroke="#8A4A3A" stroke-width="2.2" stroke-linecap="round"/></symbol>'
    + '</defs></svg>';
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
 
@@ -178,7 +193,7 @@ var TOC = [
   function clearRecords(){
     try {
       var keys = [];
-      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (/^(mamorisu-|pentest-|linux-)/.test(k)) keys.push(k); }
+      for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (/^(mamorisu-|pentest-|linux-|soc-)/.test(k)) keys.push(k); }
       keys.forEach(function(k){ localStorage.removeItem(k); });
     } catch(e){}
     location.reload();

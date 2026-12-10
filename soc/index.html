@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第0章 SOCの1日|はじめてのSOC</title>
+<meta name="description" content="架空のセキュリティ会社の新人として、模擬の監視画面でアラートを振り分けながら、SOC(セキュリティ監視チーム)の仕事を体験する初心者向けコース。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのSOC</span>
+  <h1>第0章 SOCの1日</h1>
+  <p class="sub">次々に届くアラートを、見きわめて振り分ける</p>
+  <div class="meta"><span class="chip">所要時間 約15分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip">専門知識は不要</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">守る側の仕事へ</h2></div>
+  <p>カギマル・セキュリティの新人、マモル君。配属されたのは、お客さまの会社を24時間見張る<b>SOC(ソック)</b>チームです。攻撃から会社を守る側の仕事が始まります。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>今日からSOCでお世話になります！ 画面がたくさん並んでいて、なんだか宇宙船の操縦席みたいですね。</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>ようこそ。ここで見張っているのは、お客さまのマモリス建設さんのネットワークだよ。社員は200人くらいで、うちが監視を任されているの。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>じゃあ、攻撃者が来たら、ぼくがやっつければいいんですね！</p></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>やっつける前に、まず「見きわめる」のがSOCの仕事。届く知らせのほとんどは、攻撃じゃないんだよ。今日はそれを体験してもらおうかな。</p></div>
+  <h3 class="pt-cast-title">登場人物</h3>
+  <div class="chars">
+    <div class="char"><span class="avatar av-mamoru"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><b>マモル君</b><span>あなたが演じる主人公。カギマル・セキュリティの新人。SOCチームに配属されたばかり。丸メガネがトレードマーク。</span></div>
+    <div class="char"><span class="avatar av-hikari"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><b>ヒカリ先輩</b><span>SOCチームのベテラン分析担当。ヘッドセットが手放せない。口ぐせは「あわてず、つなげて、見きわめる」。</span></div>
+    <div class="char"><span class="avatar av-kacho"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><b>丸山課長</b><span>マモリス建設の情報システム課長。会社の監視をカギマル・セキュリティに任せている。何かあったときの連絡先。</span></div>
+  </div>
+  <p class="note">※カギマル・セキュリティ、マモリス建設、登場人物、ログやシステムはすべて架空のものです。演習の画面は練習用の模擬画面で、実在の製品とは関係ありません。</p>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">SOCってなに？</h2></div>
+  <div class="key k1"><span class="tag">SOC</span><span class="term">セキュリティ・オペレーション・センター</span><span class="def">会社のパソコンやサーバー、ネットワークを見張り、攻撃の気配を見つけて知らせるチーム。多くは交代制で、24時間365日動いています。</span></div>
+  <p>たとえるなら、SOCは<b>火災報知器の知らせを受けて、本当の火事かどうかを確かめる人</b>です。報知器は、料理の煙やほこりでも鳴ります。鳴るたびに消防車を呼んでいたら大混乱ですが、本物の火事を見逃したら大変です。</p>
+  <div class="todo">
+    <h3>SOCの1日の流れ</h3>
+    <ol class="pt-rules">
+      <li><b>引き継ぎ</b>:前のシフトから、調べかけのことや注意点を受け取る</li>
+      <li><b>アラートの確認</b>:監視の仕組みから届く知らせ(アラート)を一覧で見る</li>
+      <li><b>振り分け(トリアージ)</b>:本物の攻撃か、問題ないものかを見きわめる</li>
+      <li><b>調査</b>:あやしいものは、ログを深く調べて何が起きたかを確かめる</li>
+      <li><b>報告</b>:お客さまに、何が起きたか、何をしてほしいかを伝える</li>
+      <li><b>改善</b>:よく鳴る「空振り」を減らすように、見張りのルールを直す</li>
+    </ol>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">アラートを「振り分ける」</h2></div>
+  <p>監視の仕組みは、少しでもあやしい動きがあるとアラートを出します。大きな会社では、1日に何百件も届くことがあります。SOCは、それを次の3つに振り分けます。</p>
+  <div class="ways">
+    <div class="way"><b>問題なし</b><span>予定どおりの作業や、本人が原因と分かっているもの(誤検知・想定内)</span></div>
+    <div class="way"><b>記録して様子見</b><span>今すぐ危険ではないが、くり返すなら気をつけたいもの</span></div>
+    <div class="way"><b>すぐ報告</b><span>攻撃の可能性が高く、お客さまにすぐ知らせるもの</span></div>
+  </div>
+  <div class="key k2"><span class="tag">トリアージ</span><span class="term">もとは救急医療の言葉</span><span class="def">けが人が大勢いるときに、治療の優先順位を決めること。SOCでは、アラートの緊急度を見きわめて振り分けることを指します。</span></div>
+  <div class="key k3"><span class="tag">エスカレーション</span><span class="term">「上にあげる」こと</span><span class="def">自分だけでは判断・対応できないことを、上司やお客さまの責任者に報告して、判断や対応をお願いすること。</span></div>
+  <details class="pt-think">
+    <summary>考えてみよう:アラートの「重要度」だけで決めてはいけないのはなぜ？(考えたら開く)</summary>
+    <p>アラートには「高・中・低」などの重要度が付いていますが、これは機械が、ふだんの事情を知らないまま付けた目安です。予定どおりの作業でも「高」になることがあれば、本物の攻撃が「低」で届くこともあります。だからSOCは、<strong>その会社の事情(予定や本人の申告)</strong>と<strong>ほかのアラートとのつながり</strong>を見て判断します。</p>
+  </details>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習1:朝のアラートを振り分けよう</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>夜のあいだに届いたアラートが6件たまってる。1件ずつ開いて、「参考情報」まで読んでから決めてね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>6件のアラートを振り分けよう</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <div class="soc-console" id="console">
+      <div class="soc-bar">
+        <b class="soc-brand">KAGIMARU SOC CONSOLE</b>
+        <span class="soc-target">監視先:マモリス建設 / 12月9日(水)</span>
+      </div>
+      <div class="soc-stats" aria-live="polite"><span>未対応 <b id="cntOpen">6</b> 件</span><span>対応済み <b id="cntDone">0</b> 件</span></div>
+      <ul class="soc-list" id="alerts"></ul>
+    </div>
+    <p class="note">ドメイン名の <code>[.]</code> は、うっかりクリックしないように、わざと「.」をかっこで囲んだ書き方です。SOCの報告でよく使われます。</p>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:丸山課長に報告しよう</h2></div>
+  <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>経理部のPCは、すぐお客さまに知らせないといけない。丸山課長あての連絡文を作ってみて。忙しい人が30秒で読めるように、必要なことだけね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>連絡文に入れる文を選ぼう</h3><span>3回まちがえると答えが出ます</span></div>
+    <p class="lab-intro">入れるべき文を<b>すべて</b>選んでから「答え合わせ」を押してください。</p>
+    <fieldset class="pt-choices" id="ex2">
+      <legend class="sr-only">連絡文に入れる文を選ぶ</legend>
+    </fieldset>
+    <div class="btns">
+      <button class="btn" type="button" id="ex2Check">答え合わせ</button>
+      <button class="btn ghost" type="button" id="ex2Hint">ヒントを見る</button>
+    </div>
+    <p class="res info" id="ex2HintText" hidden><b>ヒント:</b>「確認できた事実」と「相手にしてほしいこと」に絞ろう。まだ分からないことを、分かったように書いていないかな？</p>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+    <div class="soc-mail" id="mail" hidden>
+      <span class="soc-mail-head">送信する連絡文</span>
+      <pre class="soc-mail-body" id="mailBody"></pre>
+    </div>
+  </div>
+  <div class="soc-stack" id="reply" hidden>
+    <div class="msg pt-client"><span class="avatar"><svg aria-hidden="true"><use href="#av-kacho"/></svg></span><p class="bubble"><span class="name">丸山課長</span>わかりました！ すぐに田中さんのPCのケーブルを抜いてもらいます。電源は切らないように伝えますね。</p></div>
+    <div class="msg pt-hikari"><span class="avatar"><svg aria-hidden="true"><use href="#av-hikari"/></svg></span><p class="bubble"><span class="name">ヒカリ先輩</span>ナイス報告。電源を切ると、パソコンのメモリに残った手がかりが消えちゃうから、「切り離す」が正解なの。でも、本当の調査はここから。あのPCで何が起きたのか、次の章から道具を使って確かめていこう。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめとコースの地図</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>アラートのほとんどは攻撃ではない。だからこそ「見きわめる」力が大事</li>
+      <li>重要度の表示だけで決めず、会社の予定や本人の申告と照らし合わせる</li>
+      <li>同じ端末や同じ時間帯のアラートは、つなげて見る</li>
+      <li>報告は「事実」と「してほしいこと」を短く。推測や犯人さがしは書かない</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">TRIAGE_FIRST</code>
+    <span class="note">第0章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <p class="note" id="flagNote">演習1と演習2を終えると、フラグを獲得できます。</p>
+  <p>このコースでは、第0章で見つけた「経理部PCの事件」を、本物のSOCで使われる道具(を模した画面)を持ちかえながら追いかけます。</p>
+  <div class="tablewrap">
+    <table class="vs pt-missions">
+      <thead><tr><th scope="col">章</th><th scope="col">体験すること</th><th scope="col">もとになった道具</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>SIEMで、あやしいログを検索する</td><td>Wazuh、Splunk、Elastic、Graylog</td></tr>
+        <tr><th scope="row">2</th><td>PCの中で動いたプログラムをたどる</td><td>Sysmon、Hayabusa、osquery</td></tr>
+        <tr><th scope="row">3</th><td>通信の中身と、定期的な通信を読む</td><td>Wireshark、Zeek、Suricata</td></tr>
+        <tr><th scope="row">4</th><td>暗号のような命令を解読する</td><td>CyberChef</td></tr>
+        <tr><th scope="row">5</th><td>攻撃の流れを地図にする</td><td>MITRE ATT&amp;CK</td></tr>
+        <tr><th scope="row">6</th><td>見張りのルールを自分で書く</td><td>Sigma、YARA</td></tr>
+        <tr><th scope="row">7</th><td>ほかのPCも感染していないか深掘りする</td><td>Velociraptor、KAPE、Volatility ほか</td></tr>
+        <tr><th scope="row">8</th><td>事件を案件として記録し、情報を共有する</td><td>TheHive、Cortex、MISP、OpenCTI</td></tr>
+        <tr><th scope="row">9</th><td>決まった作業を自動化する</td><td>Shuffle、StackStorm</td></tr>
+        <tr><th scope="row">10</th><td>総合演習:ひとりで最後まで調べる</td><td>すべて</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pt-goal">
+    <h3>フラグを集めよう</h3>
+    <p>章をクリアするたびにフラグがもらえます。全部集めると、修了証を表示できるようになる予定です。</p>
+    <div class="pt-badges" id="badges"></div>
+    <p class="note" id="badgeNote"></p>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">第1章 SIEMで探す へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- SOC chapter 0: alert triage console + escalation report → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "soc-flags-v1", FLAG = "TRIAGE_FIRST";
+  /* one slot per chapter (0–10); a name is filled in once that chapter exists */
+  var FLAGS = ["TRIAGE_FIRST", "SEARCH_EVERYWHERE", "FOLLOW_THE_PARENT", null, null, null, null, null, null, null, null];
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  var done1 = false, done2 = false;
+  var flagEl = document.getElementById("flag"), flagNote = document.getElementById("flagNote");
+  function showFlag(){ flagEl.hidden = false; flagNote.hidden = true; document.getElementById("clearChip").hidden = false; }
+  function renderBadges(){
+    var got = readFlags(), box = document.getElementById("badges"), n = 0, total = 0;
+    box.textContent = "";
+    FLAGS.forEach(function(f, i){
+      total++;
+      var have = f && got.indexOf(f) !== -1; if (have) n++;
+      var d = el("div", "pt-badge" + (have ? " got" : ""));
+      d.appendChild(el("span", "pt-badge-no", "第" + i + "章"));
+      d.appendChild(el("code", null, have ? f : (f ? "？？？" : "準備中")));
+      d.setAttribute("aria-label", "第" + i + "章 " + (have ? "獲得済み " + f : (f ? "まだ獲得していません" : "準備中")));
+      box.appendChild(d);
+    });
+    document.getElementById("badgeNote").textContent = "いま " + n + " / " + total + " 個。集めたフラグは、このブラウザに保存されます。";
+  }
+  function checkClear(){
+    if (!(done1 && done2)) return;
+    saveFlag(); showFlag(); renderBadges();
+    if (window.Site) Site.markDone();
+  }
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+  renderBadges();
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 1 exists */
+  var next = document.getElementById("next"), c1 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのSOC") !== -1) c1 = c.pages[1]; });
+  if (c1 && c1.href){ next.href = "../" + c1.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第1章 SIEMで探す(準備中)";
+
+  /* --- exercise 1: triage six alerts. Severity labels are deliberately misleading on two of them. --- */
+  var CHOICES = [
+    ["ok", "問題なし"],
+    ["watch", "記録して様子見"],
+    ["esc", "すぐ報告"]
+  ];
+  var LABEL = { ok: "問題なし", watch: "記録して様子見", esc: "すぐ報告" };
+  var ALERTS = [
+    { time: "02:13", sev: "中", title: "海外からのVPNログイン成功",
+      host: "VPN装置(社外から社内に入る入口)", user: "k.sato(営業部 佐藤さん)", src: "VPN装置のログ",
+      facts: ["シンガポールのIPアドレスから接続した", "成功の直前に、パスワードを3回まちがえている", "会社が配ったPCの証明書を使って接続している"],
+      ctx: "勤怠システム:佐藤さんは12月8日〜12日、シンガポールに出張中(出張申請は承認済み)。",
+      ans: "watch",
+      why: "出張の予定があり、会社のPCから接続しているので、今すぐ危険とは言えません。ただ、失敗のあとの成功なので記録しておき、佐藤さんに「深夜2時に接続しましたか？」と確認しておくと安心です。" },
+    { time: "03:00", sev: "高", title: "社内サーバーから社内全体へのポートスキャン",
+      host: "MKS-FS-01(社内サーバー)", user: "svc-scan(スキャン専用アカウント)", src: "侵入検知システム(IDS)",
+      facts: ["社内の約200台に、順番に接続を試している", "30分ほどで終わっている"],
+      ctx: "情報システム課の作業予定表:毎月第2水曜の3:00〜3:30に、弱点を探す定期スキャンを実施(今日は第2水曜)。",
+      ans: "ok",
+      why: "予定どおりの定期スキャンです。重要度は「高」でしたが、中身を見れば想定内の作業でした。ただし、予定にない時間や、予定にないサーバーからのスキャンなら、すぐ報告が必要です。" },
+    { time: "07:30", sev: "中", title: "ウイルス対策ソフトの定義ファイル更新に失敗",
+      host: "MKS-PC-112、MKS-PC-145(社員のPC 2台)", user: "—", src: "ウイルス対策ソフトの管理画面",
+      facts: ["更新サーバーにつながらなかった", "2台とも同じ時刻に失敗している"],
+      ctx: "7:45に自動で再試行され、2台とも更新に成功している。",
+      ans: "watch",
+      why: "いまは解決していますが、同じPCで何度も失敗するなら、マルウェアが更新をじゃましている可能性もあります。記録しておき、くり返すかどうかを見守ります。" },
+    { time: "08:52", sev: "高", title: "WordからPowerShellが起動",
+      host: "MKS-ACC-07(経理部のPC)", user: "s.tanaka(経理部 田中さん)", src: "PCの監視ソフト(EDR)",
+      facts: ["Wordから、PowerShell(Windowsに命令を出す道具)が呼び出された", "画面に出さずに隠れて動く指定と、読めない文字の列(暗号のように変換された命令)が付いている"],
+      ctx: "メールの記録:8:47に田中さんが、社外からのメール「【至急】請求書のご確認」の添付ファイル(請求書_1209.docm)を開いている。",
+      ans: "esc",
+      why: "請求書を開いただけで、ふつうはPowerShellは動きません。マクロ付きの添付ファイルから、隠れて命令が実行された可能性が高いので、すぐに報告が必要です。" },
+    { time: "09:05", sev: "低", title: "見慣れないドメインへの定期的な通信",
+      host: "MKS-ACC-07(経理部のPC)", user: "s.tanaka(経理部 田中さん)", src: "プロキシ(Webの通信を中継する装置)のログ",
+      facts: ["cdn-update-sync[.]net へ、8:53から5分おきに通信している", "社内でこのドメインと通信したのは、この1台だけ"],
+      ctx: "このアラートのPCは、8:52のアラートと同じ「MKS-ACC-07」。",
+      ans: "esc",
+      why: "重要度は「低」ですが、8:52のPowerShellの直後から、同じPCが規則正しく外へ通信しています。乗っ取られたPCが攻撃者に連絡する「ビーコン」によくある動きです。アラートは1件ずつではなく、つなげて見ることが大切です。" },
+    { time: "09:10", sev: "中", title: "アカウントのロック(パスワード5回失敗)",
+      host: "社内のログイン管理システム", user: "y.ito(総務部 伊藤さん)", src: "ログイン管理システムのログ",
+      facts: ["9:02〜9:06に5回まちがえて、ロックされた", "失敗したのは、伊藤さんの席のPCから"],
+      ctx: "ヘルプデスクの記録:9:08に伊藤さん本人から「昨日パスワードを変えたばかりで、新しいのを忘れた」と電話。本人確認のうえ、リセット済み。",
+      ans: "ok",
+      why: "本人からの申告があり、本人確認もできています。原因がはっきりしているので問題ありません。逆に、本人に覚えがないロックなら、だれかがパスワードを試していた疑いがあります。" }
+  ];
+  var SEV = { "高": "sev-h", "中": "sev-m", "低": "sev-l" };
+  var list = document.getElementById("alerts"), judged = 0, right1 = 0;
+  var cntOpen = document.getElementById("cntOpen"), cntDone = document.getElementById("cntDone");
+
+  ALERTS.forEach(function(a, i){
+    var li = el("li", "soc-item");
+    var row = el("button", "soc-row");
+    row.type = "button"; row.setAttribute("aria-expanded", "false");
+    var detailId = "alert-" + i; row.setAttribute("aria-controls", detailId);
+    row.appendChild(el("span", "soc-time", a.time));
+    row.appendChild(el("span", "sev " + SEV[a.sev], a.sev));
+    var mid = el("span", "soc-main");
+    mid.appendChild(el("span", "soc-title", a.title));
+    mid.appendChild(el("span", "soc-host", a.host));
+    row.appendChild(mid);
+    var state = el("span", "soc-state", "未対応"); row.appendChild(state);
+
+    var det = el("div", "soc-detail"); det.id = detailId; det.hidden = true;
+    var dl = el("dl", "soc-dl");
+    [["検知した仕組み", a.src], ["対象", a.host], ["ユーザー", a.user]].forEach(function(p){
+      dl.appendChild(el("dt", null, p[0])); dl.appendChild(el("dd", null, p[1]));
+    });
+    det.appendChild(dl);
+    var ul = el("ul", "soc-facts");
+    a.facts.forEach(function(f){ ul.appendChild(el("li", null, f)); });
+    det.appendChild(ul);
+    var ctx = el("div", "soc-ctx");
+    ctx.appendChild(el("b", null, "参考情報"));
+    ctx.appendChild(el("p", null, a.ctx));
+    det.appendChild(ctx);
+    var acts = el("div", "opts soc-acts");
+    acts.setAttribute("role", "group"); acts.setAttribute("aria-label", a.time + " のアラートの判断");
+    var fb = el("p", "fb"); fb.hidden = true;
+    CHOICES.forEach(function(c){
+      var b = el("button", "opt", c[1]); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = c[0] === a.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + LABEL[a.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(a.why));
+        state.textContent = LABEL[c[0]];
+        state.className = "soc-state is-" + c[0];
+        li.classList.add("is-done");
+        judged++; if (ok) right1++;
+        cntOpen.textContent = ALERTS.length - judged; cntDone.textContent = judged;
+        if (judged === ALERTS.length){
+          result(document.getElementById("ex1Res"), right1 === ALERTS.length ? "ok" : "info",
+            ALERTS.length + "件中 " + right1 + "件 正解。 ",
+            "重要度「高」の定期スキャンは問題なし、「低」の通信は重大でした。表示だけで決めず、参考情報と、同じPC(MKS-ACC-07)のアラート同士のつながりを見るのがコツです。");
+          done1 = true; checkClear();
+        }
+      });
+      acts.appendChild(b);
+    });
+    det.appendChild(acts); det.appendChild(fb);
+
+    row.addEventListener("click", function(){
+      var open = det.hidden;
+      det.hidden = !open; row.setAttribute("aria-expanded", open ? "true" : "false");
+      li.classList.toggle("is-open", open);
+    });
+    li.appendChild(row); li.appendChild(det);
+    list.appendChild(li);
+  });
+
+  /* --- exercise 2: build the escalation note — facts and requests only, no guesses or blame --- */
+  var LINES = [
+    { t: "【発生】12月9日 8:52ごろから", ok: true },
+    { t: "【犯人】海外のハッカー集団による攻撃です", ok: false },
+    { t: "【対象】経理部のPC「MKS-ACC-07」(利用者:田中さん)", ok: true },
+    { t: "【内容】請求書を装ったメールの添付ファイルを開いた直後に、PowerShellが隠れて起動。その後、外部の不審なドメインへ5分おきに通信している", ok: true },
+    { t: "【原因】田中さんの不注意です。厳しく注意してください", ok: false },
+    { t: "【お願い】このPCのLANケーブルを抜くか、Wi-Fiを切って、ネットワークから切り離してください(電源は切らないでください)", ok: true },
+    { t: "【参考】PowerShellとは、Microsoft社が開発した、Windowsを命令で操作するための仕組みで、歴史は……(以下、長い説明)", ok: false },
+    { t: "【次の連絡】調査の結果は、10:00までにあらためてご連絡します", ok: true }
+  ];
+  var WHY_NG = {
+    1: "「犯人」はまだ分かっていません。確かめていない推測を書くと、相手の判断をまちがわせます。",
+    4: "原因も確定していませんし、個人を責める書き方をすると、次から「やらかした」報告が遅れる原因になります。",
+    6: "長い説明は、急いでいる相手の時間をうばいます。必要なら、あとで別に伝えます。"
+  };
+  var box2 = document.getElementById("ex2");
+  LINES.forEach(function(l, i){
+    var lab = el("label");
+    var inp = document.createElement("input"); inp.type = "checkbox"; inp.value = String(i);
+    lab.appendChild(inp); lab.appendChild(el("span", null, l.t));
+    box2.appendChild(lab);
+  });
+  var boxes = Array.prototype.slice.call(box2.querySelectorAll("input"));
+  var res2 = document.getElementById("ex2Res"), bCheck = document.getElementById("ex2Check"), misses = 0;
+  function finish2(kind, head){
+    boxes.forEach(function(b){
+      b.disabled = true;
+      b.checked = LINES[+b.value].ok;
+      b.parentNode.classList.add(LINES[+b.value].ok ? "is-ok" : "is-off");
+    });
+    bCheck.disabled = true; document.getElementById("ex2Hint").disabled = true;
+    var why = "入れるのは「いつ・どれ・何が起きた・何をしてほしい・次はいつ連絡する」の5つです。入れなかった文の理由:" + WHY_NG[1] + WHY_NG[4] + WHY_NG[6];
+    result(res2, kind, head, why);
+    var body = "丸山課長\nカギマル・セキュリティ SOCのマモルです。至急ご確認ください。\n\n";
+    LINES.forEach(function(l){ if (l.ok) body += l.t + "\n"; });
+    document.getElementById("mailBody").textContent = body;
+    document.getElementById("mail").hidden = false;
+    document.getElementById("reply").hidden = false;
+    done2 = true; checkClear();
+  }
+  bCheck.addEventListener("click", function(){
+    var picked = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    if (!picked.length){ result(res2, "info", "まだ選ばれていません。 ", "入れるべき文に、すべてチェックを入れてね。"); return; }
+    var wrong = picked.filter(function(i){ return !LINES[i].ok; });
+    var need = LINES.filter(function(l){ return l.ok; }).length;
+    var rightN = picked.length - wrong.length;
+    if (!wrong.length && rightN === need){ finish2("ok", "正解！ 30秒で読める連絡文になりました。 "); return; }
+    misses++;
+    if (misses >= 3){ finish2("ng", "答えを表示します。 "); return; }
+    var msg = wrong.length ? WHY_NG[wrong[0]] + " " : "";
+    if (rightN < need) msg += "入れるべき文が、あと " + (need - rightN) + " つあります。";
+    result(res2, "ng", "おしい！ ", msg + "(あと " + (3 - misses) + " 回まちがえると、答えが出ます)");
+  });
+  document.getElementById("ex2Hint").addEventListener("click", function(){ document.getElementById("ex2HintText").hidden = false; });
+})();
+</script>
+</body>
+</html>
