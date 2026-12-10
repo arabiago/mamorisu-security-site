@@ -112,7 +112,8 @@ var TOC = [
     { title: "第7章 深掘り調査", href: "soc/chapter7.html", lab: true },
     { title: "第8章 案件にまとめる", href: "soc/chapter8.html", lab: true },
     { title: "第9章 自動化する", href: "soc/chapter9.html", lab: true },
-    { title: "第10章 総合演習", href: "soc/chapter10.html", lab: true }
+    { title: "第10章 総合演習", href: "soc/chapter10.html", lab: true },
+    { title: "修了証", href: "soc/certificate.html" }
   ]}
 ];
 
