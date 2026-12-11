@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第7章 通信をのぞく|はじめてのネットワーク</title>
+<meta name="description" content="古いプリンターの管理画面のパスワードは、通信の中に丸見え？ パケットキャプチャで通信の中身を確かめ、HTTPとHTTPSのちがいを学ぶ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第7章 通信をのぞく</h1>
+  <p class="sub">古いプリンターのパスワードは、通信の中に丸見え？</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと7日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">古いプリンターがやってきた</h2></div>
+  <p>本社の倉庫から運ばれてきたプリンターには、台帳どおり <code>192.168.20.20</code>(名前は <code>printer01</code>)の住所を設定しました。側面には、部長のふせんが貼ってあります。</p>
+  <div class="nw-memo">
+    <h4>ふせん(大川部長の字)</h4>
+    <ul>
+      <li>プリンター管理画面 ユーザー:admin パスワード:本社と同じ</li>
+    </ul>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>「本社と同じ」って……。ふせんも心配ですけど、先輩が気にしていたのは80番のほうですよね？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そう。このプリンターの管理画面は <code>http://</code> だけで、<code>https://</code> に対応していない。そのとき、パスワードがどんな形でネットワークを流れるのか、実際に見てみよう。</p></div>
+  <div class="key k1"><span class="tag">パケットキャプチャ</span><span class="term">通信を記録して、中身を見ること</span><span class="def">ネットワークを流れるパケットを記録して、1つずつ中身を調べること。トラブルの原因探しにも、安全の確認にも使います。代表的な道具は、無料の「Wireshark(ワイヤーシャーク)」です。Linuxでは <code>tcpdump</code> というコマンドもよく使います。</span></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>マモル君のPCでキャプチャを始めてから、マモル君がプリンターの管理画面にログインしてみて。スイッチはほかのPCあての通信を届けないから(第3章)、記録できるのは、ほぼマモル君のPCの通信だけだよ。</p></div>
+  <div class="key k2"><span class="tag">大切な約束</span><span class="term">キャプチャしてよいのは、許可された場所だけ</span><span class="def">キャプチャには、ほかの人の通信の中身が入ることがあります。自分たちが管理するネットワークで、許可を得て、目的を決めて使います。とった記録にもパスワードなどが入っていることがあるので、用がすんだら消します。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">演習1:記録から、パスワードを探そう</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>模擬キャプチャ画面</h3><span>パケットを選ぶと、下に中身が出ます</span></div>
+    <p class="lab-intro">マモル君のPC(<code>192.168.20.103</code>)で記録した通信です。表示をしぼりこんで、プリンターにログインしたときのパケットを探し、送られたパスワードを見つけてください。</p>
+    <div class="opts nw-pick" id="filters" role="group" aria-label="表示のしぼりこみ"></div>
+    <div class="nw-cap">
+      <div class="nw-pkt nw-pkt-head" aria-hidden="true"><span>No.</span><span class="nw-c-ip">送り元</span><span class="nw-c-ip">あて先</span><span>種類</span><span>内容</span></div>
+      <div class="nw-pkts" id="pkts" role="group" aria-label="記録したパケットの一覧"></div>
+    </div>
+    <div class="pt-term" aria-label="選んだパケットの中身"><div class="term-out" id="detail" aria-live="polite"><div class="t-dim">(パケットを選ぶと、ここに層ごとの中身が出ます)</div></div></div>
+    <div class="btns nw-answer">
+      <label for="pw">見つけたパスワード</label>
+      <input class="nw-input" id="pw" type="text" autocomplete="off" spellcheck="false">
+      <button class="btn" type="button" id="pwCheck">答え合わせ</button>
+      <button class="btn ghost" type="button" id="pwHint">ヒントを見る</button>
+    </div>
+    <p class="res info" id="pwHintText" hidden><b>ヒント:</b>「HTTP」でしぼりこむと、ブラウザとプリンターのやりとりだけになります。ログインの情報を送るのは、ページを受け取るとき(GET)ではなく、入力した内容を送るとき(POST)です。</p>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>パスワードが、そのまま書いてある……。しかも「本社と同じ」パスワードだから、本社のプリンターにも入れちゃいますね。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>HTTPは、はがきと同じ。途中で記録できる人なら、だれでも読める。今日はマモル君が自分の通信を見ただけだけど、もしLANの中に悪い人の機器がいて、第3章のARPのなりすましで通信を横取りしていたら……。</p></div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>ログインした瞬間に、パスワードを持っていかれる……。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">HTTPSは、封筒に入れて送る</h2></div>
+  <div class="key k3"><span class="tag">HTTPS と TLS</span><span class="term">暗号化したHTTP</span><span class="def">HTTPSは、HTTPのやりとりを「TLS」というしくみで暗号化したものです。TLSは、はじめに相手とあいさつ(ハンドシェイク)をして、2人だけが知る鍵を決め、その鍵で中身を暗号化します。ポート番号は、ふつう443番です。</span></div>
+  <div class="keys">
+    <div class="keybox"><b>暗号化</b><span>途中で記録されても、鍵を持っていない人には、中身が意味のない文字のならびにしか見えません。</span></div>
+    <div class="keybox"><b>証明書</b><span>サーバーの「身分証」。ブラウザは、相手が本物の fs01 なのかを証明書で確かめます。にせのサーバーにつながると、警告が出ます(第5章のにせのDNSへの守りにもなります)。</span></div>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>くらべるために、第6章でHTTPSだけにした fs01 の管理画面にログインして、同じようにキャプチャしてみたよ。ただし、封筒に入れても、<strong>封筒の表に書いてあることは見える</strong>。そこに注意して見てね。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:HTTPSで、見えるもの・見えないもの</h2></div>
+  <div class="pt-term pt-term-static" aria-label="HTTPSでログインしたときのキャプチャ">
+    <div class="term-out"><div class="t-dim">No.  送り元            あて先            種類  内容</div><div>21   192.168.20.103  192.168.20.10    TCP   52410 → 443 [SYN]</div><div>22   192.168.20.10   192.168.20.103   TCP   443 → 52410 [SYN, ACK]</div><div>23   192.168.20.103  192.168.20.10    TCP   52410 → 443 [ACK]</div><div class="t-note">24   192.168.20.103  192.168.20.10    TLS   Client Hello (サーバー名: fs01.kagimaru.internal)</div><div>25   192.168.20.10   192.168.20.103   TLS   Server Hello, Certificate, ...</div><div>26   192.168.20.103  192.168.20.10    TLS   Application Data (812 バイト)</div><div>27   192.168.20.10   192.168.20.103   TLS   Application Data (4,630 バイト)</div><div class="t-dim">--- No.26 の中身 ---</div><div class="t-err">17 03 03 03 27 8f 1c e2 49 b0 7a 55 d3 0e 9c 41 ...(意味のない数字がつづく)</div></div>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>途中で記録した人に、見える？ 見えない？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <ol class="nw-reqs" id="seen"></ol>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">セキュリティの目:プリンターをどうする？</h2></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>このプリンター、どうしましょう。HTTPSに対応していないなら、捨てるしかないんですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>いきなり捨てなくても、できることはある。順に考えよう。</p></div>
+  <div class="todo">
+    <h3>古いプリンターへの対策</h3>
+    <ol class="pt-rules">
+      <li><b>更新を確かめる</b>:メーカーの新しいソフト(ファームウェア)で、HTTPSに対応できないか調べる</li>
+      <li><b>パスワードを変える</b>:本社と同じパスワードはやめて、この機器だけの強いパスワードにする。本社のプリンターも変える。ふせんははがす</li>
+      <li><b>管理画面を使える人をしぼる</b>:インフラチームのPCからだけ、80番に届くようにする(第8章)</li>
+      <li><b>サポートが終わっていたら、買いかえる</b>:弱点が見つかっても直してもらえない機器は、使いつづけるほど危なくなる</li>
+    </ol>
+  </div>
+  <div class="ways">
+    <div class="way"><b>平文の通信を見つける</b><span>FTP・Telnet・HTTPなど、暗号化されない通信がないか、ときどきキャプチャで確かめる</span></div>
+    <div class="way"><b>使い回しをしない</b><span>同じパスワードを使い回すと、1か所から漏れたとき、全部に入られてしまう</span></div>
+    <div class="way"><b>キャプチャは強い道具</b><span>許可された場所でだけ使う。記録にはパスワードが入りうるので、用がすんだら消す</span></div>
+  </div>
+  <p>調べてみると、このプリンターは新しいファームウェアでHTTPSに対応できました。マモル君は更新したうえでパスワードを変え、本社にも連絡しました。80番の管理画面は止め、変更内容を台帳に記録しました。</p>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>パケットキャプチャ(Wireshark・tcpdump など)で、通信の中身を層ごとに確かめられる。使うのは許可された場所だけ</li>
+      <li>HTTPなど暗号化しない通信は、パスワードも中身もそのまま流れる</li>
+      <li>HTTPSはTLSで中身を暗号化し、証明書で相手が本物かを確かめる</li>
+      <li>HTTPSでも、相手のIPアドレス・ポート・サーバー名・データの量などは見える</li>
+      <li>古い機器は、更新・パスワード変更・使える人をしぼる・買いかえ、の順に考える</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">NO_PLAINTEXT</code>
+    <span class="note">第7章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>いやあ、ふせんの件は面目ない！ ところで、開設したらお客さんも来るから、会議室でお客さん用のWi-Fiも使えるようにしてほしいんだ。あ、社員とは分けてね！</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>「分けてね」。いよいよ、守りのしくみを作るときが来たね。第6章と第7章で「しぼる」と言っていた宿題も、まとめて片づけよう。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第8章 分けて守る へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 7: mock packet capture (filter, inspect layers, find the cleartext password) + what HTTPS hides → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "NO_PLAINTEXT";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 8 exists */
+  var next = $("next"), c8 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c8 = c.pages[8]; });
+  if (c8 && c8.href){ next.href = "../" + c8.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第8章 分けて守る(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false};
+  var STEPS = {e1:"演習1:キャプチャから、送られたパスワードを見つける", e2:"演習2:HTTPSで、見えるもの・見えないものを答える"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: the capture. All addresses and the password are fictional ---- */
+  var ME = "192.168.20.103", PR = "192.168.20.20", DNS = "192.168.10.53", KT = "192.168.10.50";
+  var MAC_ME = "02-11-22-33-44-67", MAC_GW = "02-11-22-33-44-01", MAC_PR = "02-11-22-33-44-14";
+  var PASS = "Kagimaru2019";
+  function eth(s, d){ return ["イーサネット", "送り元MAC " + s + "  →  あて先MAC " + d]; }
+  function ip(s, d){ return ["IP", "送り元 " + s + "  →  あて先 " + d]; }
+  function tcp(s, d, f){ return ["TCP", "送り元ポート " + s + "  →  あて先ポート " + d + (f ? "  [" + f + "]" : "")]; }
+  function udp(s, d){ return ["UDP", "送り元ポート " + s + "  →  あて先ポート " + d]; }
+  var PKTS = [
+    { src: ME, dst: DNS, proto: "DNS", info: "問い合わせ printer01.kagimaru.internal の住所は？",
+      layers: [eth(MAC_ME, MAC_GW), ip(ME, DNS), udp(51022, 53), ["DNS", "問い合わせ: printer01.kagimaru.internal (Aレコード)"]] },
+    { src: DNS, dst: ME, proto: "DNS", info: "答え printer01.kagimaru.internal = 192.168.20.20",
+      layers: [eth(MAC_GW, MAC_ME), ip(DNS, ME), udp(53, 51022), ["DNS", "答え: printer01.kagimaru.internal → 192.168.20.20"]] },
+    { src: "02-11-22-33-44-69", dst: "全員", proto: "ARP", info: "192.168.20.1 の人はだれ？ 192.168.20.105 に教えて",
+      layers: [["イーサネット", "送り元MAC 02-11-22-33-44-69  →  あて先MAC FF-FF-FF-FF-FF-FF(ブロードキャスト)"], ["ARP", "要求: 192.168.20.1 の人はだれ？ 192.168.20.105 に教えて"], ["メモ", "となりのPCのARP。ブロードキャストなので、マモル君のPCにも届いた(第3章)"]] },
+    { src: ME, dst: PR, proto: "TCP", info: "52344 → 80 [SYN]",
+      layers: [eth(MAC_ME, MAC_PR), ip(ME, PR), tcp(52344, 80, "SYN"), ["メモ", "3回のあいさつの1回目(第6章)"]] },
+    { src: PR, dst: ME, proto: "TCP", info: "80 → 52344 [SYN, ACK]",
+      layers: [eth(MAC_PR, MAC_ME), ip(PR, ME), tcp(80, 52344, "SYN, ACK")] },
+    { src: ME, dst: PR, proto: "TCP", info: "52344 → 80 [ACK]",
+      layers: [eth(MAC_ME, MAC_PR), ip(ME, PR), tcp(52344, 80, "ACK")] },
+    { src: ME, dst: PR, proto: "HTTP", info: "GET /login.html",
+      layers: [eth(MAC_ME, MAC_PR), ip(ME, PR), tcp(52344, 80), ["HTTP", "GET /login.html HTTP/1.1\nHost: printer01.kagimaru.internal"]] },
+    { src: PR, dst: ME, proto: "HTTP", info: "200 OK (ログイン画面のページ)",
+      layers: [eth(MAC_PR, MAC_ME), ip(PR, ME), tcp(80, 52344), ["HTTP", "HTTP/1.1 200 OK\nContent-Type: text/html\n\n<form action=\"/login.cgi\" method=\"post\"> ユーザー名 … パスワード …"]] },
+    { src: ME, dst: KT, proto: "TLS", info: "Application Data(勤怠システム)",
+      layers: [eth(MAC_ME, MAC_GW), ip(ME, KT), tcp(52288, 443), ["TLS", "Application Data(暗号化されていて、中身は読めない)"], ["メモ", "裏で開いていた勤怠システムの通信。HTTPSなので読めない"]] },
+    { src: ME, dst: PR, proto: "HTTP", info: "POST /login.cgi",
+      layers: [eth(MAC_ME, MAC_PR), ip(ME, PR), tcp(52344, 80), ["HTTP", "POST /login.cgi HTTP/1.1\nHost: printer01.kagimaru.internal\nContent-Type: application/x-www-form-urlencoded\n\nuser=admin&password=" + PASS]] , key: true },
+    { src: PR, dst: ME, proto: "HTTP", info: "302 Found (管理画面へ移動)",
+      layers: [eth(MAC_PR, MAC_ME), ip(PR, ME), tcp(80, 52344), ["HTTP", "HTTP/1.1 302 Found\nLocation: /admin/top.html\nSet-Cookie: session=7f3a91…"]] }
+  ];
+  var FILTERS = ["すべて", "DNS", "ARP", "TCP", "HTTP", "TLS"];
+  var filter = "すべて", sel = -1, sawPost = false;
+  var fb = $("filters");
+  FILTERS.forEach(function(f){
+    var b = el("button", "opt", f); b.type = "button"; b.setAttribute("aria-pressed", f === filter ? "true" : "false");
+    b.addEventListener("click", function(){
+      filter = f;
+      fb.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      renderPkts();
+    });
+    fb.appendChild(b);
+  });
+  function renderPkts(){
+    var box = $("pkts"); box.textContent = "";
+    PKTS.forEach(function(p, i){
+      if (filter !== "すべて" && p.proto !== filter) return;
+      var b = el("button", "nw-pkt"); b.type = "button";
+      b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+      b.appendChild(el("span", null, String(i + 1)));
+      b.appendChild(el("span", "nw-c-ip", p.src));
+      b.appendChild(el("span", "nw-c-ip", p.dst));
+      b.appendChild(el("span", null, p.proto));
+      b.appendChild(el("span", null, p.info));
+      b.setAttribute("aria-label", "No." + (i + 1) + " " + p.proto + " " + p.src + " から " + p.dst + " へ。" + p.info);
+      b.addEventListener("click", function(){ sel = i; renderPkts(); showDetail(i); });
+      box.appendChild(b);
+    });
+    if (!box.children.length) box.appendChild(el("p", "note", "(この種類のパケットはありません)"));
+  }
+  function showDetail(i){
+    var d = $("detail"); d.textContent = "";
+    d.appendChild(el("div", "t-dim", "No." + (i + 1) + " の中身(外側の層から順に)"));
+    PKTS[i].layers.forEach(function(l){
+      d.appendChild(el("div", "t-dir", "▼ " + l[0]));
+      l[1].split("\n").forEach(function(t){ d.appendChild(el("div", PKTS[i].key && t.indexOf("password=") !== -1 ? "t-note" : "", "   " + t)); });
+    });
+    if (PKTS[i].key) sawPost = true;
+  }
+  renderPkts();
+  var pwMiss = 0;
+  $("pwCheck").addEventListener("click", function(){
+    var v = $("pw").value.trim();
+    if (!v){ result($("ex1Res"), "info", "まだ入力していません。 ", "パケットの中身から、パスワードを探してみましょう。"); return; }
+    if (v === PASS){
+      $("pw").disabled = true; $("pwCheck").disabled = true; $("pwHint").disabled = true;
+      result($("ex1Res"), "ok", "正解！ ", "No.10 の POST /login.cgi の中に「user=admin&password=" + PASS + "」と、そのまま書かれていました。HTTPでは、入力したパスワードが暗号化されずに流れます。");
+      $("after1").hidden = false;
+      finish("e1");
+      return;
+    }
+    pwMiss++;
+    if (v === "admin"){ result($("ex1Res"), "ng", "それはユーザー名です。 ", "「password=」のあとに書かれている文字を探しましょう。"); return; }
+    result($("ex1Res"), "ng", "ちがうようです。 ", sawPost ? "大文字・小文字も正確に入力してください。「password=」のあとから、行の終わりまでです。" : "まだ、ログインの情報を送ったパケットを見ていないようです。「ヒントを見る」も使ってみましょう。");
+    if (pwMiss >= 2) $("pwHintText").hidden = false;
+  });
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") $("pwCheck").click(); });
+  $("pwHint").addEventListener("click", function(){ $("pwHintText").hidden = false; });
+
+  /* ---- exercise 2: what an eavesdropper still sees with HTTPS ---- */
+  var SEEN = ["見える", "見えない"];
+  var ITEMS = [
+    { q: "通信の相手のIPアドレス(192.168.20.10)", ans: 0,
+      why: "IPの荷札は暗号化の外側にあります。そうでないと、途中のルーターが届けられません。封筒の表に書いた住所と同じです。" },
+    { q: "相手のポート番号(443)", ans: 0,
+      why: "TCPの荷札も暗号化の外側にあるので見えます。443番なら、HTTPSだろうと見当がつきます。" },
+    { q: "つないだサーバーの名前(fs01.kagimaru.internal)", ans: 0,
+      why: "TLSのあいさつ(Client Hello)で、どのサーバーとつなぎたいかを名前で伝えるので、ふつうは見えます。DNSの問い合わせからも分かります。" },
+    { q: "ログイン画面で入力したパスワード", ans: 1,
+      why: "HTTPのやりとりは、まるごとTLSで暗号化されるので、パスワードは読めません。" },
+    { q: "開いたページのURLの後半(/admin/users.html など)", ans: 1,
+      why: "「どのページをください」というHTTPの中身も暗号化されるので、サーバー名より後ろのURLは見えません。" },
+    { q: "やりとりしたデータのおおよその量と時刻", ans: 0,
+      why: "パケットの大きさや数、送った時刻は見えます。中身は読めなくても、「いつ、どのくらい通信したか」は分かってしまいます。" }
+  ];
+  var list = $("seen"), judged = 0, right = 0;
+  ITEMS.forEach(function(r, i){
+    var li = el("li", "nw-req");
+    li.appendChild(el("p", "nw-req-q", r.q));
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", r.q + " は見える？");
+    var f = el("p", "fb"); f.hidden = true;
+    SEEN.forEach(function(o, k){
+      var b = el("button", "opt", o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === r.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[r.ans].classList.add("is-ok");
+        f.hidden = false; f.className = "fb " + (ok ? "ok" : "ng"); f.textContent = "";
+        f.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + SEEN[r.ans] + "」。 "));
+        f.appendChild(document.createTextNode(r.why));
+        judged++; if (ok) right++;
+        if (judged === ITEMS.length){
+          result($("ex2Res"), right === ITEMS.length ? "ok" : "info", ITEMS.length + "問中 " + right + "問 正解。 ",
+            "HTTPSで守られるのは「中身」です。だれと、いつ、どのくらい通信したかは見えるので、それも頭に入れておきましょう。");
+          finish("e2");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(f);
+    list.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

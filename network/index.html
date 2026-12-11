@@ -163,7 +163,7 @@
   </div>
   <div class="pt-goal">
     <h3>フラグを集めよう</h3>
-    <p>章をクリアするたびにフラグがもらえます。10個すべて集めると、修了証を受け取れるようになる予定です。</p>
+    <p>章をクリアするたびにフラグがもらえます。10個すべて集めると、修了証を受け取れます。</p>
     <div class="pt-badges" id="badges"></div>
     <p class="note" id="badgeNote"></p>
   </div>
@@ -180,7 +180,7 @@
 (function(){
   var FLAG_KEY = "net-flags-v1", FLAG = "PLAN_BEFORE_PLUG";
   /* one slot per chapter (0–9); a name is filled in once that chapter exists */
-  var FLAGS = ["PLAN_BEFORE_PLUG", "LAYER_BY_LAYER", "SUBNET_PLANNER", "WHO_HAS_IT", "NEXT_HOP", "", "", "", "", ""];
+  var FLAGS = ["PLAN_BEFORE_PLUG", "LAYER_BY_LAYER", "SUBNET_PLANNER", "WHO_HAS_IT", "NEXT_HOP", "NAMES_AND_NUMBERS", "CLOSE_THE_DOORS", "NO_PLAINTEXT", "DEFAULT_DENY", "CONNECTED_AND_SECURE"];
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }

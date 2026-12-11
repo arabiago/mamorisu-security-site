@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第5章 自動で決める・名前で呼ぶ|はじめてのネットワーク</title>
+<meta name="description" content="30台のPCを、つなぐだけで使えるようにしたい。住所を自動で配るDHCPと、名前を住所に変えるDNSを学び、社内システムが名前で開けない原因を探す。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第5章 自動で決める・名前で呼ぶ</h1>
+  <p class="sub">PCをつなぐだけで、住所も名前も使えるようにする</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと14日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">30台を、1台ずつ？</h2></div>
+  <p>第2オフィスの床には、箱に入ったままの新しいPCが30台ならんでいます。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>IPアドレス、サブネットマスク、デフォルトゲートウェイ……。30台に打ちこむのは大変だし、また0を打ちわすれそうです。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第3章の打ちまちがいを思い出すよね。だから、ふつうのPCには手で設定しない。<b>DHCP</b>にまかせるんだ。</p></div>
+  <div class="key k1"><span class="tag">DHCP</span><span class="term">ディーエイチシーピー。住所を自動で配るしくみ</span><span class="def">ネットワークにつながったPCに、DHCPサーバーが「IPアドレス・サブネットマスク・デフォルトゲートウェイ・DNSサーバー」などをまとめて貸し出すしくみ。住所は「リース(貸し出し)期間」が決まっていて、使わなくなった住所は回収され、ほかのPCに貸し出されます。</span></div>
+  <div class="todo">
+    <h3>PCが住所を借りるまで(4つのやりとり)</h3>
+    <ol class="pt-rules">
+      <li><b>さがす(Discover)</b>:PC「だれか住所を貸してくれませんか？」(まだ住所がないので、ブロードキャストで全員に)</li>
+      <li><b>申し出る(Offer)</b>:DHCPサーバー「192.168.20.103 はどうですか？ ゲートウェイはこれ、DNSサーバーはこれです」</li>
+      <li><b>お願いする(Request)</b>:PC「では、192.168.20.103 をお借りします」</li>
+      <li><b>認める(Ack)</b>:DHCPサーバー「どうぞ。期限は8日間です」</li>
+    </ol>
+  </div>
+  <p>英語の頭文字をとって「DORA(ドーラ)」とおぼえます。最初の問い合わせはブロードキャストなので、ルーターをこえられません。そのため、DHCPサーバーは第2オフィスの中に置きます(ここでは、第2オフィスのルーターがDHCPサーバーを兼ねます)。</p>
+  <p class="note">※Windowsでは <code>ipconfig /release</code> で借りている住所を返し、<code>ipconfig /renew</code> で借りなおせます。</p>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">名前で呼ぶ</h2></div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>それで、勤怠システムの件なんだけど。ブラウザに <code>kintai.kagimaru.internal</code> って打つと「このサイトにアクセスできません」って出るんだよ。この前は開けたのにねえ。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>あのときは、ぼくが <code>192.168.10.50</code> って、住所を直接打ったんです。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>人は名前のほうが覚えやすい。でもネットワークは、住所がないと届けられない。名前を住所に変えてくれるのが<b>DNS</b>だよ。第0章の演習で、ページを開く最初の仕事として出てきたね。</p></div>
+  <div class="key k2"><span class="tag">DNS</span><span class="term">ディーエヌエス。名前と住所の電話帳</span><span class="def">「kintai.kagimaru.internal の住所は？」と聞くと、「192.168.10.50 です」と答えてくれるしくみ。PCは、DHCPなどで教えてもらった<b>DNSサーバー</b>に問い合わせます。DNSサーバーは、自分が知らない名前なら、ほかのDNSサーバーに次々とたずねて調べてくれます。</span></div>
+  <div class="keys">
+    <div class="keybox"><b>社内DNSサーバー</b><span>カギマル・セキュリティでは、本社に社内用のDNSサーバー(<code>192.168.10.53</code>)があります。社内の名前(〜.kagimaru.internal)も、インターネットの名前も答えられます。</span></div>
+    <div class="keybox"><b>プロバイダーのDNSサーバー</b><span>インターネットの名前なら答えてくれますが、カギマル・セキュリティの社内の名前は知りません。</span></div>
+    <div class="keybox"><b>nslookup</b><span>DNSサーバーに名前を問い合わせるコマンド。Windowsでも Linuxでも使えます(Linuxでは <code>dig</code> もよく使います)。<code>nslookup 名前 DNSサーバー</code> のように、問い合わせ先を指定することもできます。</span></div>
+  </div>
+  <p class="note">※「.internal」は、社内だけで使う名前のために用意された、インターネットでは使われない名前です。</p>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:勤怠システムが、名前で開かない</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第4章で手で設定したPC-Aで、調べてみよう。今回も、下の層から。住所で届くかを確かめてから、名前の問題を調べるんだ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>調べるコマンドを選んで、実行しよう</h3><span>どの順でも実行できます</span></div>
+    <p class="lab-intro">ボタンを押すと、模擬画面に結果が出ます。3つ以上調べると、原因を答えられるようになります。</p>
+    <div class="opts" id="cmds" role="group" aria-label="調べるコマンド"></div>
+    <div class="pt-term" aria-label="調べた結果"><div class="term-out" id="out" aria-live="polite"><div class="t-dim">(ここに結果が出ます)</div></div></div>
+  </div>
+  <div class="lab" id="causeBox" hidden>
+    <div class="lab-head"><h3>原因はどれ？</h3><span>まちがえても、もう一度選べます</span></div>
+    <div class="opts" id="cause" role="group" aria-label="原因の候補"></div>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after1" hidden>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>手で設定したとき、DNSサーバーの欄にプロバイダーの住所を入れちゃっていました……。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ニュースサイトは開けるから、気づきにくいんだよね。PC-Aだけ直してもいいけど、どうせなら<strong>DHCPで正しいDNSサーバーを配れば</strong>、30台まとめて直る。次は、DHCPサーバーの設定を作ろう。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習2:DHCPサーバーの設定を作ろう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第2章で決めた番号の決まりを思い出して。<code>.1</code> がルーター、<code>.2〜.9</code> がネットワーク機器、<code>.10〜.49</code> がサーバーとプリンター、<code>.100〜.199</code> が社員のPCだったね。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>第2オフィスのDHCPサーバーに、何を設定する？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <ol class="nw-reqs" id="dhcp"></ol>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <div class="tablewrap">
+      <table class="vs">
+        <caption class="note">第2オフィスのDHCPサーバーの設定(完成)</caption>
+        <thead><tr><th scope="col">項目</th><th scope="col">設定</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">配る住所の範囲</th><td><code>192.168.20.100</code> 〜 <code>192.168.20.199</code>(100個)</td></tr>
+          <tr><th scope="row">サブネットマスク</th><td><code>255.255.255.0</code></td></tr>
+          <tr><th scope="row">デフォルトゲートウェイ</th><td><code>192.168.20.1</code></td></tr>
+          <tr><th scope="row">DNSサーバー</th><td><code>192.168.10.53</code>(本社の社内DNSサーバー)</td></tr>
+          <tr><th scope="row">DNSドメイン名</th><td><code>kagimaru.internal</code></td></tr>
+          <tr><th scope="row">リース期間</th><td>8日間</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>新しいPCをつないで <code>ipconfig /all</code> を実行すると、DHCPから借りた設定が確かめられます。</p>
+    <div class="pt-term pt-term-static" aria-label="ipconfig /all の結果(一部)">
+      <div class="term-out"><div class="t-cmd">C:\Users\new-pc&gt; ipconfig /all</div><div>   接続固有の DNS サフィックス . . . . : kagimaru.internal</div><div>   DHCP 有効 . . . . . . . . . . . . . : はい</div><div>   IPv4 アドレス . . . . . . . . . . . : 192.168.20.103(優先)</div><div>   サブネット マスク . . . . . . . . . : 255.255.255.0</div><div>   デフォルト ゲートウェイ . . . . . . : 192.168.20.1</div><div>   DHCP サーバー . . . . . . . . . . . : 192.168.20.1</div><div>   DNS サーバー. . . . . . . . . . . . : 192.168.10.53</div></div>
+    </div>
+    <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>おお、つないだだけで勤怠システムが開いた！ しかも <code>kintai</code> って短く打っても開くよ！</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>DHCPで「kagimaru.internal」というドメイン名も配ったからです。短い名前を打つと、PCが後ろに「.kagimaru.internal」をつけて問い合わせてくれるんですよ。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">セキュリティの目:配られた設定を、PCは信じる</h2></div>
+  <p>PCは、DHCPで配られたゲートウェイやDNSサーバーを、そのまま使います。DNSの答えも、そのまま信じて接続します。便利な反面、ここをねらわれると、通信の行き先を丸ごと変えられてしまいます。</p>
+  <details class="pt-think">
+    <summary>考えてみよう:LANの中に、悪い人の「にせのDHCPサーバー」があったら？(考えたら開く)</summary>
+    <p>にせのDHCPサーバーが先に返事をすると、PCは「ゲートウェイは悪い人の機器」「DNSサーバーは悪い人の用意したもの」という設定を受け取ってしまいます。すると、外への通信が悪い人の機器を通ったり、<code>kintai</code> を開いたつもりで、にせのサイトに連れていかれたりします。わざとでなくても、だれかが家庭用のWi-Fiルーターを社内につなぐと、それがDHCPサーバーとして動きだして、まわりのPCがつながらなくなる事故もよく起きます。</p>
+  </details>
+  <div class="ways">
+    <div class="way"><b>勝手な機器を入れない</b><span>空いているポートを止める(第3章)。業務用のスイッチには、決めたポートからのDHCPの返事だけを通す機能もある</span></div>
+    <div class="way"><b>貸し出し記録を見る</b><span>DHCPサーバーには、どのMACアドレスにどの住所を貸したかの記録が残る。台帳にない機器に気づける</span></div>
+    <div class="way"><b>DNSの答えを確かめる</b><span>HTTPSなら、にせのサイトに連れていかれても、証明書の警告で気づける(第7章)</span></div>
+  </div>
+  <p>また、社内のDNSサーバーには、サーバーの名前と住所がずらりと登録されています。これも「宝の地図」の一つです。社内の名前は、社外から問い合わせても答えないようにしておきます。</p>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>DHCPは、IPアドレス・サブネットマスク・ゲートウェイ・DNSサーバーなどを、PCに自動で貸し出す(DORA)</li>
+      <li>DHCPで配る範囲は、ルーターやサーバーなど、住所を固定する機器とぶつからないようにする</li>
+      <li>DNSは名前を住所に変えるしくみ。社内の名前は、社内DNSサーバーでなければ答えられない</li>
+      <li>「住所なら届くのに、名前だと届かない」ときは、DNSをうたがう(nslookup で確かめる)</li>
+      <li>PCは配られた設定とDNSの答えを信じるので、にせのDHCPサーバーやDNSに注意する</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">NAMES_AND_NUMBERS</code>
+    <span class="note">第5章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <p>数日後、第2オフィスにファイルサーバーが届きました。</p>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>業者さんが「すぐ使えるように、全部設定済みです！」って言ってたよ。親切だよねえ。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>「全部」……ね。つなぐ前に、何の扉が開いているか、確かめておこうか。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第6章 開いている扉 へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 5: troubleshoot a name that won't resolve + build the DHCP scope → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "NAMES_AND_NUMBERS";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 6 exists */
+  var next = $("next"), c6 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c6 = c.pages[6]; });
+  if (c6 && c6.href){ next.href = "../" + c6.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第6章 開いている扉(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false};
+  var STEPS = {e1:"演習1:勤怠システムが名前で開かない原因を見つける", e2:"演習2:DHCPサーバーの設定を作る"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: mock commands on PC-A (hand-configured in chapter 4, DNS pointing at the provider) ---- */
+  function line(cls, t){ return {cls: cls, t: t}; }
+  var CMDS = [
+    { label: "ping 192.168.10.50", out: [
+        line("t-cmd", "C:\\Users\\mamoru> ping 192.168.10.50"),
+        line("t-open", "192.168.10.50 からの応答: バイト数 =32 時間 =5ms TTL=126"),
+        line("t-open", "192.168.10.50 からの応答: バイト数 =32 時間 =5ms TTL=126"),
+        line("t-note", "→ 住所でなら、勤怠サーバーまで届いている(第4章で直した道はOK)")] },
+    { label: "ipconfig /all", out: [
+        line("t-cmd", "C:\\Users\\mamoru> ipconfig /all"),
+        line("", "   DHCP 有効 . . . . . . . . . . . . . : いいえ"),
+        line("", "   IPv4 アドレス . . . . . . . . . . . : 192.168.20.100"),
+        line("", "   デフォルト ゲートウェイ . . . . . . : 192.168.20.1"),
+        line("t-err", "   DNS サーバー. . . . . . . . . . . . : 203.0.113.53"),
+        line("t-note", "→ 手で設定したPC。DNSサーバーは 203.0.113.53……これはだれ？")] },
+    { label: "nslookup kintai.kagimaru.internal", out: [
+        line("t-cmd", "C:\\Users\\mamoru> nslookup kintai.kagimaru.internal"),
+        line("", "サーバー:  dns.provider.example"),
+        line("", "Address:  203.0.113.53"),
+        line("t-err", "*** dns.provider.example が kintai.kagimaru.internal を見つけられません: Non-existent domain"),
+        line("t-note", "→ 問い合わせ先はプロバイダーのDNSサーバー。「そんな名前はない」と言われた")] },
+    { label: "nslookup news.example.jp", out: [
+        line("t-cmd", "C:\\Users\\mamoru> nslookup news.example.jp"),
+        line("", "サーバー:  dns.provider.example"),
+        line("", "Address:  203.0.113.53"),
+        line("", "権限のない回答:"),
+        line("t-open", "名前:    news.example.jp"),
+        line("t-open", "Address:  198.51.100.7"),
+        line("t-note", "→ インターネットの名前なら、答えてくれる")] },
+    { label: "nslookup kintai.kagimaru.internal 192.168.10.53", out: [
+        line("t-cmd", "C:\\Users\\mamoru> nslookup kintai.kagimaru.internal 192.168.10.53"),
+        line("", "サーバー:  dns01.kagimaru.internal"),
+        line("", "Address:  192.168.10.53"),
+        line("t-open", "名前:    kintai.kagimaru.internal"),
+        line("t-open", "Address:  192.168.10.50"),
+        line("t-note", "→ 本社の社内DNSサーバーに聞くと、正しい住所が返ってきた")] }
+  ];
+  var nRan = 0, ran = {}, out = $("out"), first = true;
+  CMDS.forEach(function(c, i){
+    var b = el("button", "opt mono", c.label); b.type = "button";
+    b.addEventListener("click", function(){
+      if (first){ out.textContent = ""; first = false; }
+      c.out.forEach(function(l){ out.appendChild(el("div", l.cls, l.t)); });
+      out.appendChild(el("div", "t-dim", " "));
+      out.scrollTop = out.scrollHeight;
+      if (!ran[i]){ ran[i] = true; nRan++; b.classList.add("is-ok"); }
+      if (nRan >= 3) $("causeBox").hidden = false;
+    });
+    $("cmds").appendChild(b);
+  });
+  var CAUSE = [
+    { t: "勤怠サーバーが止まっている", ok: false, why: "住所(192.168.10.50)への ping には返事があります。サーバーは動いています。" },
+    { t: "本社への道(ルート)がない", ok: false, why: "住所でなら本社の勤怠サーバーまで届いているので、第4章で直した道は使えています。" },
+    { t: "PCのDNSサーバーが、社内の名前を知らないプロバイダーのものになっている", ok: true, why: "PC-AのDNSサーバーは、プロバイダーの 203.0.113.53 でした。インターネットの名前は答えられますが、社内の名前 kintai.kagimaru.internal は知りません。本社の社内DNSサーバー(192.168.10.53)に聞けば、正しい住所が返ってきます。" },
+    { t: "ブラウザがこわれている", ok: false, why: "ニュースサイトの名前は調べられていて、問題は「社内の名前」だけで起きています。ブラウザではなく、名前を調べる係(DNS)をうたがいましょう。" }
+  ];
+  CAUSE.forEach(function(c){
+    var b = el("button", "opt", c.t); b.type = "button";
+    b.addEventListener("click", function(){
+      if (c.ok){
+        $("cause").querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add("is-ok");
+        result($("ex1Res"), "ok", "正解！ ", c.why);
+        $("after1").hidden = false;
+        finish("e1");
+      } else {
+        b.disabled = true; b.classList.add("is-ng");
+        result($("ex1Res"), "ng", "ちがうようです。 ", c.why);
+      }
+    });
+    $("cause").appendChild(b);
+  });
+
+  /* ---- exercise 2: the DHCP scope, one setting at a time ---- */
+  var SET = [
+    { q: "配る住所の範囲", sub: "社員のPCに貸し出すIPアドレス", opts: ["192.168.20.1 〜 192.168.20.254", "192.168.20.100 〜 192.168.20.199", "192.168.10.100 〜 192.168.10.199"], ans: 1, mono: true,
+      why: "番号の決まりで、社員のPCは .100〜.199 でした。.1〜.254 全部を配ると、ルーター(.1)やファイルサーバーと同じ住所をPCに貸してしまい、ぶつかります。192.168.10.〜 は本社のネットワークです。" },
+    { q: "デフォルトゲートウェイ", sub: "ほかのネットワークあてのとき、PCがわたす先", opts: ["192.168.20.1", "203.0.113.1", "配らない"], ans: 0, mono: true,
+      why: "第4章で設定したとおり、第2オフィスのルーターの内側 192.168.20.1 です。配らないと、第4章の最初と同じく、ほかのネットワークに届きません。" },
+    { q: "DNSサーバー", sub: "PCが名前を問い合わせる先", opts: ["192.168.10.53(本社の社内DNSサーバー)", "203.0.113.53(プロバイダーのDNSサーバー)"], ans: 0,
+      why: "社内の名前もインターネットの名前も答えられる、本社の社内DNSサーバーを配ります。プロバイダーのものを配ると、演習1と同じことが30台で起きます。" },
+    { q: "ファイルサーバーとプリンターの住所", sub: "ほかのPCから使われる機器", opts: ["DHCPで、毎回自動でもらう", "決めた住所(.10〜.49)に固定する"], ans: 1,
+      why: "ほかのPCが「この住所のプリンターに印刷」のように使う機器は、住所が変わると困ります。そこで、DHCPで配る範囲の外の住所に固定します(DHCPサーバーで「この機器にはいつもこの住所」と予約する方法もあります)。" }
+  ];
+  var list = $("dhcp"), judged = 0, right = 0;
+  SET.forEach(function(r, i){
+    var li = el("li", "nw-req");
+    var q = el("p", "nw-req-q", r.q); q.appendChild(el("small", null, r.sub));
+    li.appendChild(q);
+    var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", r.q);
+    var fb = el("p", "fb"); fb.hidden = true;
+    r.opts.forEach(function(o, k){
+      var b = el("button", "opt" + (r.mono ? " mono" : ""), o); b.type = "button";
+      b.addEventListener("click", function(){
+        var ok = k === r.ans;
+        acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        b.classList.add(ok ? "is-ok" : "is-ng");
+        if (!ok) acts.children[r.ans].classList.add("is-ok");
+        fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+        fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + r.opts[r.ans] + "」。 "));
+        fb.appendChild(document.createTextNode(r.why));
+        judged++; if (ok) right++;
+        if (judged === SET.length){
+          result($("ex2Res"), right === SET.length ? "ok" : "info", SET.length + "問中 " + right + "問 正解。 ",
+            "DHCPサーバーの設定ができました。これで、PCはつなぐだけで、住所も道も名前の調べ先も手に入ります。");
+          $("after2").hidden = false;
+          finish("e2");
+        }
+      });
+      acts.appendChild(b);
+    });
+    li.appendChild(acts); li.appendChild(fb);
+    list.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>

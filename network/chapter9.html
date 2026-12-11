@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第9章 開設当日:つながらない！|はじめてのネットワーク</title>
+<meta name="description" content="第2オフィスの開設当日、「つながらない！」の連絡が次々に届く。これまで学んだしくみを使い、下の層から順に原因を切り分ける総仕上げ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第9章 開設当日:つながらない！</h1>
+  <p class="sub">これまでのしくみを総動員して、下の層から順に切り分ける</p>
+  <div class="meta"><span class="chip nw-count">開設 当日</span><span class="chip">所要時間 約25分</span><span class="chip">演習 4つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">朝9時、電話が鳴る</h2></div>
+  <p>第2オフィスの開設当日。社員が次々に出社して、PCの電源を入れはじめました。9時を少し過ぎたころ、インフラチームの電話が鳴りはじめます。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>先輩、もう3件も「つながらない」って連絡が来てます！ 全部ちがう人から……どうしよう、何かこわれたのかな。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>落ちついて。ほかの30人近くは、ふつうに使えているよね。ということは、全体がこわれたんじゃなくて、<strong>1人ずつ別の原因</strong>がありそうだ。まずは、いつもの手順を確かめよう。</p></div>
+  <div class="key k1"><span class="tag">切り分け</span><span class="term">原因のある場所を、しぼりこむこと</span><span class="def">「どこまでは正常で、どこから先がおかしいか」を1つずつ確かめて、原因の場所をせまくしていくこと。下の層から順に確かめると、むだなく進められます。トラブル対応の基本です。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">演習1:切り分けの手順をならべよう</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>この1か月で使ってきた道具を、確かめる順にならべてみて。合言葉は「下の層から順に」だよ。</p></div>
+  <div class="lab">
+    <div class="lab-head"><h3>確かめる順番に、ならべかえよう</h3><span>3回まちがえると答えが出ます</span></div>
+    <ol class="pb" id="seq" aria-label="ならべかえる手順"></ol>
+    <div class="btns">
+      <button class="btn" type="button" id="seqCheck">答え合わせ</button>
+    </div>
+    <p class="res" id="seqRes" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習2:デザインの森さん「何もつながらない」</h2></div>
+  <div class="nw-memo">
+    <h4>9:05 デザイン担当の森さんから</h4>
+    <ul><li>「インターネットも、ファイルサーバーも、何もつながらないんです。昨日、机の位置を窓ぎわに変えてもらったんですけど……」</li></ul>
+  </div>
+  <div class="lab" id="case0"></div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">演習3:営業の中村さん「ファイルサーバーだけ開けない」</h2></div>
+  <div class="nw-memo">
+    <h4>9:12 営業担当の中村さんから</h4>
+    <ul><li>「ニュースサイトもメールも見られるんですが、fs01 のファイルだけ開けません。ノートPCを会議室に持ってきて、Wi-Fiでつないでいます」</li></ul>
+  </div>
+  <div class="lab" id="case1"></div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習4:受付の佐野さん「印刷できない」</h2></div>
+  <div class="nw-memo">
+    <h4>9:20 受付担当の佐野さんから</h4>
+    <ul><li>「来客の名札を印刷しようとしたら、エラーになります。インターネットも勤怠システムも使えるんですけど……」</li></ul>
+  </div>
+  <div class="lab" id="case2"></div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの目:守りと使いやすさの間で</h2></div>
+  <p>今日のトラブルのうち2つは、セキュリティのために入れたしくみがかかわっていました。</p>
+  <div class="ways">
+    <div class="way"><b>分けたから、守れた</b><span>中村さんはお客さま用Wi-Fiにつないでいたので、fs01 には届かなかった。もしお客さまの機器だったら、それが正しい動き</span></div>
+    <div class="way"><b>しぼりすぎは障害になる</b><span>佐野さんのケースは、守るための設定が、必要な通信まで止めてしまった例。変えたら、使う人の立場でも確かめる</span></div>
+    <div class="way"><b>記録が近道になる</b><span>変更の記録があったから、「昨日のあの設定だ」とすぐ分かった。記録がなければ、原因探しに何時間もかかったかもしれない</span></div>
+    <div class="way"><b>「とりあえず全部許可」はしない</b><span>あわてて守りを外すと、そのまま穴が残る。必要な通信だけを、理由と一緒に足す</span></div>
+  </div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>トラブルのときほど「とりあえずファイアウォールを止めよう」と言いたくなる。でも、それをすると、直ったあとも穴だけが残るんだ。原因を見つけて、必要なところだけを直す。それがインフラの仕事だよ。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">開設おめでとう</h2></div>
+  <div class="soc-stack" id="ending" hidden>
+    <p>10時。3件のトラブルはすべて解決し、第2オフィスのみんなが仕事を始めました。</p>
+    <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>いやあ、助かったよ！ 朝はどうなるかと思ったけど、あっという間に直しちゃうんだね。「つながればいい」なんて言ってごめんよ。</p></div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>1か月前は、IPアドレスも知らなかったのに……。図と台帳と記録があったから、どこを見ればいいか分かりました。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>つながるのは当たり前。そのうえで、つながってはいけないものが、つながらない。今日の第2オフィスは、それができているよ。おつかれさま、マモル君。</p></div>
+  </div>
+  <div class="tablewrap">
+    <table class="vs">
+      <caption class="note">この1か月でつくったもの</caption>
+      <thead><tr><th scope="col">章</th><th scope="col">つくったもの</th><th scope="col">セキュリティの目</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>ネットワーク図、層で考える習慣</td><td>層ごとに守る。図は宝の地図</td></tr>
+        <tr><th scope="row">2</th><td>住所の計画(192.168.20.0/24)と台帳</td><td>台帳で知らない機器に気づく</td></tr>
+        <tr><th scope="row">3</th><td>スイッチでつながるLAN</td><td>使わない口は止める</td></tr>
+        <tr><th scope="row">4</th><td>本社とインターネットへの道</td><td>NATは守りの道具ではない</td></tr>
+        <tr><th scope="row">5</th><td>DHCPとDNS</td><td>にせのDHCP・DNSに注意</td></tr>
+        <tr><th scope="row">6</th><td>扉をへらしたファイルサーバー</td><td>使わない扉は閉じる</td></tr>
+        <tr><th scope="row">7</th><td>HTTPSにしたプリンター</td><td>平文の通信をなくす</td></tr>
+        <tr><th scope="row">8</th><td>VLANとファイアウォール</td><td>分けて閉じこめる。最後は拒否</td></tr>
+        <tr><th scope="row">9</th><td>切り分けの手順</td><td>守りを外さず、必要なところだけ直す</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="todo">
+    <h3>インフラチームの3つの約束(第0章より)</h3>
+    <ol class="pt-rules">
+      <li><b>必要なものだけをつなぐ</b>:つながらなくていいものは、つなげない</li>
+      <li><b>図と台帳で、何がどこにあるかを知っておく</b>:知らないものは、守れない</li>
+      <li><b>変えたら、記録を残す</b>:あとから、だれでも追いかけられるように</li>
+    </ol>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">CONNECTED_AND_SECURE</code>
+    <span class="note">第9章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <a class="start" id="next" role="link" aria-disabled="true">修了証を受け取る</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 9: order the troubleshooting steps + three trouble tickets, each solved with mock commands → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "CONNECTED_AND_SECURE";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* the certificate's link comes from the TOC, so it switches on once that page exists */
+  var next = $("next"), cert = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) cert = c.pages[10]; });
+  if (cert && cert.href){ next.href = "../" + cert.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "修了証(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {seq:false, c0:false, c1:false, c2:false};
+  var STEPS = {seq:"演習1:切り分けの手順をならべる", c0:"演習2:森さんのトラブルを解決する", c1:"演習3:中村さんのトラブルを解決する", c2:"演習4:佐野さんのトラブルを解決する"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; $("ending").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* ---- exercise 1: order the steps, bottom layer first ---- */
+  var STEP = {
+    A: { t: "状況を聞く(だれが・いつから・何ができて、何ができないか)", hint: "道具を使う前に、まず話を聞きます。「何ができて、何ができないか」が、いちばんの手がかりです。" },
+    B: { t: "ケーブルとスイッチのランプを見る(第3章)", hint: "いちばん下の層、ケーブルがつながっているかからです。" },
+    C: { t: "ipconfig で、住所とゲートウェイが正しくもらえているか見る(第2・5章)", hint: "つながっていたら、次は自分の住所。DHCPから正しい設定をもらえているかを見ます。" },
+    D: { t: "ゲートウェイ(192.168.20.1)に ping を打つ(第4章)", hint: "自分の住所が正しければ、次はいちばん近いルーターまで届くかです。" },
+    E: { t: "相手のIPアドレスに ping や tracert を打つ(第4章)", hint: "ルーターまで届いたら、その先の相手まで届くかを確かめます。" },
+    F: { t: "nslookup で、名前から正しい住所が返るか見る(第5章)", hint: "住所で届くと分かってから、名前の問題を調べます。" },
+    G: { t: "相手のポートに届くか(Test-NetConnection)や、ファイアウォールのルールを見る(第6・8章)", hint: "住所も名前もOKなら、最後は相手の扉(ポート)と、それを止めているしくみです。" }
+  };
+  var ANSWER = ["A", "B", "C", "D", "E", "F", "G"];
+  var order = ["D", "F", "A", "G", "C", "B", "E"], locked = false, misses = 0;
+  function renderSeq(){
+    var ol = $("seq"); ol.textContent = "";
+    order.forEach(function(k, i){
+      var li = el("li", "pb-item");
+      li.appendChild(el("span", "pb-no", String(i + 1)));
+      li.appendChild(el("span", "pb-text", STEP[k].t));
+      var up = el("button", "chef-del", "↑"), dn = el("button", "chef-del", "↓");
+      up.type = dn.type = "button";
+      up.setAttribute("aria-label", STEP[k].t + " を上へ"); dn.setAttribute("aria-label", STEP[k].t + " を下へ");
+      up.disabled = locked || i === 0; dn.disabled = locked || i === order.length - 1;
+      up.addEventListener("click", function(){ var t = order[i - 1]; order[i - 1] = order[i]; order[i] = t; renderSeq(); ol.children[i - 1].querySelector("button").focus(); });
+      dn.addEventListener("click", function(){ var t = order[i + 1]; order[i + 1] = order[i]; order[i] = t; renderSeq(); ol.children[i + 1].querySelectorAll("button")[1].focus(); });
+      li.appendChild(up); li.appendChild(dn); ol.appendChild(li);
+    });
+  }
+  renderSeq();
+  function lockSeq(kind, head){
+    locked = true; renderSeq(); $("seqCheck").disabled = true;
+    result($("seqRes"), kind, head, "話を聞く → ケーブル → 住所 → ゲートウェイ → 相手 → 名前 → 扉。この順で、3人のトラブルを切り分けていこう。");
+    finish("seq");
+  }
+  $("seqCheck").addEventListener("click", function(){
+    var bad = -1;
+    for (var i = 0; i < ANSWER.length; i++) if (order[i] !== ANSWER[i]){ bad = i; break; }
+    if (bad === -1){ lockSeq("ok", "正解！ "); return; }
+    misses++;
+    if (misses >= 3){ order = ANSWER.slice(); lockSeq("ng", "答えを表示します。 "); return; }
+    result($("seqRes"), "ng", (bad + 1) + "番目がちがいます。 ", STEP[ANSWER[bad]].hint + "(あと " + (3 - misses) + " 回まちがえると、答えが出ます)");
+  });
+
+  /* ---- exercises 2–4: one engine, three tickets ---- */
+  function line(cls, t){ return {cls: cls, t: t}; }
+  var CASES = [
+    { key: "c0", need: 2,
+      cmds: [
+        { label: "森さんの席のランプを見る", out: [
+            line("t-cmd", "> スイッチの管理画面:ポートの状態"),
+            line("t-err", "ポート14(森さんの席):リンクなし"),
+            line("", "ポート13(となりの席):リンクあり"),
+            line("t-note", "→ 森さんの席の口だけ、ケーブルの先に何もつながっていない")] },
+        { label: "ipconfig", out: [
+            line("t-cmd", "C:\\Users\\mori> ipconfig"),
+            line("", "イーサネット アダプター イーサネット:"),
+            line("t-err", "   メディアの状態. . . . . . . . . . . : メディアは接続されていません"),
+            line("t-note", "→ PCも「ケーブルがつながっていない」と言っている")] },
+        { label: "ping 192.168.20.1", out: [
+            line("t-cmd", "C:\\Users\\mori> ping 192.168.20.1"),
+            line("t-err", "PING: 転送に失敗しました。一般エラーです。"),
+            line("t-note", "→ 送り出すことさえできない")] }
+      ],
+      causes: [
+        { t: "DHCPサーバーが止まっている", ok: false, why: "ほかの社員は住所をもらえています。それに、ipconfig を見ると、住所をもらう以前に「メディアは接続されていません」と出ています。" },
+        { t: "DNSサーバーの設定がまちがっている", ok: false, why: "名前の問題なら、住所での ping は送り出せるはずです。今回は、もっと下の層で止まっています。" },
+        { t: "机を動かしたときに、LANケーブルが抜けた", ok: true, why: "スイッチのランプもPCも「リンクなし」でした。机の下を見ると、壁の口からLANケーブルが抜けていました。差しなおすと、すぐにDHCPから住所をもらえて、全部つながりました。" },
+        { t: "ファイアウォールのルールで止められている", ok: false, why: "ファイアウォールは、ケーブルの先にある機器です。ケーブルがつながっていなければ、そこまで通信が届きません。" }
+      ],
+      after: "いちばん下の層の問題でした。「下の層から順に」確かめたので、2分で解決です。机やレイアウトを変えたあとは、ケーブルが抜けやすいので要注意。" },
+    { key: "c1", need: 2,
+      cmds: [
+        { label: "ipconfig", out: [
+            line("t-cmd", "C:\\Users\\nakamura> ipconfig"),
+            line("", "Wireless LAN adapter Wi-Fi:"),
+            line("t-err", "   IPv4 アドレス . . . . . . . . . . . : 192.168.30.57"),
+            line("", "   サブネット マスク . . . . . . . . . : 255.255.255.0"),
+            line("t-err", "   デフォルト ゲートウェイ . . . . . . : 192.168.30.1"),
+            line("t-note", "→ 192.168.30.〜 は、どのVLANの住所だった？")] },
+        { label: "ping 192.168.20.10(fs01)", out: [
+            line("t-cmd", "C:\\Users\\nakamura> ping 192.168.20.10"),
+            line("t-err", "要求がタイムアウトしました。"),
+            line("t-err", "要求がタイムアウトしました。"),
+            line("t-note", "→ fs01 には届かない。ほかの社員は fs01 を使えている")] },
+        { label: "netsh wlan show interfaces", out: [
+            line("t-cmd", "C:\\Users\\nakamura> netsh wlan show interfaces"),
+            line("", "    名前                   : Wi-Fi"),
+            line("", "    状態                   : 接続されました"),
+            line("t-err", "    SSID                   : KGM-GUEST"),
+            line("t-note", "→ つないでいるWi-Fiの名前は……")] },
+        { label: "ファイアウォールの記録を見る", out: [
+            line("t-cmd", "> ファイアウォールの記録(9:10〜9:12)"),
+            line("", "09:11:42  拒否  192.168.30.57 → 192.168.20.10:445  ルールA(お客さま → 社内)"),
+            line("", "09:11:45  拒否  192.168.30.57 → 192.168.20.10:445  ルールA(お客さま → 社内)"),
+            line("t-note", "→ 第8章のルールAで止められている")] }
+      ],
+      causes: [
+        { t: "fs01 が止まっている", ok: false, why: "ほかの社員は fs01 を使えています。止まっているのは、中村さんからの通信だけです。" },
+        { t: "会議室に貼ってあった、お客さま用Wi-Fiにつないでいた", ok: true, why: "中村さんのノートPCは「KGM-GUEST」につながり、お客さま用の VLAN 20(192.168.30.〜)の住所をもらっていました。インターネットには出られますが、ルールAで社内には入れません。社員用の「KGM-STAFF」につなぎなおすと、fs01 が開きました。" },
+        { t: "第2オフィスのルーターに、本社への道がない", ok: false, why: "fs01 は本社ではなく、第2オフィスの中(192.168.20.10)にあります。それに、ファイアウォールの記録を見ると、道ではなくルールで止められています。" },
+        { t: "ノートPCのDNSの設定がまちがっている", ok: false, why: "住所(192.168.20.10)への ping でも届いていないので、名前の問題ではありません。" }
+      ],
+      after: "ファイアウォールは、方針どおりに正しく動いていました。直すのは中村さんのつなぎ方です。社員には、社員用Wi-Fiの使い方をあらためて案内することにしました。" },
+    { key: "c2", need: 3,
+      cmds: [
+        { label: "ipconfig", out: [
+            line("t-cmd", "C:\\Users\\sano> ipconfig"),
+            line("", "   IPv4 アドレス . . . . . . . . . . . : 192.168.20.131"),
+            line("", "   デフォルト ゲートウェイ . . . . . . : 192.168.20.1"),
+            line("t-note", "→ 社員用の VLAN 10 の住所。設定は正常")] },
+        { label: "ping 192.168.20.20(プリンター)", out: [
+            line("t-cmd", "C:\\Users\\sano> ping 192.168.20.20"),
+            line("t-open", "192.168.20.20 からの応答: バイト数 =32 時間 <1ms TTL=64"),
+            line("t-note", "→ プリンターは動いていて、住所で届いている")] },
+        { label: "Test-NetConnection 192.168.20.20 -Port 9100", out: [
+            line("t-cmd", "PS C:\\Users\\sano> Test-NetConnection 192.168.20.20 -Port 9100"),
+            line("", "RemoteAddress    : 192.168.20.20"),
+            line("", "RemotePort       : 9100"),
+            line("t-err", "TcpTestSucceeded : False"),
+            line("t-note", "→ 印刷データを受け取る扉(9100番)に入れない")] },
+        { label: "インフラチームのPC(.91)から 9100番をためす", out: [
+            line("t-cmd", "PS C:\\Users\\sora> Test-NetConnection 192.168.20.20 -Port 9100"),
+            line("t-open", "TcpTestSucceeded : True"),
+            line("t-note", "→ インフラチームのPCからなら、入れる")] },
+        { label: "変更記録を見る", out: [
+            line("t-cmd", "> 台帳:変更記録(開設の前日)"),
+            line("", "ソラ・マモル  printer01:アクセス制限を有効にした"),
+            line("", "            許可する住所 192.168.20.90〜.99(インフラチーム)"),
+            line("", "            目的:管理画面を、インフラチームだけにする(第8章)"),
+            line("t-note", "→ 制限をかけたのは「管理画面だけ」のつもりだったが……")] }
+      ],
+      causes: [
+        { t: "プリンターの電源が切れている", ok: false, why: "ping には返事があり、インフラチームのPCからは9100番にも入れます。プリンターは動いています。" },
+        { t: "佐野さんのPCの住所がまちがっている", ok: false, why: "ipconfig は正常で、ゲートウェイやプリンターへの ping も届いています。インターネットも使えています。" },
+        { t: "プリンターの住所のしぼりこみが、管理画面だけでなく印刷にもかかっていた", ok: true, why: "前日に入れたアクセス制限が、管理画面(443番)だけでなく、印刷(9100番)を含むプリンター全体にかかっていました。インフラチームのPCしか印刷できない状態です。設定を見なおして、制限を管理画面だけにすると、佐野さんも印刷できるようになりました。" },
+        { t: "第8章のファイアウォールのルールで止められている", ok: false, why: "佐野さんのPCとプリンターは、同じ VLAN 10 の中です。同じネットワークの中の通信は、ルーター兼ファイアウォールを通りません(第8章)。止めているのは、プリンター自身の設定です。" }
+      ],
+      after: "守るための設定が、必要な通信まで止めていました。変更記録があったので、「前日のあの設定だ」とすぐに分かりました。直したことも、もちろん記録に残します。" }
+  ];
+  CASES.forEach(function(cs, ci){
+    var box = $("case" + ci);
+    var head = el("div", "lab-head"); head.appendChild(el("h3", null, "調べるコマンドを選んで、実行しよう")); head.appendChild(el("span", null, cs.need + "つ以上調べると、原因を答えられます"));
+    box.appendChild(head);
+    var cmds = el("div", "opts"); cmds.setAttribute("role", "group"); cmds.setAttribute("aria-label", "調べるコマンド");
+    var term = el("div", "pt-term"); term.setAttribute("aria-label", "調べた結果");
+    var out = el("div", "term-out"); out.setAttribute("aria-live", "polite"); out.appendChild(el("div", "t-dim", "(ここに結果が出ます)"));
+    term.appendChild(out);
+    var causeHead = el("p", "lab-intro", "原因はどれ？(まちがえても、もう一度選べます)"); causeHead.hidden = true;
+    var causes = el("div", "opts"); causes.setAttribute("role", "group"); causes.setAttribute("aria-label", "原因の候補"); causes.hidden = true;
+    var res = el("p", "res"); res.setAttribute("aria-live", "polite"); res.hidden = true;
+    var aft = el("p", "res info"); aft.hidden = true;
+    var nRan = 0, ran = {}, first = true;
+    cs.cmds.forEach(function(c, i){
+      var b = el("button", "opt mono", c.label); b.type = "button";
+      b.addEventListener("click", function(){
+        if (first){ out.textContent = ""; first = false; }
+        c.out.forEach(function(l){ out.appendChild(el("div", l.cls, l.t)); });
+        out.appendChild(el("div", "t-dim", " "));
+        out.scrollTop = out.scrollHeight;
+        if (!ran[i]){ ran[i] = true; nRan++; b.classList.add("is-ok"); }
+        if (nRan >= cs.need){ causeHead.hidden = false; causes.hidden = false; }
+      });
+      cmds.appendChild(b);
+    });
+    cs.causes.forEach(function(c){
+      var b = el("button", "opt", c.t); b.type = "button";
+      b.addEventListener("click", function(){
+        if (c.ok){
+          causes.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+          b.classList.add("is-ok");
+          result(res, "ok", "解決！ ", c.why);
+          aft.hidden = false; aft.textContent = ""; aft.appendChild(el("b", null, "ソラ先輩のひとこと: ")); aft.appendChild(document.createTextNode(cs.after));
+          finish(cs.key);
+        } else {
+          b.disabled = true; b.classList.add("is-ng");
+          result(res, "ng", "ちがうようです。 ", c.why);
+        }
+      });
+      causes.appendChild(b);
+    });
+    box.appendChild(cmds); box.appendChild(term); box.appendChild(causeHead); box.appendChild(causes); box.appendChild(res); box.appendChild(aft);
+  });
+})();
+</script>
+</body>
+</html>

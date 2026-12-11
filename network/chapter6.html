@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第6章 開いている扉|はじめてのネットワーク</title>
+<meta name="description" content="届いたファイルサーバーは「全部設定済み」。TCPとUDP、ポート番号のしくみを学び、開いている扉を調べて、使わない扉を閉じる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+1+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="もくじ"></nav>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">応用編 はじめてのネットワーク</span>
+  <h1>第6章 開いている扉</h1>
+  <p class="sub">届いたファイルサーバーは、何の扉が開いている？</p>
+  <div class="meta"><span class="chip nw-count">開設まで あと10日</span><span class="chip">所要時間 約20分</span><span class="chip">演習 2つ</span><span class="chip">フラグ 1つ</span><span class="chip" id="clearChip" hidden>クリア済み</span></div>
+</header>
+
+<section class="scene" aria-labelledby="s1">
+  <div class="scene-head"><span class="scene-no">①</span><h2 id="s1">「全部設定済み」のファイルサーバー</h2></div>
+  <p>届いたファイルサーバーには、台帳どおり <code>192.168.20.10</code>(名前は <code>fs01</code>)の住所を固定で設定しました。社員の席からも、もう使えるようになっています。</p>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>ファイルも置けるし、設定済みで助かりましたね！</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>「全部設定済み」というのは、たいてい「<strong>何でも使えるように、全部の機能が動いている</strong>」という意味なんだ。使わない機能まで動いていたら、それだけ入口が増える。何が動いているか、確かめよう。</p></div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>入口……ですか？</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そう。第1章でトランスポート層の荷札に「ポート番号」が書いてあったよね。今日は、その話。</p></div>
+</section>
+
+<section class="scene" aria-labelledby="s2">
+  <div class="scene-head"><span class="scene-no">②</span><h2 id="s2">ポートは、建物の部屋番号</h2></div>
+  <p>IPアドレスが「建物の住所」だとすると、<b>ポート番号</b>は「建物の中の部屋番号」です。1台のサーバーの中で、ファイル共有・Webの管理画面など、いくつものサービスが同時に動いています。届いたデータを、どのサービスにわたすかを決めるのがポート番号です。</p>
+  <div class="key k1"><span class="tag">ポート番号</span><span class="term">どのサービスあてかを表す番号</span><span class="def">0〜65535までの番号。サーバーのサービスは、決まったポート番号で「待ち受け(LISTEN)」ています。よく使うサービスには、決まった番号があります(0〜1023は「ウェルノウンポート」とよばれます)。PC側は、そのつど空いている番号を使います。</span></div>
+  <div class="tablewrap">
+    <table class="vs">
+      <caption class="note">よく使うポート番号の例</caption>
+      <thead><tr><th scope="col">ポート</th><th scope="col">サービス</th><th scope="col">中身は暗号化される？</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">21/TCP</th><td>FTP(ファイル転送)</td><td>されない</td></tr>
+        <tr><th scope="row">22/TCP</th><td>SSH(サーバーを遠くから操作)</td><td>される</td></tr>
+        <tr><th scope="row">23/TCP</th><td>Telnet(サーバーを遠くから操作・古い)</td><td>されない</td></tr>
+        <tr><th scope="row">53/UDP・TCP</th><td>DNS(第5章)</td><td>ふつうはされない</td></tr>
+        <tr><th scope="row">80/TCP</th><td>HTTP(Web)</td><td>されない</td></tr>
+        <tr><th scope="row">443/TCP</th><td>HTTPS(暗号化したWeb)</td><td>される</td></tr>
+        <tr><th scope="row">445/TCP</th><td>SMB(Windowsのファイル共有)</td><td>設定による</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="key k2"><span class="tag">TCP</span><span class="term">ていねいに届ける係</span><span class="def">送る前に相手とあいさつ(接続)をして、届いたかを確かめ、足りない分は送り直します。順番も整えてくれます。ファイルやWebページのように、1つも欠けてはいけないデータに向いています。</span></div>
+  <div class="todo">
+    <h3>TCPの「3回のあいさつ」(3ウェイハンドシェイク)</h3>
+    <ol class="pt-rules">
+      <li><b>PC → サーバー(SYN)</b>:「445番の部屋と話したいです」</li>
+      <li><b>サーバー → PC(SYN/ACK)</b>:「はい、どうぞ。こちらも準備OKです」</li>
+      <li><b>PC → サーバー(ACK)</b>:「では、始めます」</li>
+    </ol>
+  </div>
+  <p>だれも待ち受けていない部屋をノックすると、サーバーは「その部屋にはだれもいません(RST)」と答えます。間にファイアウォールがあって止められると、何も返ってきません。</p>
+  <div class="key k3"><span class="tag">UDP</span><span class="term">とにかく速く送る係</span><span class="def">あいさつも、届いたかの確認もせずに、どんどん送ります。少し欠けても、待たされるよりはよいもの(音声や動画の通話など)や、1回の小さな問い合わせで終わるもの(DNSなど)に使われます。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s3">
+  <div class="scene-head"><span class="scene-no">③</span><h2 id="s3">演習1:TCPとUDP、どっちを使う？</h2></div>
+  <div class="lab">
+    <div class="lab-head"><h3>それぞれの通信に向いているのは？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <ol class="nw-reqs" id="tu"></ol>
+    <p class="res" id="ex1Res" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s4">
+  <div class="scene-head"><span class="scene-no">④</span><h2 id="s4">開いている扉を数える</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>じゃあ、fs01 の扉を調べよう。たくさんのポートを順にノックして、返事があるかを確かめる道具を<b>ポートスキャナー</b>という。代表的なのが <code>nmap</code> だよ。</p></div>
+  <div class="pt-term pt-term-static" aria-label="ポートスキャンの結果">
+    <div class="term-out"><div class="t-cmd">$ nmap 192.168.20.10</div><div>Nmap scan report for fs01.kagimaru.internal (192.168.20.10)</div><div>Not shown: 994 closed tcp ports (conn-refused)</div><div>PORT    STATE SERVICE</div><div class="t-open">21/tcp  open  ftp</div><div class="t-open">22/tcp  open  ssh</div><div class="t-open">23/tcp  open  telnet</div><div class="t-open">80/tcp  open  http</div><div class="t-open">443/tcp open  https</div><div class="t-open">445/tcp open  microsoft-ds</div></div>
+  </div>
+  <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>6つも開いてる！ ファイルを置くだけなのに……。</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>サーバーの中からも確かめておこう。Linuxなら <code>ss -tln</code> で、待ち受けているポートの一覧が見られる(Windowsなら <code>netstat -an</code>)。外から見た結果と中から見た結果がそろえば、確かだね。</p></div>
+  <div class="pt-term pt-term-static" aria-label="サーバーの中で ss を実行した結果">
+    <div class="term-out"><div class="t-cmd">admin@fs01:~$ ss -tln</div><div>State   Local Address:Port</div><div>LISTEN  0.0.0.0:21</div><div>LISTEN  0.0.0.0:22</div><div>LISTEN  0.0.0.0:23</div><div>LISTEN  0.0.0.0:80</div><div>LISTEN  0.0.0.0:443</div><div>LISTEN  0.0.0.0:445</div></div>
+  </div>
+  <p>1つのポートだけ確かめたいときは、Windowsの PowerShell で <code>Test-NetConnection 192.168.20.10 -Port 445</code> と入力します。<code>TcpTestSucceeded : True</code> と出れば、その扉は開いています。</p>
+  <div class="key k1"><span class="tag">大切な約束</span><span class="term">調べてよいのは、許可された機器だけ</span><span class="def">ポートスキャンは、自分たちが管理している機器を、許可を得て調べるために使います。他人のサーバーやネットワークを勝手にスキャンすると、攻撃の下調べと受け取られ、法律や契約の問題になることがあります。マモル君たちも、会社の許可を得て、自社の fs01 を調べています。</span></div>
+</section>
+
+<section class="scene" aria-labelledby="s5">
+  <div class="scene-head"><span class="scene-no">⑤</span><h2 id="s5">演習2:残す扉、閉じる扉</h2></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>第0章の約束「必要なものだけをつなぐ」の出番だ。扉ごとに、残すか、閉じるかを決めよう。必要だけど、だれでも使えなくていい扉は「使える人をしぼる」にする。しぼる方法は第8章で作るよ。</p></div>
+  <div class="nw-memo">
+    <h4>fs01 の使い方(ソラ先輩のメモ)</h4>
+    <ul>
+      <li>社員は、Windowsのエクスプローラーからファイルを置いたり開いたりする</li>
+      <li>設定を変えるのは、インフラチームだけ。ふだんはWebの管理画面、細かい作業はSSHを使う</li>
+      <li>FTPやTelnetを使う予定はない</li>
+    </ul>
+  </div>
+  <div class="lab">
+    <div class="lab-head"><h3>それぞれの扉を、どうする？</h3><span>まちがえても解説が出るので、そのまま進めます</span></div>
+    <ol class="nw-reqs" id="ports"></ol>
+    <p class="res" id="ex2Res" aria-live="polite" hidden></p>
+  </div>
+  <div class="soc-stack" id="after2" hidden>
+    <p>マモル君とソラ先輩は、使わないサービスを止めました。設定を変えたことは、台帳に記録します。もう一度スキャンしてみると……。</p>
+    <div class="pt-term pt-term-static" aria-label="サービスを止めたあとのスキャン結果">
+      <div class="term-out"><div class="t-cmd">$ nmap 192.168.20.10</div><div>Nmap scan report for fs01.kagimaru.internal (192.168.20.10)</div><div>Not shown: 997 closed tcp ports (conn-refused)</div><div>PORT    STATE SERVICE</div><div class="t-open">22/tcp  open  ssh</div><div class="t-open">443/tcp open  https</div><div class="t-open">445/tcp open  microsoft-ds</div></div>
+    </div>
+    <div class="msg pt-mamoru right"><span class="avatar"><svg aria-hidden="true"><use href="#av-mamoru"/></svg></span><p class="bubble"><span class="name">マモル君</span>6つから3つになりました！ でも22番と443番は、まだだれでもノックできますね。</p></div>
+    <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>そう。そこを「インフラチームのPCからだけ」にしぼるのが、第8章のファイアウォールの仕事。今日は、扉の数をへらすところまで、だね。</p></div>
+  </div>
+</section>
+
+<section class="scene" aria-labelledby="s6">
+  <div class="scene-head"><span class="scene-no">⑥</span><h2 id="s6">セキュリティの目:攻撃も、まず扉を数える</h2></div>
+  <p>攻撃する人も、最初にすることは同じです。ポートスキャンで開いている扉を探し、そこで動いているサービスの弱点を探します。<b>開いている扉が少ないほど、ねらえる場所も少なくなります。</b></p>
+  <div class="ways">
+    <div class="way"><b>使わない扉は閉じる</b><span>使っていないサービスは、弱点が見つかっても気づかれにくく、更新も忘れられがち</span></div>
+    <div class="way"><b>必要な扉も、使う人をしぼる</b><span>管理用の扉は、管理する人の機器からだけ使えるようにする(第8章)</span></div>
+    <div class="way"><b>暗号化しない扉に注意</b><span>FTP・Telnet・HTTPは、パスワードも中身もそのまま流れる。その危なさは第7章で確かめる</span></div>
+    <div class="way"><b>ときどき数えなおす</b><span>アップデートや設定変更で、知らないうちに扉が増えることがある。定期的にスキャンして、記録とくらべる</span></div>
+  </div>
+  <p>機器が届いたときの「初期設定」は、すぐ使えることを優先して、多くの機能が動いていることがあります。<b>受け取ったら、まず扉を数える。</b>これをインフラチームの習慣にしましょう。</p>
+</section>
+
+<section class="scene" aria-labelledby="s7">
+  <div class="scene-head"><span class="scene-no">⑦</span><h2 id="s7">まとめ</h2></div>
+  <div class="todo">
+    <h3>この章のポイント</h3>
+    <ul>
+      <li>ポート番号は、サーバーの中のどのサービスあてかを表す「部屋番号」</li>
+      <li>TCPはあいさつしてから、確かめながら届ける。UDPは確かめずに速く送る</li>
+      <li>ポートスキャン(nmap など)や ss / netstat で、開いているポートを確かめられる。調べてよいのは許可された機器だけ</li>
+      <li>使わない扉は閉じ、必要な扉も使う人をしぼる</li>
+      <li>機器が届いたら、まず扉を数える。変えたら記録を残す</li>
+    </ul>
+  </div>
+  <div class="pt-flag" id="flag" hidden>
+    <span class="pt-flag-label">フラグ獲得</span>
+    <code class="pt-flag-code">CLOSE_THE_DOORS</code>
+    <span class="note">第6章 クリア！ 獲得したフラグは、このブラウザに保存されました。</span>
+  </div>
+  <div class="pt-progress" id="flagNote">
+    <p class="note">次をすべて終えると、フラグを獲得できます。</p>
+    <ul id="progress"></ul>
+  </div>
+  <div class="msg pt-okawa"><span class="avatar"><svg aria-hidden="true"><use href="#av-okawa"/></svg></span><p class="bubble"><span class="name">大川部長</span>そうそう、プリンターは新しく買わずに、本社の倉庫にあった古いのを持ってきたよ！ まだまだ使えるからね。管理画面のパスワードも、ふせんに書いて貼っておいたから！</p></div>
+  <div class="msg pt-sora"><span class="avatar"><svg aria-hidden="true"><use href="#av-sora"/></svg></span><p class="bubble"><span class="name">ソラ先輩</span>ふせんも気になるけど……あの機種、管理画面が80番(HTTP)しかなかったような。通信の中身を、のぞいてみようか。</p></div>
+  <a class="start" id="next" role="link" aria-disabled="true">第7章 通信をのぞく へ進む</a>
+</section>
+
+<nav class="pager" id="pager" aria-label="ページ移動"></nav>
+<footer>まもリスとカギまるのセキュリティ教室</footer>
+</main>
+</div>
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- network chapter 6: TCP or UDP + decide which open ports stay → flag (saved in this browser only) ---------- */
+(function(){
+  var FLAG_KEY = "net-flags-v1", FLAG = "CLOSE_THE_DOORS";
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function readFlags(){ try { return JSON.parse(localStorage.getItem(FLAG_KEY) || "[]"); } catch(e){ return []; } }
+  function saveFlag(){ var f = readFlags(); if (f.indexOf(FLAG) === -1){ f.push(FLAG); try { localStorage.setItem(FLAG_KEY, JSON.stringify(f)); } catch(e){} } }
+  function result(node, kind, head, text){
+    node.hidden = false; node.className = "res " + kind; node.textContent = "";
+    node.appendChild(el("b", null, head)); node.appendChild(document.createTextNode(text));
+  }
+
+  /* next chapter's link comes from the TOC, so it switches on once chapter 7 exists */
+  var next = $("next"), c7 = null;
+  TOC.forEach(function(c){ if (c.ch.indexOf("はじめてのネットワーク") !== -1) c7 = c.pages[7]; });
+  if (c7 && c7.href){ next.href = "../" + c7.href; next.removeAttribute("aria-disabled"); }
+  else next.textContent = "第7章 通信をのぞく(準備中)";
+
+  /* ---- progress & flag ---- */
+  var done = {e1:false, e2:false};
+  var STEPS = {e1:"演習1:通信ごとに、TCPとUDPのどちらが向いているか答える", e2:"演習2:fs01 の扉を、残す・しぼる・閉じるに分ける"};
+  function renderProgress(){
+    var ul = $("progress"); ul.textContent = "";
+    Object.keys(STEPS).forEach(function(k){ ul.appendChild(el("li", done[k] ? "done" : "", STEPS[k])); });
+  }
+  function showFlag(){ $("flag").hidden = false; $("flagNote").hidden = true; $("clearChip").hidden = false; }
+  function finish(key){
+    if (done[key]) return;
+    done[key] = true; renderProgress();
+    for (var k in done) if (!done[k]) return;
+    saveFlag(); showFlag();
+    if (window.Site) Site.markDone();
+  }
+  renderProgress();
+  if (readFlags().indexOf(FLAG) !== -1) showFlag();
+
+  /* one-answer multiple choice list; onAll fires after every item is answered */
+  function choiceList(listId, items, opts, label, onAll){
+    var list = $(listId), judged = 0, right = 0;
+    items.forEach(function(r, i){
+      var li = el("li", "nw-req");
+      var q = el("p", "nw-req-q", r.q);
+      if (r.sub) q.appendChild(el("small", null, r.sub));
+      li.appendChild(q);
+      var acts = el("div", "opts"); acts.setAttribute("role", "group"); acts.setAttribute("aria-label", label(r, i));
+      var fb = el("p", "fb"); fb.hidden = true;
+      opts.forEach(function(o, k){
+        var b = el("button", "opt", o); b.type = "button";
+        b.addEventListener("click", function(){
+          var ok = k === r.ans;
+          acts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+          b.classList.add(ok ? "is-ok" : "is-ng");
+          if (!ok) acts.children[r.ans].classList.add("is-ok");
+          fb.hidden = false; fb.className = "fb " + (ok ? "ok" : "ng"); fb.textContent = "";
+          fb.appendChild(el("b", null, ok ? "正解！ " : "答えは「" + opts[r.ans] + "」。 "));
+          fb.appendChild(document.createTextNode(r.why));
+          judged++; if (ok) right++;
+          if (judged === items.length) onAll(right, items.length);
+        });
+        acts.appendChild(b);
+      });
+      li.appendChild(acts); li.appendChild(fb);
+      list.appendChild(li);
+    });
+  }
+
+  /* ---- exercise 1: TCP or UDP ---- */
+  var TU = [
+    { q: "fs01 に、見積書のファイルを保存する", ans: 0,
+      why: "ファイルは1か所でも欠けると開けなくなります。届いたかを確かめて送り直してくれるTCPが向いています(ファイル共有のSMBもTCPです)。" },
+    { q: "本社の人と、ビデオ会議で話す", ans: 1,
+      why: "音声や映像は、少し欠けても会話は続けられますが、送り直しを待って遅れると話しにくくなります。速さを優先してUDPがよく使われます。" },
+    { q: "DNSで「kintai.kagimaru.internal の住所は？」と聞く", ans: 1,
+      why: "DNSの問い合わせは、短い質問と短い答えの1往復で終わるので、あいさつのいらないUDPが使われます(答えが大きいときなどはTCPも使います)。" },
+    { q: "ブラウザで、勤怠システムのページを開く", ans: 0,
+      why: "Webページ(HTTP・HTTPS)は、文字や画像が欠けると正しく表示できないので、TCPで確実に届けます。" },
+    { q: "SSHで、サーバーの設定を変えるコマンドを打つ", ans: 0,
+      why: "打ったコマンドの1文字が欠けたり順番が入れかわったりすると、大変なことになります。SSHはTCPを使います。" }
+  ];
+  choiceList("tu", TU, ["TCP", "UDP"], function(r, i){ return "通信 " + (i + 1) + " に向いているのは"; }, function(right, n){
+    result($("ex1Res"), right === n ? "ok" : "info", n + "問中 " + right + "問 正解。 ",
+      "欠けては困るものはTCP、速さが大事なものや1往復で終わるものはUDP。サービスによって、使い分けられています。");
+    finish("e1");
+  });
+
+  /* ---- exercise 2: keep / restrict to admins / close ---- */
+  var ACT = ["残す", "残すが、使える人をしぼる", "閉じる"];
+  var PORTS = [
+    { q: "445/TCP SMB(ファイル共有)", sub: "社員がエクスプローラーからファイルを置く", ans: 0,
+      why: "ファイルサーバーの本来の仕事です。社員全員が使うので残します(社外からは届かないようにするのは、もちろんです)。" },
+    { q: "443/TCP HTTPS(Webの管理画面)", sub: "インフラチームが設定を変えるときに使う", ans: 1,
+      why: "管理画面は必要ですが、社員全員が開ける必要はありません。暗号化されているHTTPSのほうを残し、インフラチームのPCからだけ使えるようにします。" },
+    { q: "80/TCP HTTP(Webの管理画面)", sub: "443番と同じ管理画面の、暗号化しない入口", ans: 2,
+      why: "同じ管理画面に、暗号化される443番からも入れるので、暗号化しない80番は閉じます。80番でログインすると、パスワードがそのままネットワークを流れてしまいます。" },
+    { q: "22/TCP SSH(遠くから操作)", sub: "インフラチームが細かい作業に使う", ans: 1,
+      why: "SSHは暗号化されていて、管理には必要です。ただし、サーバーを丸ごと操作できる強力な扉なので、インフラチームのPCからだけに、しぼります。" },
+    { q: "21/TCP FTP(ファイル転送)", sub: "使う予定はない", ans: 2,
+      why: "使う予定のないサービスは閉じます。しかもFTPは、パスワードも中身も暗号化されません。ファイルのやりとりは、SMBで足ります。" },
+    { q: "23/TCP Telnet(遠くから操作)", sub: "使う予定はない", ans: 2,
+      why: "Telnetは、SSHができる前の古いしくみで、パスワードも打ったコマンドもそのまま流れます。SSHがあるので、閉じます。" }
+  ];
+  choiceList("ports", PORTS, ACT, function(r){ return r.q + " をどうするか"; }, function(right, n){
+    result($("ex2Res"), right === n ? "ok" : "info", n + "問中 " + right + "問 正解。 ",
+      "残すのは445番、しぼるのは443番と22番、閉じるのは80番・21番・23番です。");
+    $("after2").hidden = false;
+    finish("e2");
+  });
+})();
+</script>
+</body>
+</html>

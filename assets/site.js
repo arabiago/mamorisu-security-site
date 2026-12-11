@@ -121,12 +121,12 @@ var TOC = [
     { title: "第2章 住所を決める(IPアドレスとサブネット)", href: "network/chapter2.html", lab: true },
     { title: "第3章 となりに届ける(MACアドレスとスイッチ)", href: "network/chapter3.html", lab: true },
     { title: "第4章 遠くへ届ける(ルーターとNAT)", href: "network/chapter4.html", lab: true },
-    { title: "第5章 自動で決める・名前で呼ぶ(DHCPとDNS)", href: null, lab: true },
-    { title: "第6章 開いている扉(TCP・UDPとポート)", href: null, lab: true },
-    { title: "第7章 通信をのぞく(パケットキャプチャ)", href: null, lab: true },
-    { title: "第8章 分けて守る(VLANとファイアウォール)", href: null, lab: true },
-    { title: "第9章 開設当日:つながらない！(総仕上げ)", href: null, lab: true },
-    { title: "修了証", href: null }
+    { title: "第5章 自動で決める・名前で呼ぶ(DHCPとDNS)", href: "network/chapter5.html", lab: true },
+    { title: "第6章 開いている扉(TCP・UDPとポート)", href: "network/chapter6.html", lab: true },
+    { title: "第7章 通信をのぞく(パケットキャプチャ)", href: "network/chapter7.html", lab: true },
+    { title: "第8章 分けて守る(VLANとファイアウォール)", href: "network/chapter8.html", lab: true },
+    { title: "第9章 開設当日:つながらない！(総仕上げ)", href: "network/chapter9.html", lab: true },
+    { title: "修了証", href: "network/certificate.html" }
   ]}
 ];
 
